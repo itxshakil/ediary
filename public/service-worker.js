@@ -9,7 +9,7 @@ const BUILD = self.__EDIARY_BUILD ?? { version: 'dev', assets: [] };
 // Hashed build files: a new build gets a new cache. Icons, manifest and the offline page rarely
 // change, so they live in a stable cache (bump CORE_CACHE when one of them does).
 const STATIC_CACHE = `ediary-static-${BUILD.version}`;
-const CORE_CACHE   = 'ediary-core-v1';
+const CORE_CACHE   = 'ediary-core-v2';
 // Bumped from v12 to drop the signed-in pages older workers cached (#46).
 const PAGE_CACHE   = 'ediary-pages-v13';
 
@@ -25,7 +25,7 @@ const PUBLIC_PREFIXES = ['/blogs/', '/journal-prompts'];
 
 const CORE_FILES = [
     '/offline.html',
-    '/manifest.webmanifest',
+    '/manifest.json',
 
     '/icons/svg/share.svg',
     '/icons/old/icons-24.png',
