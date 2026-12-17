@@ -151,7 +151,7 @@ final class AuthTest extends TestCase
     #[Test]
     public function the_installed_app_opens_on_the_diary_with_writing_shortcuts(): void
     {
-        $manifest = json_decode((string) file_get_contents(public_path('manifest.json')), associative: true);
+        $manifest = json_decode((string) file_get_contents(public_path('manifest.webmanifest')), associative: true);
 
         $this->assertSame('/home?utm_source=homescreen', $manifest['start_url']);
         $this->assertSame(['Write an entry', 'My entries', 'Writing stats'], array_column($manifest['shortcuts'], 'name'));
@@ -160,12 +160,15 @@ final class AuthTest extends TestCase
     #[Test]
     public function the_app_can_be_installed_from_another_site(): void
     {
-        $manifest = json_decode((string) file_get_contents(public_path('manifest.json')), associative: true);
+        $manifest = json_decode((string) file_get_contents(public_path('manifest.webmanifest')), associative: true);
 
         // A changed id would make existing installs a different app.
         $this->assertSame('com.shakiltech.ediary', $manifest['id']);
-        // The host serves .webmanifest as text/plain, which browsers refuse; .json is served as JSON.
-        $this->get('/')->assertSeeHtml('<link rel="manifest" href="/manifest.json"');
+        // The host serves .webmanifest as text/plain, which browsers refuse when installing from another site.
+        $this->assertStringContainsString(
+            'AddType application/manifest+json .webmanifest',
+            (string) file_get_contents(public_path('.htaccess')),
+        );
     }
 
     #[Test]

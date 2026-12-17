@@ -25,7 +25,7 @@ const PUBLIC_PREFIXES = ['/blogs/', '/journal-prompts'];
 
 const CORE_FILES = [
     '/offline.html',
-    '/manifest.json',
+    '/manifest.webmanifest',
 
     '/icons/svg/share.svg',
     '/icons/old/icons-24.png',
