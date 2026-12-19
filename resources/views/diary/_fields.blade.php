@@ -50,7 +50,7 @@
 
 <div class="mb-6">
     <x-form.label for="privacy">Privacy</x-form.label>
-    <select id="privacy" name="privacy" class="field">
+    <select id="privacy" name="privacy" class="field select-rich">
         @foreach (\App\Enums\Privacy::cases() as $privacy)
             <option
                 value="{{ $privacy->value }}"

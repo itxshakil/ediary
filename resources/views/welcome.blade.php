@@ -149,14 +149,16 @@
                                     </div>
                                 </div>
 
-                                <x-button size="lg" type="submit" class="group w-full">
-                                    <span class="flex items-center justify-center">
-                                        Get Started Free
-                                        <svg class="h-5 w-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                                        </svg>
-                                    </span>
-                                </x-button>
+                                <div class="magnetic" data-magnetic>
+                                    <x-button size="lg" type="submit" class="group w-full">
+                                        <span class="flex items-center justify-center">
+                                            Get Started Free
+                                            <svg class="h-5 w-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                                            </svg>
+                                        </span>
+                                    </x-button>
+                                </div>
                             </form>
 
                             <p class="mt-6 text-center text-sm text-gray-600 dark:text-gray-300">

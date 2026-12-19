@@ -339,24 +339,53 @@ label:has(+ .field:user-invalid, + .field[aria-invalid='true']) {
     }
 }
 
-/* ── Native details/summary dropdown ── */
-.nav-details {
-    position: relative;
-
-    & summary {
-        list-style: none;
-        cursor: pointer;
-
-        &::-webkit-details-marker { display: none; }
-    }
-
-    &[open] > .nav-dropdown {
-        display: block;
-    }
+/* ── Account menu: a popover that grows from the avatar ── */
+.account-button {
+    anchor-name: --account;
 }
 
 .nav-dropdown {
-    display: none;
+    /* Without anchor positioning: below the sticky navbar, lined up with its right edge. */
+    position: fixed;
+    inset: auto;
+    top: 4rem;
+    right: max(1rem, (100vw - 80rem) / 2);
+    margin: 0;
+    width: 12rem;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid light-dark(var(--color-border), var(--color-border-dark));
+    border-radius: var(--radius-xl);
+    background: light-dark(var(--color-white), var(--color-gray-800));
+    box-shadow: 0 8px 32px rgb(0 0 0 / 0.12);
+    /* The corner that touches the avatar. */
+    transform-origin: top right;
+    opacity: 0;
+    scale: 0.9;
+    transition:
+        opacity 150ms ease,
+        scale 150ms ease,
+        display 150ms allow-discrete,
+        overlay 150ms allow-discrete;
+
+    @supports (position-area: bottom span-left) {
+        inset: auto;
+        margin-top: 0.5rem;
+        position-anchor: --account;
+        position-area: bottom span-left;
+    }
+
+    &:popover-open {
+        opacity: 1;
+        scale: 1;
+        transition-duration: 150ms, 300ms, 150ms, 150ms;
+        transition-timing-function: ease, var(--ease-spring), ease, ease;
+
+        @starting-style {
+            opacity: 0;
+            scale: 0.9;
+        }
+    }
 
     & > a,
     & button {
@@ -371,19 +400,54 @@ label:has(+ .field:user-invalid, + .field[aria-invalid='true']) {
         &:hover {
             background: light-dark(var(--color-gray-100), var(--color-gray-700));
         }
-    }
 
+        /* The menu clips its corners, so keep the ring inside. */
+        &:focus-visible {
+            outline-offset: -2px;
+        }
+    }
+}
+
+/* Browsers without popovers: account-menu.js toggles a class instead. */
+@supports not selector(:popover-open) {
+    .nav-dropdown {
+        display: none;
+        z-index: 50;
+
+        &.is-open {
+            display: block;
+            opacity: 1;
+            scale: 1;
+        }
+    }
+}
+
+/* ── Navbar people search: makes room while in use ── */
+.search-expand {
+    width: 11rem;
+    transition:
+        width 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        border-color 150ms ease,
+        box-shadow 150ms ease;
+
+    &:focus,
+    &:not(:placeholder-shown) {
+        width: min(20rem, 30vw);
+    }
+}
+
+/* ── Active tab pill: one shared name, so it glides between tabs as pages change ── */
+.nav-pill {
     position: absolute;
-    right: 0;
-    margin-top: 0.5rem;
-    width: 12rem;
-    border-radius: var(--radius-xl);
-    /* Opaque: inside the navbar's backdrop-filter, a nested blur can't reach the page behind it. */
-    background: light-dark(var(--color-white), var(--color-gray-800));
-    border: 1px solid light-dark(var(--color-border), var(--color-border-dark));
-    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
-    overflow: hidden;
-    z-index: 50;
+    inset: 0;
+    z-index: -1;
+    border-radius: 9999px;
+    background: light-dark(var(--color-primary-50), color-mix(in srgb, var(--color-primary-900) 30%, transparent));
+    view-transition-name: nav-pill;
+
+    .tab-bar-icon > & {
+        inset: -0.25rem -1rem;
+    }
 }
 
 /* ── field-sizing: auto-grow textarea ── */
@@ -443,6 +507,126 @@ textarea.auto-grow {
 
     [aria-pressed='true'] & {
         stroke: var(--color-red-500);
+    }
+}
+
+/* ── Hold to confirm: the fill runs as long as hold-confirm.js waits ── */
+.hold-confirm {
+    background-image: linear-gradient(var(--color-red-900), var(--color-red-900));
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+    transition:
+        background-size 200ms ease,
+        scale 300ms var(--ease-spring);
+
+    &.is-holding {
+        background-size: 100% 100%;
+        transition:
+            background-size var(--hold) linear,
+            scale 300ms var(--ease-spring);
+    }
+}
+
+.confirm-dialog {
+    width: min(24rem, 100vw - 2rem);
+    margin: auto;
+    padding: 1.5rem;
+    border: 1px solid light-dark(var(--color-border), var(--color-border-dark));
+    border-radius: var(--radius-2xl);
+    background: light-dark(var(--color-white), var(--color-gray-800));
+    color: light-dark(var(--color-gray-900), var(--color-gray-100));
+    box-shadow: 0 24px 64px rgb(0 0 0 / 0.25);
+    transition:
+        opacity 200ms ease,
+        scale 200ms ease;
+
+    &::backdrop {
+        background: rgb(0 0 0 / 0.4);
+    }
+
+    @starting-style {
+        opacity: 0;
+        scale: 0.95;
+    }
+}
+
+/* ── Magnetic button: magnetic.js sets the pull, only for a mouse and only with motion allowed ── */
+.magnetic > * {
+    translate: var(--pull-x, 0) var(--pull-y, 0);
+    transition:
+        translate 300ms var(--ease-spring),
+        background-color 150ms ease,
+        scale 300ms var(--ease-spring);
+}
+
+/* ── Chip rows: even lines where the browser can balance them ── */
+.chip-row,
+.tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.chip-row {
+    @supports (flex-wrap: balance) {
+        flex-wrap: balance;
+    }
+}
+
+/* Chips slide to their new places when a tag is added or removed. */
+.tag-list > .chip-tag {
+    view-transition-name: match-element;
+}
+
+/* ── Mood and privacy pickers: styled like the app where the browser allows it ── */
+@supports (appearance: base-select) {
+    .select-rich,
+    .select-rich::picker(select) {
+        appearance: base-select;
+    }
+
+    .select-rich {
+        align-items: center;
+        cursor: pointer;
+
+        &::picker-icon {
+            color: light-dark(var(--color-gray-500), var(--color-gray-400));
+            transition: rotate 200ms ease;
+        }
+
+        &:open::picker-icon {
+            rotate: 180deg;
+        }
+
+        &::picker(select) {
+            margin-block: 0.25rem;
+            padding: 0.25rem;
+            border: 1px solid light-dark(var(--color-border), var(--color-border-dark));
+            border-radius: var(--radius-xl);
+            background: light-dark(var(--color-white), var(--color-gray-800));
+            color: light-dark(var(--color-gray-900), var(--color-gray-100));
+            box-shadow: 0 8px 32px rgb(0 0 0 / 0.16);
+        }
+
+        & option {
+            min-height: 2.5rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: var(--radius-lg);
+
+            &:is(:hover, :focus-visible) {
+                background: light-dark(var(--color-gray-100), var(--color-gray-700));
+            }
+
+            &:focus-visible {
+                outline-offset: -2px;
+            }
+
+            &::checkmark {
+                color: light-dark(var(--color-primary-600), var(--color-primary-400));
+            }
+        }
     }
 }
 
@@ -876,6 +1060,17 @@ a.diary-card-mood:hover {
     animation: none;
 }
 
+/* The moving pill is painted over the bar, so blend it to keep the labels readable. */
+::view-transition-group(nav-pill) {
+    animation-duration: 350ms;
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.1);
+    mix-blend-mode: multiply;
+
+    @media (prefers-color-scheme: dark) {
+        mix-blend-mode: screen;
+    }
+}
+
 /* ── Scroll reveal: fade sections up as they enter the viewport ── */
 @keyframes reveal {
     from {
@@ -1133,6 +1328,9 @@ a.blog-card-author-name:hover { color: var(--color-primary-600); }
 }
 
 .tab-bar-icon {
+    /* Holds the active pill, which sits behind the icon. */
+    position: relative;
+    isolation: isolate;
     display: grid;
     place-items: center;
     transition: scale 300ms var(--ease-spring);
@@ -1159,6 +1357,21 @@ a.blog-card-author-name:hover { color: var(--color-primary-600); }
 
     &[aria-current='page'] .tab-bar-icon {
         background: var(--color-primary-700);
+    }
+}
+
+/* Reading downwards tucks the tab bar away; scrolling up, or tabbing to it, brings it back. */
+html {
+    container-type: scroll-state;
+}
+
+.tab-bar {
+    transition: translate 250ms ease;
+}
+
+@container scroll-state(scrolled: bottom) {
+    .tab-bar:not(:focus-within) {
+        translate: 0 100%;
     }
 }
 
@@ -1287,6 +1500,12 @@ a.blog-card-author-name:hover { color: var(--color-primary-600); }
     [aria-busy='true']::after {
         animation-duration: 2s !important;
         animation-iteration-count: infinite !important;
+    }
+
+    /* The fill shows how long is left to hold, so it has to run in real time. */
+    .hold-confirm.is-holding {
+        scale: 1;
+        transition-duration: var(--hold), 0.01ms !important;
     }
 
     .avatar-skeleton::after {

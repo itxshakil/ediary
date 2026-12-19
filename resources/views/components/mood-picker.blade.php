@@ -5,7 +5,7 @@
     <legend class="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
         {{ $legend }} <span class="font-normal text-gray-400">(optional)</span>
     </legend>
-    <div class="flex flex-wrap gap-2">
+    <div class="chip-row">
         @foreach (\App\Enums\Mood::cases() as $mood)
             <label class="chip min-h-10">
                 <input

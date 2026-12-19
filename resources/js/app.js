@@ -16,6 +16,10 @@ import { initLikes } from './modules/like';
 import { initFollow } from './modules/follow';
 import { initBusyForms } from './modules/busy-button';
 import { initProfile } from './modules/profile';
+import { initAccountMenu } from './modules/account-menu';
+import { initHoldConfirm } from './modules/hold-confirm';
+import { initMagnetic } from './modules/magnetic';
+import { initTagEditors } from './modules/tag-editor';
 
 initToasts();
 initClickTracking();
@@ -35,5 +39,9 @@ document.addEventListener('DOMContentLoaded', () => {
     initTimezoneFields();
     initWritingPrompts();
     initProfile();
+    initAccountMenu();
+    initHoldConfirm();
+    initMagnetic();
+    initTagEditors();
     initOfflineSync();
 });

@@ -68,16 +68,16 @@
 
         <x-mood-picker class="mt-4" />
 
-        <div class="mt-4">
+        <div class="mt-4" data-tag-editor>
             <label for="tag-input" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">Tags</label>
 
-            <div class="mb-2 flex flex-wrap gap-2" id="tags-container"></div>
+            <div class="tag-list mb-2" data-tag-list></div>
 
-            <input type="text" id="tag-input" placeholder="Add tags (press Enter)" class="field" />
+            <input type="text" id="tag-input" data-tag-input placeholder="Add tags (press Enter)" class="field" />
 
-            <input type="hidden" name="tags" id="tags-hidden" />
+            <input type="hidden" name="tags" data-tag-field />
 
-            <div class="mt-2 flex flex-wrap items-center gap-2">
+            <div class="chip-row mt-2 items-center">
                 <span class="text-xs text-gray-500 dark:text-gray-400">Popular:</span>
                 @foreach (['gratitude', 'work', 'family', 'health', 'goals', 'travel', 'thoughts'] as $tag)
                     <button type="button" data-tag="{{ $tag }}" class="chip min-h-8 px-3 text-xs">#{{ $tag }}</button>
@@ -91,7 +91,7 @@
                 Who can see this?
             </label>
 
-            <select name="privacy" id="privacy-select" class="field">
+            <select name="privacy" id="privacy-select" class="field select-rich">
                 @foreach (Privacy::cases() as $privacy)
                     <option value="{{ $privacy->value }}" @selected($privacy === Privacy::Private)>
                         {{ $privacy->emoji() }} {{ $privacy->label() }}
@@ -115,16 +115,12 @@
 </div>
 
 <script>
-    // Tag editor and character count for this form; drafts, offline saving and submit
+    // Character count for this form; tags come from tag-editor.js, and drafts, offline saving and submit
     // shortcuts come from resources/js/modules/entry-form.js.
     (() => {
         const form = document.getElementById('diary-form');
         const textarea = form.elements.namedItem('entry');
         const charCount = document.getElementById('char-count');
-        const tagInput = document.getElementById('tag-input');
-        const tagsContainer = document.getElementById('tags-container');
-        const tagsHidden = document.getElementById('tags-hidden');
-        let tags = [];
 
         const updateCharCount = () => {
             const length = textarea.value.length;
@@ -132,55 +128,8 @@
             charCount.classList.toggle('text-orange-500', length > 5000);
         };
 
-        function renderTags() {
-            tagsContainer.replaceChildren(
-                ...tags.map((tag) => {
-                    const chip = document.createElement('span');
-                    chip.className = 'chip-tag';
-                    chip.textContent = `#${tag}`;
-
-                    const remove = document.createElement('button');
-                    remove.type = 'button';
-                    remove.className = '-mr-1 grid size-5 place-items-center rounded-full hover:bg-primary-500/20';
-                    remove.setAttribute('aria-label', `Remove tag ${tag}`);
-                    remove.innerHTML =
-                        '<svg aria-hidden="true" class="size-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>';
-                    remove.addEventListener('click', () => {
-                        tags = tags.filter((t) => t !== tag);
-                        renderTags();
-                    });
-
-                    chip.append(remove);
-                    return chip;
-                }),
-            );
-            tagsHidden.value = tags.join(',');
-        }
-
-        function addTag(raw) {
-            const tag = raw.trim().toLowerCase().replace(/\s+/g, '-');
-            if (tag && !tags.includes(tag)) {
-                tags.push(tag);
-                renderTags();
-            }
-            tagInput.value = '';
-        }
-
         textarea.addEventListener('input', updateCharCount);
-        tagInput.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter') {
-                event.preventDefault();
-                addTag(tagInput.value);
-            }
-        });
-        form.querySelectorAll('[data-tag]').forEach((button) =>
-            button.addEventListener('click', () => addTag(button.dataset.tag)),
-        );
-        form.addEventListener('entry-form:reset', () => {
-            tags = [];
-            renderTags();
-            updateCharCount();
-        });
+        form.addEventListener('entry-form:reset', updateCharCount);
 
         updateCharCount();
     })();

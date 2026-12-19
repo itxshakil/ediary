@@ -83,7 +83,7 @@
                         >
                             Mood
                         </label>
-                        <select id="filter-mood" name="mood" class="field">
+                        <select id="filter-mood" name="mood" class="field select-rich">
                             <option value="">All moods</option>
                             @foreach (\App\Enums\Mood::cases() as $mood)
                                 <option value="{{ $mood->value }}" @selected(request('mood') === $mood->value)>
@@ -101,7 +101,7 @@
                         >
                             Privacy
                         </label>
-                        <select id="filter-privacy" name="privacy" class="field">
+                        <select id="filter-privacy" name="privacy" class="field select-rich">
                             <option value="">All entries</option>
                             @foreach (\App\Enums\Privacy::cases() as $privacy)
                                 <option value="{{ $privacy->value }}" @selected(request('privacy') === $privacy->value)>
