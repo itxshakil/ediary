@@ -6,7 +6,7 @@ import { initDictation } from './modules/dictation';
 import { initToasts } from './modules/toast';
 import { initMoodPickers } from './modules/mood-picker';
 import { initOfflineSync } from './modules/offline-store';
-import { initEntryForms } from './modules/entry-form';
+import { initDraftNotes, initEntryForms } from './modules/entry-form';
 import { initClickTracking } from './modules/analytics';
 import { initPasswordToggles } from './modules/password-toggle';
 import { initTimezoneFields } from './modules/timezone';
@@ -19,6 +19,7 @@ import { initProfile } from './modules/profile';
 import { initAccountMenu } from './modules/account-menu';
 import { initHoldConfirm } from './modules/hold-confirm';
 import { initMagnetic } from './modules/magnetic';
+import { initLookBack } from './modules/look-back';
 import { initTagEditors } from './modules/tag-editor';
 
 initToasts();
@@ -36,6 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initDictation();
     initMoodPickers();
     initEntryForms();
+    initDraftNotes();
     initTimezoneFields();
     initWritingPrompts();
     initProfile();
@@ -43,5 +45,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initHoldConfirm();
     initMagnetic();
     initTagEditors();
+    initLookBack();
     initOfflineSync();
 });

@@ -31,7 +31,7 @@ final class JournalPromptsTest extends TestCase
         $this->get('/journal-prompts/gratitude')
             ->assertOk()
             ->assertSeeHtml('<title>40 Gratitude Journal Prompts for Every Day | Ediary</title>')
-            ->assertSee($prompt)->assertSeeHtml('href="' . e(route('register', ['next' => route('diary.create', ['prompt' => $prompt], absolute: false)])) . '"')->assertSeeHtml('"@type":"BreadcrumbList"');
+            ->assertSee($prompt)->assertSeeHtml('href="' . e(route('diary.try', ['prompt' => $prompt])) . '"')->assertSeeHtml('"@type":"BreadcrumbList"');
     }
 
     #[Test]

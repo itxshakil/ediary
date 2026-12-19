@@ -16,6 +16,7 @@ beforeEach(() => {
         match: async (request) => pages.get(new URL(request.url ?? request, 'https://ediary.test').pathname),
     };
     const self = {
+        location: { origin: 'https://ediary.test' },
         addEventListener: (type, listener) => type === 'fetch' && (fetchListener = listener),
     };
 
@@ -53,4 +54,19 @@ test('public pages are kept for offline use', async () => {
     await visit('/blogs/how-to-start-writing-a-diary');
 
     assert.deepEqual([...pages.keys()], ['/faq', '/blogs/how-to-start-writing-a-diary']);
+});
+
+test('text shared from another app stays on the device and opens the entry form', async () => {
+    const form = new FormData();
+    form.set('text', 'Shared words');
+    let responded;
+    fetchListener({
+        request: new Request('https://ediary.test/share', { method: 'POST', body: form }),
+        respondWith: (promise) => (responded = promise),
+    });
+
+    const response = await responded;
+    assert.equal(response.status, 303);
+    assert.equal(response.headers.get('location'), 'https://ediary.test/diaries/create?shared=1');
+    assert.deepEqual(await pages.get('/share').json(), { title: '', text: 'Shared words', url: '' });
 });

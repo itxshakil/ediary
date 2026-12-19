@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App;
 
+use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -17,6 +18,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Passport\Contracts\OAuthenticatable;
+use Laravel\Passport\HasApiTokens;
 use Override;
 
 /**
@@ -26,20 +29,26 @@ use Override;
  * @property string       $username
  * @property string|null  $timezone
  * @property bool         $reminders_enabled
+ * @property int          $weekly_goal
  */
 #[Fillable([
-    'username', 'email', 'password', 'timezone', 'reminders_enabled',
+    'username', 'email', 'password', 'timezone', 'reminders_enabled', 'weekly_goal',
 ])]
 #[Hidden([
     'password', 'remember_token',
 ])]
-final class User extends Authenticatable implements MustVerifyEmail
+final class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
 {
+    use HasApiTokens;
+
     /** @use HasFactory<UserFactory> */
     use HasFactory;
     use Notifiable;
 
     protected $with = ['profile'];
+
+    // Mirrors the column default, so a user created in this request has a goal too.
+    protected $attributes = ['weekly_goal' => 3];
 
     /**
      * @return HasMany<Diary, $this>
@@ -81,12 +90,30 @@ final class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * @return HasMany<ConnectedApp, $this>
+     */
+    public function connectedApps(): HasMany
+    {
+        return $this->hasMany(ConnectedApp::class);
+    }
+
+    /**
      * The writer's own timezone: streak days and reminder times follow it. Accounts from before
      * it was recorded fall back to the audience default until their next sign-in records it.
      */
     public function localTimezone(): string
     {
         return $this->timezone ?? config('app.user_timezone');
+    }
+
+    /**
+     * The start of a Y-m-d day in the writer's timezone; today without one.
+     */
+    public function localDay(?string $date = null): CarbonImmutable
+    {
+        return $date === null
+            ? CarbonImmutable::today($this->localTimezone())
+            : CarbonImmutable::createFromFormat('!Y-m-d', $date, $this->localTimezone());
     }
 
     #[Override]
@@ -106,16 +133,19 @@ final class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'last_reminder_sent_at' => 'datetime',
             'reminders_enabled' => 'boolean',
+            'weekly_goal' => 'integer',
         ];
     }
 
     /**
+     * People search is public, so it only matches what profiles already show, never the email.
+     *
      * @param Builder<User> $query
      */
     #[Scope]
     protected function search(Builder $query, string $term): void
     {
         $query->where('username', 'like', sprintf('%%%s%%', $term))
-            ->orWhere('email', 'like', sprintf('%%%s%%', $term));
+            ->orWhereRelation('profile', 'name', 'like', sprintf('%%%s%%', $term));
     }
 }

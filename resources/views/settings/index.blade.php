@@ -89,6 +89,36 @@
                 </form>
             </x-card>
 
+            <x-card id="weekly-goal">
+                <form method="POST" action="{{ route('settings.goal') }}">
+                    @csrf
+                    @method('PUT')
+
+                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Weekly goal</h2>
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                        How many days a week you'd like to write. Any days count, so missing one doesn't undo your week.
+                    </p>
+
+                    <label for="weekly_goal" class="sr-only">Days a week</label>
+                    <div class="mt-4 flex flex-col gap-3 sm:flex-row">
+                        <select id="weekly_goal" name="weekly_goal" class="field">
+                            @foreach (range(1, 7) as $days)
+                                <option
+                                    value="{{ $days }}"
+                                    @selected((int) old('weekly_goal', auth()->user()->weekly_goal) === $days)
+                                >
+                                    {{ $days === 7 ? 'Every day' : $days . ' ' . Str::plural('day', $days) . ' a week' }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <x-button type="submit" class="sm:w-auto">Save goal</x-button>
+                    </div>
+                    <x-form.error name="weekly_goal" />
+                </form>
+            </x-card>
+
+            @include('connected-apps.settings')
+
             <x-card>
                 <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Password</h2>
                 <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Choose a new password for your account.</p>

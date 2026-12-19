@@ -11,7 +11,7 @@ final class SitemapController extends Controller
     /**
      * Public pages worth indexing. They carry no lastmod: a guessed date is worse than none.
      */
-    private const array PAGES = ['/', 'about', 'faq', 'security', 'for-students', 'contact', 'blog', 'journal-prompts'];
+    private const array PAGES = ['/', 'write', 'about', 'faq', 'security', 'for-students', 'contact', 'blog', 'journal-prompts'];
 
     public function index(): Response
     {

@@ -89,7 +89,10 @@
 
                 <h2>What an answer can look like</h2>
                 <blockquote>{{ $page['example'] }}</blockquote>
-                <p>That's it: a few honest lines. Nobody grades a diary.</p>
+                <p>
+                    That's it: a few honest lines. Nobody grades a diary. For more, see these
+                    <a href="{{ url('blogs/diary-entry-examples') }}">diary entry examples</a>.
+                </p>
 
                 <h2>Tips for using journal prompts</h2>
                 <ul>

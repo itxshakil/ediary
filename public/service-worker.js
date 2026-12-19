@@ -9,9 +9,12 @@ const BUILD = self.__EDIARY_BUILD ?? { version: 'dev', assets: [] };
 // Hashed build files: a new build gets a new cache. Icons, manifest and the offline page rarely
 // change, so they live in a stable cache (bump CORE_CACHE when one of them does).
 const STATIC_CACHE = `ediary-static-${BUILD.version}`;
-const CORE_CACHE   = 'ediary-core-v2';
+const CORE_CACHE   = 'ediary-core-v3';
 // Bumped from v12 to drop the signed-in pages older workers cached (#46).
 const PAGE_CACHE   = 'ediary-pages-v13';
+
+// Text shared from another app waits here until the entry form takes it (share-target.js).
+const SHARE_CACHE  = 'ediary-share';
 
 const ONE_WEEK = 7 * 24 * 60 * 60 * 1000;
 
@@ -20,7 +23,7 @@ const CORE_PAGES = ['/', '/blog', '/faq'];
 // Only guest-safe pages are kept for offline use. Anything else may show someone's diary, so a
 // page missing from this list just isn't available offline. Logout still clears the lot, because
 // the navbar on these pages shows the signed-in person's name.
-const PUBLIC_PAGES = ['/', '/about', '/faq', '/security', '/for-students', '/contact', '/blog'];
+const PUBLIC_PAGES = ['/', '/about', '/faq', '/security', '/for-students', '/contact', '/blog', '/write'];
 const PUBLIC_PREFIXES = ['/blogs/', '/journal-prompts'];
 
 const CORE_FILES = [
@@ -53,7 +56,7 @@ self.addEventListener('activate', event => {
         caches.keys().then(keys =>
             Promise.all(
                 keys
-                    .filter(key => ![STATIC_CACHE, CORE_CACHE, PAGE_CACHE].includes(key))
+                    .filter(key => ![STATIC_CACHE, CORE_CACHE, PAGE_CACHE, SHARE_CACHE].includes(key))
                     .map(key => caches.delete(key))
             )
         )
@@ -62,9 +65,14 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-    if (event.request.method !== 'GET') return;
-
     const url = new URL(event.request.url);
+
+    if (event.request.method === 'POST' && url.origin === self.location.origin && url.pathname === '/share') {
+        event.respondWith(receiveShare(event.request));
+        return;
+    }
+
+    if (event.request.method !== 'GET') return;
 
     if (event.request.mode === 'navigate') {
         event.respondWith(networkFirstPage(event.request));
@@ -78,6 +86,16 @@ self.addEventListener('fetch', event => {
 
     event.respondWith(networkWithFallback(event.request));
 });
+
+// Keeps the shared text on this device: it never appears in a URL or reaches the server unsaved.
+async function receiveShare(request) {
+    const form = await request.formData();
+    const shared = Object.fromEntries(['title', 'text', 'url'].map(key => [key, String(form.get(key) ?? '')]));
+    const cache = await caches.open(SHARE_CACHE);
+    await cache.put('/share', new Response(JSON.stringify(shared)));
+
+    return Response.redirect(new URL('/diaries/create?shared=1', self.location.origin), 303);
+}
 
 function isPublicPage(pathname) {
     return PUBLIC_PAGES.includes(pathname) || PUBLIC_PREFIXES.some(prefix => pathname.startsWith(prefix));

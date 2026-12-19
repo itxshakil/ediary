@@ -7,19 +7,22 @@ namespace App\Support;
 final class TagList
 {
     /**
-     * Tag names from the comma-separated text the entry forms send.
+     * Tag names from the comma-separated text the entry forms send, written one way ("Morning Run"
+     * becomes "morning-run", as in tag-editor.js) so the same tag isn't stored twice.
      *
      * @return list<string>
      */
     public static function parse(mixed $rawTags): array
     {
-        if (! is_string($rawTags) || mb_trim($rawTags) === '') {
+        if (! is_string($rawTags)) {
             return [];
         }
 
-        return array_values(array_filter(
-            array_map(mb_trim(...), explode(',', $rawTags)),
-            static fn (string $tag): bool => $tag !== '',
-        ));
+        $names = array_map(
+            static fn (string $tag): string => (string) preg_replace('/\s+/u', '-', mb_strtolower(mb_trim($tag))),
+            explode(',', $rawTags),
+        );
+
+        return array_values(array_unique(array_filter($names, static fn (string $name): bool => $name !== '')));
     }
 }

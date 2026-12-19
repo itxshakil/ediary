@@ -6,8 +6,8 @@ namespace App\Services\Core;
 
 use App\Http\Middleware\RequestLogger;
 use App\Mail\ExceptionOccurred;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -64,27 +64,28 @@ final class ErrorReporter
 
     private function rateLimitKey(Throwable $exception): string
     {
-        $hash = md5($exception->getMessage() . $exception->getFile());
-        $hash = md5($hash . microtime());
+        // Every failed query is thrown from the same line of the framework, so the SQL tells them apart.
+        $query = $exception instanceof QueryException ? $exception->getCode() . $exception->getSql() : '';
 
-        return 'exception:' . $hash;
+        return 'exception:' . md5($exception::class . $exception->getFile() . $exception->getLine() . $query);
     }
 
     /**
+     * Describes the failure without anything the person typed: diary entries must not be emailed.
+     *
      * @return array<string, mixed>
      */
     private function buildPayload(Throwable $exception, ?Request $request): array
     {
         return [
             'message_short' => class_basename($exception),
-            'message' => $exception->getMessage(),
+            'message' => $this->message($exception),
             'file' => basename($exception->getFile()),
             'line' => $exception->getLine(),
-            'trace' => $exception->getTraceAsString(),
+            'trace' => $this->trace($exception),
             'timestamp' => now()->toDateTimeString(),
-            'url' => $request?->fullUrl(),
+            'route' => $request?->route()?->uri() ?? '(no route)',
             'method' => $request?->method(),
-            'payload' => $this->sanitizePayload($request?->all() ?? []),
             'user' => $request?->user()?->getAuthIdentifier(),
             'environment' => app()->environment(),
             'request_id' => $request?->header(RequestLogger::X_REQUEST_ID) ?? 'N/A',
@@ -93,14 +94,31 @@ final class ErrorReporter
         ];
     }
 
-    private function sanitizePayload(array $payload): array
+    /**
+     * A query's own message repeats its bindings, so only its error code and SQL are kept.
+     */
+    private function message(Throwable $exception): string
     {
-        $fields = config('error_mail.sensitive_fields', []);
+        return $exception instanceof QueryException
+            ? sprintf('%s (SQL: %s)', $exception->getCode(), $exception->getSql())
+            : $exception->getMessage();
+    }
 
-        foreach ($fields as $field) {
-            Arr::set($payload, $field, '****');
-        }
-
-        return $payload;
+    /**
+     * Like getTraceAsString(), but without argument values.
+     */
+    private function trace(Throwable $exception): string
+    {
+        return collect($exception->getTrace())
+            ->map(fn (array $frame, int $index): string => sprintf(
+                '#%d %s(%s): %s%s%s()',
+                $index,
+                $frame['file'] ?? '[internal]',
+                $frame['line'] ?? '-',
+                $frame['class'] ?? '',
+                $frame['type'] ?? '',
+                $frame['function'],
+            ))
+            ->implode(PHP_EOL);
     }
 }
