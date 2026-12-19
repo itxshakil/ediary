@@ -110,12 +110,14 @@ final class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * People search is public, so it only matches what profiles already show, never the email.
+     *
      * @param Builder<User> $query
      */
     #[Scope]
     protected function search(Builder $query, string $term): void
     {
         $query->where('username', 'like', sprintf('%%%s%%', $term))
-            ->orWhere('email', 'like', sprintf('%%%s%%', $term));
+            ->orWhereRelation('profile', 'name', 'like', sprintf('%%%s%%', $term));
     }
 }
