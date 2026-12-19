@@ -14,6 +14,7 @@ use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Laravel\Passport\ClientRepository;
 use Laravel\Passport\Passport;
+use Override;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -25,10 +26,22 @@ final class ConnectedAppsTest extends TestCase
 
     private const string VERIFIER = 'a-verifier-that-is-long-enough-for-the-oauth-specification';
 
+    /**
+     * The tests bring their own keys: a clean checkout has none.
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+        openssl_pkey_export($key, $private);
+        config(['passport.private_key' => $private, 'passport.public_key' => openssl_pkey_get_details($key)['key']]);
+    }
+
     #[Test]
     public function an_app_can_register_connect_renew_and_be_disconnected(): void
     {
-        $this->useFreshKeys();
         $this->postJson('/mcp', [])->assertUnauthorized()
             ->assertHeader('WWW-Authenticate', 'Bearer realm="mcp", resource_metadata="' . url('/.well-known/oauth-protected-resource/mcp') . '"');
 
@@ -184,7 +197,6 @@ final class ConnectedAppsTest extends TestCase
     #[Test]
     public function an_expired_token_is_not_reported_as_an_error(): void
     {
-        $this->useFreshKeys();
         Exceptions::fake();
 
         $this->withToken('not-a-real-token')->rpc('tools/list')->assertUnauthorized();
@@ -302,12 +314,5 @@ final class ConnectedAppsTest extends TestCase
     private function toolNames(): array
     {
         return $this->rpc('tools/list')->assertOk()->json('result.tools.*.name');
-    }
-
-    private function useFreshKeys(): void
-    {
-        $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
-        openssl_pkey_export($key, $private);
-        config(['passport.private_key' => $private, 'passport.public_key' => openssl_pkey_get_details($key)['key']]);
     }
 }
