@@ -5,8 +5,13 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use Carbon\CarbonInterval;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Passport\Passport;
@@ -36,12 +41,34 @@ final class AppServiceProvider extends ServiceProvider
     {
         Paginator::defaultView('pagination.default');
         $this->configureConnectedApps();
+        $this->limitPublicForms();
 
         // Canonicals, sitemap and links must name APP_URL, not whatever path the host rewrote the request to.
         $root = (string) config('app.url');
         URL::forceRootUrl($root);
         if (str_starts_with($root, 'https://')) {
             URL::forceScheme('https');
+        }
+    }
+
+    /**
+     * Tries a minute from one network on the forms anyone can send. Roomy enough for a classroom or
+     * a mobile network sharing one address; LoginController counts wrong passwords per account.
+     */
+    private function limitPublicForms(): void
+    {
+        $forms = ['login' => [30, 'login'], 'register' => [10, 'email'], 'password-reset' => [10, 'email'], 'contact' => [5, 'message']];
+
+        foreach ($forms as $name => [$perMinute, $field]) {
+            RateLimiter::for($name, fn (Request $request): Limit => Limit::perMinute($perMinute)
+                ->by((string) $request->ip())
+                ->response(function (Request $request, array $headers) use ($field): JsonResponse|RedirectResponse {
+                    $message = __('auth.too_many_tries', ['seconds' => $headers['Retry-After']]);
+
+                    return $request->expectsJson()
+                        ? response()->json(['message' => $message, 'errors' => [$field => [$message]]], Response::HTTP_TOO_MANY_REQUESTS, $headers)
+                        : back()->withInput($request->except(['password', 'password_confirmation']))->withErrors([$field => $message]);
+                }));
         }
     }
 

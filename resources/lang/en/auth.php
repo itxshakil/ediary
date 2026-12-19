@@ -17,5 +17,6 @@ return [
 
     'failed' => 'These credentials do not match our records.',
     'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
+    'too_many_tries' => 'Too many tries from your network. Please try again in :seconds seconds.',
 
 ];

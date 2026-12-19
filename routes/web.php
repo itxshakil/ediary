@@ -44,16 +44,16 @@ Route::get('/write', [DiaryController::class, 'tryWriting'])->name('diary.try');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [LoginController::class, 'login']);
+    Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:login');
 
     Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
-    Route::post('/register', [RegisterController::class, 'register']);
+    Route::post('/register', [RegisterController::class, 'register'])->middleware('throttle:register');
 
     Route::get('/password/reset', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
-    Route::post('/password/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+    Route::post('/password/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email')->middleware('throttle:password-reset');
 
     Route::get('/password/reset/{token}', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
-    Route::post('/password/reset', [ResetPasswordController::class, 'reset'])->name('password.update');
+    Route::post('/password/reset', [ResetPasswordController::class, 'reset'])->name('password.update')->middleware('throttle:password-reset');
 });
 
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
@@ -71,7 +71,7 @@ Route::get('/password/change', [ChangePasswordController::class, 'showForm'])->m
 Route::post('/password/change', [ChangePasswordController::class, 'change'])->name('password.change')->middleware('auth');
 
 Route::get('/home', HomeController::class)->name('home')->middleware('auth');
-Route::post('/contact', [PageController::class, 'send'])->name('contact.send');
+Route::post('/contact', [PageController::class, 'send'])->name('contact.send')->middleware('throttle:contact');
 
 Route::get('/search', [SearchController::class, 'show'])->name('search');
 
