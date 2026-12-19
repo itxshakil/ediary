@@ -18,6 +18,15 @@ final class ServiceWorkerTest extends TestCase
      * disables offline support, so every precached URL must exist.
      */
     #[Test]
+    public function the_service_worker_and_its_precache_list_are_never_cached(): void
+    {
+        $htaccess = (string) file_get_contents(public_path('.htaccess'));
+
+        $this->assertStringContainsString('<FilesMatch "^(service-worker|sw-precache)\\.js$">', $htaccess);
+        $this->assertStringContainsString('Header set Cache-Control "no-cache"', $htaccess);
+    }
+
+    #[Test]
     public function every_precached_core_asset_exists(): void
     {
         $script = (string) file_get_contents(public_path('service-worker.js'));
