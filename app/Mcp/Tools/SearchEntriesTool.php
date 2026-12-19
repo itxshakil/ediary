@@ -19,7 +19,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
-#[Description('List diary entries, newest first, by words in the title, exact tag, mood or date. The entry text is encrypted and cannot be searched: find likely entries here, then use read-entries-tool.')]
+#[Description('List diary entries, newest first, by words in the title or tags, mood or date. The entry text is encrypted and cannot be searched: find likely entries here, then use read-entries-tool.')]
 #[IsReadOnly]
 #[IsOpenWorld(false)]
 final class SearchEntriesTool extends ReadingTool
@@ -38,27 +38,24 @@ final class SearchEntriesTool extends ReadingTool
 
         /** @var User $user */
         $user = $request->user();
-        $timezone = $user->localTimezone();
-        $day = fn (string $key): ?CarbonImmutable => isset($validated[$key])
-            ? CarbonImmutable::createFromFormat('!Y-m-d', $validated[$key], $timezone)
-            : null;
+        $day = fn (string $key): ?CarbonImmutable => isset($validated[$key]) ? $user->localDay($validated[$key]) : null;
 
         $query = $user->diaries()->getQuery()
             ->search($validated['query'] ?? null)
             ->when($validated['mood'] ?? null, fn (Builder $query, string $mood) => $query->where('mood', $mood))
-            ->when($day('from'), fn (Builder $query, CarbonImmutable $from) => $query->where('created_at', '>=', $from->utc()))
-            ->when($day('to'), fn (Builder $query, CarbonImmutable $to) => $query->where('created_at', '<', $to->addDay()->utc()));
+            ->writtenBetween($day('from'), $day('to'));
 
         return Response::structured([
             'total' => (clone $query)->count(),
-            'entries' => $query->with('tags')->latest()->limit((int) ($validated['limit'] ?? 10))->get()
-                ->map(fn (Diary $diary): array => [
-                    'id' => $diary->id,
-                    'date' => $diary->created_at->setTimezone($timezone)->toDateString(),
-                    'title' => $diary->title,
-                    'mood' => $diary->mood?->value,
-                    'tags' => $diary->tags->pluck('name')->all(),
-                ])->all(),
+            'entries' => $query
+                // Without the entry text, which can be long and isn't shown here.
+                ->select(['id', 'title', 'mood', 'created_at'])
+                ->with('tags')
+                ->latest()
+                ->limit((int) ($validated['limit'] ?? 10))
+                ->get()
+                ->map(fn (Diary $diary): array => $this->summary($diary, $user))
+                ->all(),
         ]);
     }
 
@@ -68,7 +65,7 @@ final class SearchEntriesTool extends ReadingTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'query' => $schema->string()->description('Words that must each be in the title or be a tag.'),
+            'query' => $schema->string()->description('Words that must each be in the title or a tag.'),
             'mood' => $schema->string()->enum(Mood::class),
             'from' => $schema->string()->description('First day, as YYYY-MM-DD.'),
             'to' => $schema->string()->description('Last day, as YYYY-MM-DD.'),

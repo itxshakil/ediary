@@ -36,7 +36,7 @@ final class LookBackService
             return collect();
         }
 
-        $today = CarbonImmutable::today($user->localTimezone());
+        $today = $user->localDay();
         $years = $today->year - Carbon::parse($first)->setTimezone($user->localTimezone())->year;
 
         $found = collect();
@@ -73,7 +73,7 @@ final class LookBackService
             ->get()
             ->toBase()
             ->map(fn (Diary $diary): array => [
-                'date' => $diary->created_at->setTimezone($user->localTimezone())->format('l j F'),
+                'date' => $diary->writtenAt($user->localTimezone())->format('l j F'),
                 'title' => $diary->title,
                 'entry' => $diary->entry,
             ]);
@@ -98,8 +98,8 @@ final class LookBackService
     private function entriesOn(User $user, CarbonImmutable $day, string $label): Collection
     {
         return $user->diaries()
-            ->where('created_at', '>=', $day->utc())
-            ->where('created_at', '<', $day->addDay()->utc())
+            ->writtenBetween($day, $day)
+            ->with('tags')
             ->oldest()
             ->limit(self::LIMIT)
             ->get()

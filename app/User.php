@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App;
 
+use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -103,6 +104,16 @@ final class User extends Authenticatable implements MustVerifyEmail, OAuthentica
     public function localTimezone(): string
     {
         return $this->timezone ?? config('app.user_timezone');
+    }
+
+    /**
+     * The start of a Y-m-d day in the writer's timezone; today without one.
+     */
+    public function localDay(?string $date = null): CarbonImmutable
+    {
+        return $date === null
+            ? CarbonImmutable::today($this->localTimezone())
+            : CarbonImmutable::createFromFormat('!Y-m-d', $date, $this->localTimezone());
     }
 
     #[Override]

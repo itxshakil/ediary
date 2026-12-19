@@ -5,12 +5,10 @@
 
 @section('content')
     <div class="container mx-auto max-w-2xl px-4 py-8">
-        <div class="mb-6">
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Write a diary entry</h1>
-            <p class="mt-2 text-gray-600 dark:text-gray-400">
-                No account needed to start. What you write stays in this browser until you decide to save it.
-            </p>
-        </div>
+        <x-page-header
+            title="Write a diary entry"
+            subtitle="No account needed to start. What you write stays in this browser until you decide to save it."
+        />
 
         <x-card>
             {{-- The fields have no name, so submitting never puts the text in the sign-up URL. --}}

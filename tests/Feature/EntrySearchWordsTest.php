@@ -34,6 +34,27 @@ final class EntrySearchWordsTest extends TestCase
     }
 
     #[Test]
+    public function tags_are_stored_one_way_and_found_by_any_of_their_words(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post('/diaries', ['entry' => 'Out early', 'title' => 'Unrelated', 'tags' => 'Morning  Run, morning-run,WORK'])->assertRedirect('/home');
+
+        $this->assertEqualsCanonicalizing(['morning-run', 'work'], $user->diaries()->sole()->tags->pluck('name')->all());
+        $this->assertSame(1, $user->diaries()->getQuery()->search('Morning run')->count());
+    }
+
+    #[Test]
+    public function a_tag_named_like_a_page_can_be_saved(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post('/diaries', ['entry' => 'Hello', 'tags' => 'share,write'])->assertRedirect('/home');
+
+        $this->assertSame(1, $user->diaries()->count());
+    }
+
+    #[Test]
     public function a_tag_made_of_digits_is_a_name_not_another_tags_id(): void
     {
         $diary = Diary::factory()->create(['user_id' => User::factory()->create()->id]);

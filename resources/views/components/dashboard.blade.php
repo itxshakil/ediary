@@ -107,19 +107,22 @@
                     @endforeach
                 </div>
 
-                {{-- Heatmap grid (52 weeks) --}}
+                {{-- Heatmap grid (52 weeks, this one last) --}}
+                @php
+                    $today = auth()->user()->localDay();
+                @endphp
                 @for ($week = 0; $week < 52; $week++)
                     <div class="flex gap-1">
                         @if ($week % 4 === 0)
                             <div class="w-12 pr-2 text-right text-xs text-gray-600 dark:text-gray-400">
-                                {{ now()->subWeeks(52 - $week)->format('M') }}
+                                {{ $today->subWeeks(51 - $week)->format('M') }}
                             </div>
                         @else
                             <div class="w-12"></div>
                         @endif
                         @for ($day = 0; $day < 7; $day++)
                             @php
-                                $date = now()->subWeeks(52 - $week)->startOfWeek()->addDays($day);
+                                $date = $today->subWeeks(51 - $week)->startOfWeek()->addDays($day);
                                 $hasEntry = isset($stats['heatmap_data'][$date->format('Y-m-d')]);
                                 $count = $stats['heatmap_data'][$date->format('Y-m-d')] ?? 0;
                                 $intensity = $count > 0 ? min(4, ceil($count / 2)) : 0;

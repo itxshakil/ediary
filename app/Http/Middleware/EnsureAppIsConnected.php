@@ -25,7 +25,11 @@ final class EnsureAppIsConnected
 
         abort_if($app === null, Response::HTTP_UNAUTHORIZED, 'This app is not connected to the diary.');
 
-        $app->update(['last_used_at' => now()]);
+        // Settings only shows roughly when, so a busy app doesn't need a write for every call.
+        if ($app->last_used_at === null || $app->last_used_at->lt(now()->subMinutes(5))) {
+            $app->update(['last_used_at' => now()]);
+        }
+
         $request->attributes->set(ConnectedApp::class, $app);
 
         return $next($request);

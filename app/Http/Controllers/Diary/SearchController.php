@@ -8,6 +8,7 @@ use App\Diary;
 use App\Enums\Mood;
 use App\Enums\Privacy;
 use App\Http\Controllers\Controller;
+use App\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
@@ -24,14 +25,13 @@ final class SearchController extends Controller
     {
         $mood = Mood::tryFrom($this->value($request, 'mood'));
         $privacy = Privacy::tryFrom($this->value($request, 'privacy'));
-        [$from, $until] = $this->dateRange($request, $request->user()->localTimezone());
+        [$from, $to] = $this->dateRange($request, $request->user());
 
         $query = $request->user()->diaries()->getQuery()
             ->search($this->value($request, 'q'))
             ->when($mood, fn (Builder $query) => $query->where('mood', $mood))
             ->when($privacy, fn (Builder $query) => $query->where('privacy', $privacy))
-            ->when($from, fn (Builder $query) => $query->where('created_at', '>=', $from))
-            ->when($until, fn (Builder $query) => $query->where('created_at', '<', $until))
+            ->writtenBetween($from, $to)
             ->when($request->boolean('has_title'), fn (Builder $query) => $query->whereNotNull('title'));
 
         $this->sort($query, $this->value($request, 'sort'));
@@ -49,33 +49,31 @@ final class SearchController extends Controller
     }
 
     /**
-     * Start (inclusive) and end (exclusive) of the chosen range, as days in the writer's timezone.
+     * First and last day of the chosen range, as days in the writer's timezone.
      *
      * @return array{CarbonImmutable|null, CarbonImmutable|null}
      */
-    private function dateRange(Request $request, string $timezone): array
+    private function dateRange(Request $request, User $user): array
     {
-        $today = CarbonImmutable::today($timezone);
+        $today = $user->localDay();
 
-        [$from, $until] = match ($this->value($request, 'date_range')) {
+        return match ($this->value($request, 'date_range')) {
             'today' => [$today, null],
             'week' => [$today->startOfWeek(), null],
             'month' => [$today->startOfMonth(), null],
             'year' => [$today->startOfYear(), null],
             'custom' => [
-                $this->day($this->value($request, 'date_from'), $timezone),
-                $this->day($this->value($request, 'date_to'), $timezone)?->addDay(),
+                $this->day($this->value($request, 'date_from'), $user),
+                $this->day($this->value($request, 'date_to'), $user),
             ],
             default => [null, null],
         };
-
-        return [$from?->utc(), $until?->utc()];
     }
 
-    private function day(string $value, string $timezone): ?CarbonImmutable
+    private function day(string $value, User $user): ?CarbonImmutable
     {
         return CarbonImmutable::canBeCreatedFromFormat($value, 'Y-m-d')
-            ? CarbonImmutable::createFromFormat('!Y-m-d', $value, $timezone)
+            ? $user->localDay($value)
             : null;
     }
 

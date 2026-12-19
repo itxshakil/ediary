@@ -35,14 +35,9 @@ final class ReadEntriesTool extends ReadingTool
             return Response::error('The diary has no entries with these ids.');
         }
 
-        return Response::structured(['entries' => $entries->map(fn (Diary $diary): array => [
-            'id' => $diary->id,
-            'date' => $diary->created_at->setTimezone($user->localTimezone())->toDateString(),
-            'title' => $diary->title,
-            'entry' => $diary->entry,
-            'mood' => $diary->mood?->value,
-            'tags' => $diary->tags->pluck('name')->all(),
-        ])->all()]);
+        return Response::structured(['entries' => $entries
+            ->map(fn (Diary $diary): array => [...$this->summary($diary, $user), 'entry' => $diary->entry])
+            ->all()]);
     }
 
     /**

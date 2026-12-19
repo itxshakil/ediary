@@ -8,6 +8,7 @@ use App\Diary;
 use App\Enums\Privacy;
 use App\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -181,6 +182,17 @@ final class ConnectedAppsTest extends TestCase
     }
 
     #[Test]
+    public function an_expired_token_is_not_reported_as_an_error(): void
+    {
+        $this->useFreshKeys();
+        Exceptions::fake();
+
+        $this->withToken('not-a-real-token')->rpc('tools/list')->assertUnauthorized();
+
+        Exceptions::assertNothingReported();
+    }
+
+    #[Test]
     public function an_unverified_writer_cannot_be_reached(): void
     {
         $this->connected(canRead: true, attributes: ['email_verified_at' => null]);
@@ -208,12 +220,14 @@ final class ConnectedAppsTest extends TestCase
     {
         $this->connected(canRead: false);
         $this->client('Never connected');
+        $left = User::factory()->create()->connectedApps()->create(['client_id' => $this->client('Just disconnected')]);
         $this->travel(2)->months();
         $this->client('New');
+        $left->disconnect();
 
         $this->artisan('apps:prune')->assertSuccessful();
 
-        $this->assertEqualsCanonicalizing(['Test app', 'New'], Passport::client()->newQuery()->pluck('name')->all());
+        $this->assertEqualsCanonicalizing(['Test app', 'Just disconnected', 'New'], Passport::client()->newQuery()->pluck('name')->all());
     }
 
     /**

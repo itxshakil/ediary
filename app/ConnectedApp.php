@@ -46,6 +46,9 @@ final class ConnectedApp extends Model
             $tokens->update(['revoked' => true]);
             Passport::authCode()->newQuery()->where($owned)->update(['revoked' => true]);
 
+            // Apps remember their registration, so it must outlive this connection (apps:prune).
+            Passport::client()->newQuery()->whereKey($this->client_id)->update(['updated_at' => now()]);
+
             $this->delete();
         });
     }

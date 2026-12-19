@@ -113,9 +113,9 @@ Route::get('/llms.txt', LlmsTxtController::class);
 Route::get('/settings', SettingController::class)->middleware('verified');
 Route::put('/settings/reminders', [ReminderController::class, 'update'])->name('settings.reminders')->middleware('verified');
 
-Route::put('/settings/goal', [WeeklyGoalController::class, 'update'])->name('settings.goal')->middleware('verified');
-
 Route::middleware(['auth', 'verified'])->group(function (): void {
+    Route::put('/settings/goal', [WeeklyGoalController::class, 'update'])->name('settings.goal');
+
     Route::post('/settings/apps', [ConnectedAppController::class, 'approve'])->name('connected-apps.approve');
     Route::put('/settings/apps/{app}', [ConnectedAppController::class, 'update'])->name('connected-apps.update')->whereNumber('app');
     Route::delete('/settings/apps/{app}', [ConnectedAppController::class, 'destroy'])->name('connected-apps.destroy')->whereNumber('app');

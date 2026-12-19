@@ -8,7 +8,6 @@ use App\Actions\Diary\StoreDiaryAction;
 use App\Enums\Mood;
 use App\Enums\Privacy;
 use App\User;
-use Carbon\CarbonImmutable;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Illuminate\Validation\Rule;
@@ -29,7 +28,7 @@ final class AddEntryTool extends Tool
     {
         /** @var User $user */
         $user = $request->user();
-        $today = CarbonImmutable::today($user->localTimezone());
+        $today = $user->localDay();
 
         $validated = $request->validate([
             'entry' => ['required', 'string', 'max:50000'],
@@ -42,7 +41,7 @@ final class AddEntryTool extends Tool
             'date.before_or_equal' => "The date can't be in the future. Today is {$today->toDateString()} for this user.",
         ]);
 
-        $day = isset($validated['date']) ? CarbonImmutable::createFromFormat('!Y-m-d', $validated['date'], $user->localTimezone()) : $today;
+        $day = $user->localDay($validated['date'] ?? null);
 
         $diary = $action->execute($user, [
             'entry' => $validated['entry'],
