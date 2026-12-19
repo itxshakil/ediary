@@ -78,7 +78,7 @@
                             <span class="text-gray-700 dark:text-gray-300">
                                 {{ $timeIcons[$period] ?? '🕐' }} {{ ucfirst($period) }}
                             </span>
-                            <span class="text-gray-600 dark:text-gray-400">{{ $count }} {{ Str::plural('entry', $count) }} ({{ $percentage }}%)</span>
+                            <span class="text-gray-600 dark:text-gray-400">{{ $count }} entries ({{ $percentage }}%)</span>
                         </div>
                         <div class="h-2 w-full rounded-full bg-gray-200 dark:bg-gray-700">
                             <div
@@ -102,31 +102,24 @@
                 {{-- Days of week labels --}}
                 <div class="mb-2 flex gap-1">
                     <div class="w-12"></div>
-                    @foreach (['M', 'T', 'W', 'T', 'F', 'S', 'S'] as $day)
-                        <div class="w-3 text-center text-xs text-gray-600 dark:text-gray-400">{{ $day }}</div>
+                    @foreach (['Mon', 'Wed', 'Fri'] as $day)
+                        <div class="w-12 text-center text-xs text-gray-600 dark:text-gray-400">{{ $day }}</div>
                     @endforeach
                 </div>
 
-                {{-- Heatmap grid (52 weeks, this one last) --}}
-                @php
-                    $today = auth()->user()->localDay();
-                @endphp
+                {{-- Heatmap grid (52 weeks) --}}
                 @for ($week = 0; $week < 52; $week++)
-                    @php
-                        $monday = $today->startOfWeek()->subWeeks(51 - $week);
-                    @endphp
                     <div class="flex gap-1">
-                        {{-- The week a month starts in carries its name. --}}
-                        @if ($week === 0 || $monday->addDays(6)->day <= 7)
+                        @if ($week % 4 === 0)
                             <div class="w-12 pr-2 text-right text-xs text-gray-600 dark:text-gray-400">
-                                {{ $monday->addDays(6)->format('M') }}
+                                {{ now()->subWeeks(52 - $week)->format('M') }}
                             </div>
                         @else
                             <div class="w-12"></div>
                         @endif
                         @for ($day = 0; $day < 7; $day++)
                             @php
-                                $date = $monday->addDays($day);
+                                $date = now()->subWeeks(52 - $week)->startOfWeek()->addDays($day);
                                 $hasEntry = isset($stats['heatmap_data'][$date->format('Y-m-d')]);
                                 $count = $stats['heatmap_data'][$date->format('Y-m-d')] ?? 0;
                                 $intensity = $count > 0 ? min(4, ceil($count / 2)) : 0;
@@ -165,16 +158,12 @@
     <x-card>
         <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Top Tags</h3>
         <div class="flex flex-wrap gap-2">
-            @forelse ($stats['top_tags'] as $tag => $count)
+            @foreach ($stats['top_tags'] as $tag => $count)
                 <a href="{{ route('diary.tag', $tag) }}" class="chip-tag min-h-9 gap-2 px-3.5 text-sm">
                     #{{ $tag }}
                     <span class="opacity-70">{{ $count }}</span>
                 </a>
-            @empty
-                <p class="text-sm text-gray-600 dark:text-gray-400">
-                    Add tags to your entries and the ones you use most show up here.
-                </p>
-            @endforelse
+            @endforeach
         </div>
     </x-card>
 

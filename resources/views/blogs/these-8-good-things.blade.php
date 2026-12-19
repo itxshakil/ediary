@@ -82,8 +82,8 @@
     </ul>
     <p>
         New to journaling? Read
-        <a href="{{ url('blogs/how-to-start-writing-a-diary') }}">how to write a diary</a> for a simple way to make the
-        habit stick.
+        <a href="{{ url('blogs/how-to-start-writing-a-diary') }}">how to start writing a diary</a> for a simple way to
+        make the habit stick.
     </p>
 
     <p class="text-sm text-gray-500 dark:text-gray-400">

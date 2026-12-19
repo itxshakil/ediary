@@ -94,37 +94,6 @@
                     voice off third-party services, simply type instead.
                 </p>
 
-                <h2 id="look-back" class="mb-8 text-3xl font-bold text-gray-900 dark:text-white">
-                    Look Back Summaries
-                </h2>
-                <p class="mb-6 leading-relaxed">
-                    Some desktop browsers, such as Chrome, can summarise text with a model that runs on your own
-                    computer. Where yours can, your journal has a Look back button. When you press it, your browser
-                    loads your entries from the last 30 days and writes a few points about them on your device. We don't
-                    send your entries to an AI service, and the summary is gone when you leave the page.
-                </p>
-
-                <h2 id="connected-apps" class="mb-8 text-3xl font-bold text-gray-900 dark:text-white">
-                    Connected AI Apps
-                </h2>
-                <p class="mb-6 leading-relaxed">
-                    You can connect an AI app, such as Claude, to your diary. No app has access until you connect it
-                    yourself.
-                </p>
-                <ul class="mb-6 list-disc space-y-2 pl-6">
-                    <li><strong>Adding entries:</strong> every connected app can do this. They are always private.</li>
-                    <li>
-                        <strong>Reading:</strong> off unless you turn it on for that app. Entries it reads leave Ediary
-                        in readable form and go to the company behind the app, whose privacy policy then applies. We
-                        can't take them back.
-                    </li>
-                    <li><strong>Never possible:</strong> editing, deleting or sharing your entries.</li>
-                </ul>
-                <p class="mb-6 leading-relaxed">
-                    Settings lists your connected apps and when each was last used. You can turn reading off or
-                    disconnect an app there, and changing your password disconnects all of them.
-                </p>
-
                 <h2 class="mb-8 text-3xl font-bold text-gray-900 dark:text-white">Your Data, Your Control</h2>
                 <p class="mb-6 leading-relaxed">
                     You can export all of your entries at any time, or

@@ -8,9 +8,7 @@ use App\Diary;
 use App\Enums\Mood;
 use App\User;
 use Carbon\Carbon;
-use Carbon\CarbonImmutable;
-use DateTimeImmutable;
-use DateTimeZone;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
@@ -25,7 +23,12 @@ final class DiaryAnalyticsService
     public function streak(User $user): array
     {
         $timezone = $user->localTimezone();
-        $days = $this->writtenDays($user);
+        $days = $user->diaries()
+            ->pluck('created_at')
+            ->map(fn (DateTimeInterface|string $at): string => Carbon::parse($at)->setTimezone($timezone)->toDateString())
+            ->unique()
+            ->sort()
+            ->values();
 
         if ($days->isEmpty()) {
             return ['current' => 0, 'longest' => 0, 'todayWritten' => false];
@@ -52,57 +55,23 @@ final class DiaryAnalyticsService
     }
 
     /**
-     * Progress towards the writer's own goal of days per week (Monday to Sunday, in their timezone),
-     * and how many weeks in a row it was met. The current week only counts once its goal is met, so
-     * an unfinished week never breaks the run.
-     *
-     * @return array{goal:int,written:int,streak:int,days:list<array{name:string,written:bool}>}
-     */
-    public function week(User $user): array
-    {
-        // At least one day, or every week in history would count as met.
-        $goal = max(1, $user->weekly_goal);
-        $monday = CarbonImmutable::now($user->localTimezone())->startOfWeek();
-        $written = $this->writtenDays($user)->flip();
-        $daysOf = fn (CarbonImmutable $week): array => array_map(fn (int $offset): array => [
-            'name' => $week->addDays($offset)->format('l'),
-            'written' => $written->has($week->addDays($offset)->toDateString()),
-        ], range(0, 6));
-        $count = fn (CarbonImmutable $week): int => count(array_filter(array_column($daysOf($week), 'written')));
-
-        $streak = $count($monday) >= $goal ? 1 : 0;
-        for ($week = $monday->subWeek(); $count($week) >= $goal; $week = $week->subWeek()) {
-            $streak++;
-        }
-
-        return [
-            'goal' => $goal,
-            'written' => $count($monday),
-            'streak' => $streak,
-            'days' => $daysOf($monday),
-        ];
-    }
-
-    /**
      * @param  EloquentCollection<int, Diary> $entries
      * @return array<string, mixed>
      */
     public function stats(User $user, EloquentCollection $entries): array
     {
-        $timezone = $user->localTimezone();
-        $today = $user->localDay();
         $totalEntries = $entries->count();
         $totalWords = $entries->sum(fn ($entry): int => str_word_count((string) $entry->entry));
         $streak = $this->streak($user);
 
         return [
             'total_entries' => $totalEntries,
-            'entries_this_month' => $entries->where('created_at', '>=', $today->startOfMonth())->count(),
+            'entries_this_month' => $entries->where('created_at', '>=', now()->startOfMonth())->count(),
             'total_words' => $totalWords,
             'avg_words_per_entry' => $totalEntries > 0 ? (int) round($totalWords / $totalEntries) : 0,
-            'active_days' => count($this->heatmapData($entries, $timezone)),
+            'active_days' => $entries->pluck('created_at')->map(fn ($date) => $date->format('Y-m-d'))->unique()->count(),
             'days_since_start' => $entries->isNotEmpty()
-                ? (int) $entries->sortBy('created_at')->first()->writtenAt($timezone)->startOfDay()->diffInDays($today)
+                ? (int) $entries->min('created_at')->copy()->startOfDay()->diffInDays(today())
                 : 0,
             'longest_entry' => $entries->max(fn ($entry): int => str_word_count((string) $entry->entry)),
             'mood_distribution' => $entries->whereNotNull('mood')
@@ -110,8 +79,8 @@ final class DiaryAnalyticsService
                 ->map(fn (Collection $group): int => $group->count())
                 ->sortDesc()
                 ->toArray(),
-            'time_distribution' => $this->timeDistribution($entries, $timezone),
-            'heatmap_data' => $this->heatmapData($entries, $timezone),
+            'time_distribution' => $this->timeDistribution($entries),
+            'heatmap_data' => $this->heatmapData($entries),
             'top_tags' => $this->topTags($entries),
             'achievements' => $this->achievements($totalEntries, $totalWords, $streak),
         ];
@@ -125,12 +94,12 @@ final class DiaryAnalyticsService
         $days = collect();
         $moodsByDate = $user->diaries()
             ->whereNotNull('mood')
-            ->where('created_at', '>=', $user->localDay()->subDays(6)->utc())
+            ->where('created_at', '>=', now()->subDays(6)->startOfDay())
             ->get()
-            ->groupBy(fn ($entry): string => $entry->writtenAt($user->localTimezone())->toDateString());
+            ->groupBy(fn ($entry): string => Carbon::parse($entry->created_at)->toDateString());
 
         for ($i = 6; $i >= 0; $i--) {
-            $date = $user->localDay()->subDays($i);
+            $date = now()->subDays($i);
             $dateString = $date->toDateString();
             $entriesForDay = $moodsByDate->get($dateString, collect());
 
@@ -164,39 +133,16 @@ final class DiaryAnalyticsService
     }
 
     /**
-     * Dates with at least one entry, oldest first, in the writer's own timezone.
-     *
-     * @return Collection<int, string>
-     */
-    private function writtenDays(User $user): Collection
-    {
-        // Read straight from the table: a model and two date objects per entry add up over the years.
-        $stored = new DateTimeZone(config('app.timezone'));
-        $timezone = new DateTimeZone($user->localTimezone());
-
-        return $user->diaries()
-            ->toBase()
-            ->pluck('created_at')
-            ->map(fn (string $at): string => new DateTimeImmutable($at, $stored)->setTimezone($timezone)->format('Y-m-d'))
-            ->unique()
-            ->sort()
-            ->values();
-    }
-
-    /**
      * @param  EloquentCollection<int, Diary> $entries
      * @return array<string, int>
      */
-    private function timeDistribution(EloquentCollection $entries, string $timezone): array
+    private function timeDistribution(EloquentCollection $entries): array
     {
-        $hours = $entries->map(fn (Diary $entry): int => $entry->writtenAt($timezone)->hour);
-        $between = fn (int $from, int $until): int => $hours->filter(fn (int $hour): bool => $hour >= $from && $hour < $until)->count();
-
         return [
-            'morning' => $between(5, 12),
-            'afternoon' => $between(12, 17),
-            'evening' => $between(17, 21),
-            'night' => $between(21, 24) + $between(0, 5),
+            'morning' => $entries->filter(fn ($entry): bool => $entry->created_at->hour >= 5 && $entry->created_at->hour < 12)->count(),
+            'afternoon' => $entries->filter(fn ($entry): bool => $entry->created_at->hour >= 12 && $entry->created_at->hour < 17)->count(),
+            'evening' => $entries->filter(fn ($entry): bool => $entry->created_at->hour >= 17 && $entry->created_at->hour < 21)->count(),
+            'night' => $entries->filter(fn ($entry): bool => $entry->created_at->hour >= 21 || $entry->created_at->hour < 5)->count(),
         ];
     }
 
@@ -204,12 +150,12 @@ final class DiaryAnalyticsService
      * @param  EloquentCollection<int, Diary> $entries
      * @return array<string, int>
      */
-    private function heatmapData(EloquentCollection $entries, string $timezone): array
+    private function heatmapData(EloquentCollection $entries): array
     {
         $heatmap = [];
 
         foreach ($entries as $entry) {
-            $date = $entry->writtenAt($timezone)->toDateString();
+            $date = $entry->created_at->format('Y-m-d');
             $heatmap[$date] = ($heatmap[$date] ?? 0) + 1;
         }
 

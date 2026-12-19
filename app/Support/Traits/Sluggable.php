@@ -7,7 +7,6 @@ namespace App\Support\Traits;
 use App\Support\Contracts\IsSluggable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
-use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -103,9 +102,6 @@ trait Sluggable
                 ->match(app('request')->create($slug)) !== null;
         } catch (NotFoundHttpException) {
             return false;
-        } catch (MethodNotAllowedHttpException) {
-            // A page that only accepts other methods still owns the address.
-            return true;
         }
     }
 

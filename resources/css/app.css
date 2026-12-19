@@ -1509,6 +1509,7 @@ html {
     }
 
     .avatar-skeleton::after {
+        animation: none !important;
         display: none;
     }
 

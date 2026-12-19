@@ -13,7 +13,6 @@ use App\Http\Requests\StoreDiaryRequest;
 use App\Http\Requests\UpdateDiaryRequest;
 use App\Services\Diary\DiaryAnalyticsService;
 use App\Services\Diary\DiaryExploreService;
-use App\Services\Diary\LookBackService;
 use App\Support\Analytics;
 use App\Support\TagList;
 use Illuminate\Contracts\Foundation\Application;
@@ -24,6 +23,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
@@ -46,19 +46,8 @@ final class DiaryController extends Controller
 
     public function create(Request $request): Factory|View|Application
     {
-        return view('diary.create', ['prompt' => $this->prompt($request)]);
-    }
-
-    /**
-     * The same form for people without an account yet; nothing they write is sent here.
-     */
-    public function tryWriting(Request $request): Factory|View|RedirectResponse
-    {
-        $prompt = $this->prompt($request);
-
-        return $request->user() === null
-            ? view('write', ['prompt' => $prompt])
-            : redirect()->route('diary.create', array_filter(['prompt' => $prompt]));
+        // Prompt pages link here with ?prompt=...; it only pre-fills the title field.
+        return view('diary.create', ['prompt' => Str::limit($request->string('prompt')->trim()->toString(), 255, '')]);
     }
 
     public function store(StoreDiaryRequest $request, StoreDiaryAction $action, Analytics $analytics): JsonResponse|RedirectResponse
@@ -79,6 +68,11 @@ final class DiaryController extends Controller
 
         } catch (Throwable $throwable) {
             report($throwable);
+
+            Log::error('Failed to save diary entry', [
+                'error' => $throwable->getMessage(),
+                'user_id' => $request->user()->id,
+            ]);
 
             if ($request->expectsJson()) {
                 return response()->json([
@@ -167,16 +161,6 @@ final class DiaryController extends Controller
         return view('diary.stats', ['stats' => $stats]);
     }
 
-    /**
-     * Feeds the summary made in the writer's browser (look-back.js). Never cached: these are whole entries.
-     */
-    public function recent(Request $request, LookBackService $service): JsonResponse
-    {
-        return response()
-            ->json(['entries' => $service->recent($request->user())])
-            ->header('Cache-Control', 'no-store, private');
-    }
-
     public function like(Request $request, Diary $diary): JsonResponse|RedirectResponse
     {
         if (! $diary->isVisibleTo($request->user())) {
@@ -263,16 +247,6 @@ final class DiaryController extends Controller
         return view('diary.explore', [
             'entries' => $service->feed(),
         ]);
-    }
-
-    /**
-     * Prompt pages link to the entry form with ?prompt=...; it only pre-fills the title field.
-     */
-    private function prompt(Request $request): string
-    {
-        $prompt = $request->query('prompt');
-
-        return is_string($prompt) ? Str::limit(mb_trim($prompt), 255, '') : '';
     }
 
     /**

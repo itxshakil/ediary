@@ -1,8 +1,38 @@
-import { track } from './analytics';
-import { clearDraft, hasDraft, readDraft, saveDraft } from './draft';
 import { offlineStore } from './offline-store';
-import { takeShared } from './share-target';
 import { toast } from './toast';
+
+const DRAFT_KEYS = { title: 'diary_draft_title', entry: 'diary_draft_entry' };
+
+const storage = {
+    get: (key) => {
+        try {
+            return localStorage.getItem(key);
+        } catch {
+            return null;
+        }
+    },
+    set: (key, value) => {
+        if (value === '') {
+            storage.remove(key);
+            return;
+        }
+
+        try {
+            localStorage.setItem(key, value);
+        } catch {
+            // Private mode or blocked storage: drafts are a convenience, so carry on without them.
+        }
+    },
+    remove: (key) => {
+        try {
+            localStorage.removeItem(key);
+        } catch {
+            // As above.
+        }
+    },
+};
+
+const clearDraft = () => Object.values(DRAFT_KEYS).forEach(storage.remove);
 
 function autoResize(textarea) {
     textarea.style.height = 'auto';
@@ -16,31 +46,25 @@ function autoResize(textarea) {
  *
  * data-entry-form="edit" changes an existing entry: it keeps the editing comforts but never
  * touches the new-entry draft, and offline it asks to reconnect (edits can't be queued).
- *
- * data-entry-form="guest" is for writing before signing up: submitting goes to the sign-up page and
- * the text waits in the draft, which the new-entry form picks up afterwards.
  */
 function setupEntryForm(form) {
     const title = form.elements.namedItem('title');
     const entry = form.elements.namedItem('entry');
     const offlineNote = form.querySelector('[data-offline-note]');
     const editing = form.dataset.entryForm === 'edit';
-    const guest = form.dataset.entryForm === 'guest';
     let dirty = false;
 
     entry.addEventListener('input', () => {
-        if (!editing) saveDraft('entry', entry.value);
+        if (!editing) storage.set(DRAFT_KEYS.entry, entry.value);
         dirty = entry.value.trim() !== '';
         autoResize(entry);
     });
-    title?.addEventListener('input', () => !editing && saveDraft('title', title.value));
+    title?.addEventListener('input', () => !editing && storage.set(DRAFT_KEYS.title, title.value));
 
-    if (!editing && !entry.value) {
-        entry.value = readDraft('entry');
-        // A prompt in the address may fill the title, but not over the title of text that was kept.
-        if (title && (hasDraft() || !title.value)) title.value = readDraft('title') || title.value;
+    if (!editing && !entry.value && !title?.value) {
+        entry.value = storage.get(DRAFT_KEYS.entry) ?? '';
+        if (title) title.value = storage.get(DRAFT_KEYS.title) ?? '';
     }
-    if (!editing && !guest) addShared(title, entry);
     // Let the form's own listeners (counters, sizing) see restored or server-filled text.
     entry.dispatchEvent(new Event('input'));
     // The saved text of an entry being edited isn't an unsaved change.
@@ -62,11 +86,6 @@ function setupEntryForm(form) {
         window.addEventListener('beforeunload', (event) => {
             if (dirty) event.preventDefault();
         });
-    }
-
-    if (guest) {
-        form.addEventListener('submit', (event) => submitAsGuest(event, title, entry));
-        return;
     }
 
     form.addEventListener('submit', async (event) => {
@@ -107,42 +126,6 @@ function setupEntryForm(form) {
         clearDraft();
         form.dispatchEvent(new CustomEvent('entry-form:reset'));
     });
-}
-
-/** Text sent from another app joins whatever is already in the form. */
-async function addShared(title, entry) {
-    const shared = await takeShared();
-    if (!shared) return;
-
-    const titleTaken = title?.value && title.value !== shared.title;
-    if (title && !titleTaken) {
-        title.value = shared.title;
-        title.dispatchEvent(new Event('input'));
-    }
-    entry.value = [entry.value, titleTaken ? shared.title : '', shared.entry].filter(Boolean).join('\n\n');
-    entry.dispatchEvent(new Event('input'));
-}
-
-function submitAsGuest(event, title, entry) {
-    saveDraft('title', title.value);
-    saveDraft('entry', entry.value);
-
-    if (readDraft('entry') !== entry.value) {
-        event.preventDefault();
-        toast({ type: 'error', title: "This browser can't keep your text", message: 'Copy it somewhere safe before you sign up.' });
-    } else if (!navigator.onLine) {
-        event.preventDefault();
-        toast({ type: 'info', title: "You're offline", message: 'Your entry is saved on this device. Sign up when you are back online.' });
-    } else {
-        track('guest_entry_saved');
-    }
-}
-
-/** [data-draft-note] tells people on the sign-up page that what they wrote is still here. */
-export function initDraftNotes() {
-    if (hasDraft()) {
-        document.querySelectorAll('[data-draft-note]').forEach((note) => (note.hidden = false));
-    }
 }
 
 export function initEntryForms() {

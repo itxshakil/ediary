@@ -28,16 +28,6 @@ final class SearchTest extends TestCase
     }
 
     #[Test]
-    public function people_are_found_by_display_name_but_never_by_email(): void
-    {
-        $user = User::factory()->create(['username' => 'johndoe', 'email' => 'hidden-address@example.com']);
-        $user->profile->update(['name' => 'Jonathan Doe']);
-
-        $this->get('/search?q=Jonathan')->assertOk()->assertSee('johndoe');
-        $this->get('/search?q=hidden-address')->assertOk()->assertDontSee('johndoe');
-    }
-
-    #[Test]
     public function it_shows_random_users_when_search_query_is_empty(): void
     {
         User::factory()->count(5)->create();

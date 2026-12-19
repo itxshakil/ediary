@@ -9,7 +9,6 @@ use App\Enums\Mood;
 use App\Enums\Privacy;
 use App\Support\Traits\HasTags;
 use Carbon\Carbon;
-use Carbon\CarbonImmutable;
 use Database\Factories\DiaryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -83,14 +82,6 @@ final class Diary extends Model
         return $this->privacy->allows($audience);
     }
 
-    /**
-     * When it was written, on the writer's own clock.
-     */
-    public function writtenAt(string $timezone): CarbonImmutable
-    {
-        return $this->created_at->toImmutable()->setTimezone($timezone);
-    }
-
     protected function casts(): array
     {
         return [
@@ -122,19 +113,6 @@ final class Diary extends Model
     }
 
     /**
-     * Entries from $from to $to, both included and both days in the writer's timezone (User::localDay).
-     *
-     * @param Builder<Diary> $query
-     */
-    #[Scope]
-    protected function writtenBetween(Builder $query, ?CarbonImmutable $from, ?CarbonImmutable $to): void
-    {
-        $query
-            ->when($from, fn (Builder $query, CarbonImmutable $from) => $query->where('created_at', '>=', $from->startOfDay()->utc()))
-            ->when($to, fn (Builder $query, CarbonImmutable $to) => $query->where('created_at', '<', $to->startOfDay()->addDay()->utc()));
-    }
-
-    /**
      * @param Builder<Diary> $query
      */
     #[Scope]
@@ -145,10 +123,12 @@ final class Diary extends Model
         }
 
         $query->where(function (Builder $query) use ($search): void {
-            foreach (preg_split('/\s+/u', $search, flags: PREG_SPLIT_NO_EMPTY) ?: [] as $keyword) {
-                $query->where(fn (Builder $query) => $query
-                    ->where('title', 'like', sprintf('%%%s%%', $keyword))
-                    ->orWhereRelation('tags', 'name', 'like', sprintf('%%%s%%', $keyword)));
+            $keywords = explode(' ', $search);
+            foreach ($keywords as $keyword) {
+                $query->where('title', 'like', sprintf('%%%s%%', $keyword))
+                    ->orWhere(function (Builder $query) use ($keyword): void {
+                        $query->whereTag($keyword);
+                    });
             }
         });
 

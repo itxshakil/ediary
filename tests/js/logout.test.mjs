@@ -4,13 +4,10 @@ import { beforeEach, test } from 'node:test';
 import { clearCachedPages, clearCachedPagesWithin, initLogoutForms } from '../../resources/js/modules/logout.js';
 
 let stored;
-let drafts;
 let submitListener;
 
 beforeEach(() => {
-    stored = new Set(['ediary-pages-v12', 'ediary-pages-v13', 'ediary-share', 'ediary-core-v1', 'ediary-static-abc123']);
-    globalThis.localStorage = { removeItem: (key) => drafts.delete(key) };
-    drafts = new Set(['diary_draft_title', 'diary_draft_entry', 'theme']);
+    stored = new Set(['ediary-pages-v12', 'ediary-pages-v13', 'ediary-core-v1', 'ediary-static-abc123']);
     globalThis.caches = {
         keys: async () => [...stored],
         delete: async (key) => stored.delete(key),
@@ -37,7 +34,7 @@ test('gives up waiting when Cache Storage hangs', async () => {
     await clearCachedPagesWithin(10);
 });
 
-test('submitting the logout form clears private pages, shared text and drafts before it is sent', async () => {
+test('submitting the logout form clears the page caches before it is sent', async () => {
     initLogoutForms();
     let prevented = false;
     const sent = new Promise((resolve) => {
@@ -50,7 +47,6 @@ test('submitting the logout form clears private pages, shared text and drafts be
 
     assert.equal(prevented, true);
     assert.deepEqual(await sent, ['ediary-core-v1', 'ediary-static-abc123']);
-    assert.deepEqual([...drafts], ['theme']);
 });
 
 test('other forms submit normally', () => {

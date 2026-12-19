@@ -9,6 +9,7 @@ use App\Http\Requests\StoreDiaryRequest;
 use App\Support\Analytics;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 final class SyncController extends Controller
@@ -31,6 +32,11 @@ final class SyncController extends Controller
 
         } catch (Throwable $throwable) {
             report($throwable);
+
+            Log::error('Failed to save diary entry', [
+                'error' => $throwable->getMessage(),
+                'user_id' => $request->user()->id,
+            ]);
 
             if ($request->expectsJson()) {
                 return response()->json([

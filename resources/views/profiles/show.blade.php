@@ -46,7 +46,7 @@
                             {{-- Avatar --}}
                             <div class="-mt-16 flex-shrink-0 sm:-mt-20">
                                 <div
-                                    class="relative"
+                                    class="avatar-frame relative"
                                     @can('update', $profile) data-avatar-url="{{ url('/api/users/' . $profile->user->username . '/avatar') }}" @endcan
                                 >
                                     <div class="avatar-skeleton h-32 w-32 rounded-full border-4 border-white shadow-xl sm:h-40 sm:w-40 dark:border-gray-800">

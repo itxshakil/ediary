@@ -1,8 +1,9 @@
-{{-- Opens a new entry with the prompt as its title; guests get the version that needs no account. --}}
+{{-- Opens a new entry with the prompt as its title; guests sign up first and land on the same form. --}}
 @props(['prompt'])
 
 @php
-    $href = route(auth()->check() ? 'diary.create' : 'diary.try', ['prompt' => $prompt]);
+    $create = route('diary.create', ['prompt' => $prompt], absolute: false);
+    $href = auth()->check() ? url($create) : route('register', ['next' => $create]);
 @endphp
 
 <a

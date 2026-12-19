@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Ediary: Private Online Diary That Works Offline')
+@section('title', 'Private Online Diary That Works Offline')
 @section('description', 'Ediary is a free, private online diary that works offline. Unlimited entries, encrypted at rest, private by default, and just an email to sign up.')
 @push('head')
     <script type="application/ld+json">
@@ -164,15 +164,6 @@
                             <p class="mt-6 text-center text-sm text-gray-600 dark:text-gray-300">
                                 Already have an account?
                                 <a href="{{ route('login') }}" class="font-semibold underline">Sign in</a>
-                            </p>
-                            <p class="mt-2 text-center text-sm text-gray-600 dark:text-gray-300">
-                                Not ready yet?
-                                <a
-                                    href="{{ route('diary.try') }}"
-                                    data-track="try_writing_clicked"
-                                    class="font-semibold underline"
-                                    >Write something first</a
-                                >, no account needed.
                             </p>
                         </div>
                     </div>

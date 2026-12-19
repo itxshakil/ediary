@@ -4,12 +4,9 @@ const DB_NAME = 'DiaryOfflineDB';
 const DB_VERSION = 2;
 const STORE = 'pendingEntries';
 
-const signedInUser = () => document.body.dataset.signedIn;
-
 /**
  * Entries written without a connection, kept in IndexedDB until they reach the server.
- * Each record is { id, owner, title, entry, mood, tags, privacy, created_at } with tags as a comma-separated
- * string. On a shared device only its owner sees or syncs an entry; records from before `owner` belong to anyone.
+ * Each record is { id, title, entry, mood, tags, privacy, created_at } with tags as a comma-separated string.
  */
 class OfflineStore {
     constructor() {
@@ -51,7 +48,7 @@ class OfflineStore {
     }
 
     async save(fields) {
-        const id = await this.run('readwrite', (store) => store.add({ ...fields, owner: signedInUser(), created_at: new Date().toISOString() }));
+        const id = await this.run('readwrite', (store) => store.add({ ...fields, created_at: new Date().toISOString() }));
 
         toast({ type: 'info', title: 'Entry saved offline', message: 'It will sync when you are back online.' });
         this.updateBadge();
@@ -60,17 +57,15 @@ class OfflineStore {
         return id;
     }
 
-    async pending() {
-        const entries = await this.run('readonly', (store) => store.getAll());
-
-        return entries.filter(({ owner }) => owner === undefined || owner === signedInUser());
+    count() {
+        return this.run('readonly', (store) => store.count());
     }
 
     async updateBadge() {
         const badge = document.getElementById('offline-badge');
         if (!badge) return;
 
-        const pending = (await this.pending()).length;
+        const pending = await this.count();
         badge.textContent = `${pending} pending`;
         badge.classList.toggle('hidden', pending === 0);
     }
@@ -81,12 +76,12 @@ class OfflineStore {
         this.isSyncing = true;
 
         try {
-            const entries = await this.pending();
+            const entries = await this.run('readonly', (store) => store.getAll());
             if (entries.length === 0) return;
 
             const csrf = document.querySelector('meta[name="csrf-token"]').content;
             const results = await Promise.allSettled(
-                entries.map(async ({ id, owner, ...fields }) => {
+                entries.map(async ({ id, ...fields }) => {
                     const response = await fetch('/diary/sync', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf },

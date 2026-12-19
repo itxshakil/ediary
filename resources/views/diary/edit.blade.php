@@ -3,10 +3,7 @@
 @section('robots', 'noindex, nofollow')
 @section('content')
     <div class="container mx-auto max-w-2xl px-4 py-8">
-        <x-page-header
-            title="Edit entry"
-            :subtitle="'Written ' . $entry->writtenAt(auth()->user()->localTimezone())->format('j M Y')"
-        />
+        <x-page-header title="Edit entry" :subtitle="'Written ' . $entry->created_at->format('j M Y')" />
 
         <x-card>
             <form

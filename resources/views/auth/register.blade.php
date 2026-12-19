@@ -63,13 +63,6 @@
                     <div class="mb-8">
                         <h1 class="mb-2 text-3xl font-bold text-gray-900 dark:text-white">Create Your Free Account</h1>
                         <p class="text-gray-600 dark:text-gray-400">Start your private journaling journey today</p>
-                        <p
-                            data-draft-note
-                            hidden
-                            class="bg-primary-50 text-primary-800 dark:bg-primary-900/30 dark:text-primary-200 mt-4 rounded-xl px-4 py-3 text-sm"
-                        >
-                            Your entry is safe on this device. It will be waiting in your new diary, ready to save.
-                        </p>
                     </div>
 
                     {{-- Register Form --}}

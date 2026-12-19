@@ -1,9 +1,6 @@
 @php
     $filtering = collect(['date_range', 'mood', 'privacy', 'has_title'])->contains(fn ($name) => request()->filled($name))
         || ! in_array(request('sort', 'newest'), ['newest', null], true);
-    $text = fn (string $name): string => is_string(request($name)) ? request($name) : '';
-    $ranges = ['' => 'All time', 'today' => 'Today', 'week' => 'This week', 'month' => 'This month', 'year' => 'This year', 'custom' => 'Custom range'];
-    $sorts = ['newest' => 'Newest first', 'oldest' => 'Oldest first', 'longest' => 'Longest entries', 'shortest' => 'Shortest entries'];
 @endphp
 
 {{-- Search & Filter Component --}}
@@ -31,7 +28,7 @@
                     type="text"
                     name="q"
                     id="search-input"
-                    value="{{ $text('q') }}"
+                    value="{{ is_string(request('q')) ? request('q') : '' }}"
                     placeholder="Search your diary entries..."
                     class="field pr-4 pl-12"
                 />
@@ -59,11 +56,22 @@
                             Date Range
                         </label>
                         <select id="filter-date_range" name="date_range" class="field">
-                            @foreach ($ranges as $value => $label)
-                                <option value="{{ $value }}" @selected($text('date_range') === $value)>
-                                    {{ $label }}
-                                </option>
-                            @endforeach
+                            <option value="">All time</option>
+                            <option value="today" {{ request('date_range') == 'today' ? 'selected' : '' }}>
+                                Today
+                            </option>
+                            <option value="week" {{ request('date_range') == 'week' ? 'selected' : '' }}>
+                                This week
+                            </option>
+                            <option value="month" {{ request('date_range') == 'month' ? 'selected' : '' }}>
+                                This month
+                            </option>
+                            <option value="year" {{ request('date_range') == 'year' ? 'selected' : '' }}>
+                                This year
+                            </option>
+                            <option value="custom" {{ request('date_range') == 'custom' ? 'selected' : '' }}>
+                                Custom range
+                            </option>
                         </select>
                     </div>
 
@@ -112,9 +120,18 @@
                             Sort By
                         </label>
                         <select id="filter-sort" name="sort" class="field">
-                            @foreach ($sorts as $value => $label)
-                                <option value="{{ $value }}" @selected($text('sort') === $value)>{{ $label }}</option>
-                            @endforeach
+                            <option value="newest" {{ request('sort') == 'newest' ? 'selected' : '' }}>
+                                Newest first
+                            </option>
+                            <option value="oldest" {{ request('sort') == 'oldest' ? 'selected' : '' }}>
+                                Oldest first
+                            </option>
+                            <option value="longest" {{ request('sort') == 'longest' ? 'selected' : '' }}>
+                                Longest entries
+                            </option>
+                            <option value="shortest" {{ request('sort') == 'shortest' ? 'selected' : '' }}>
+                                Shortest entries
+                            </option>
                         </select>
                     </div>
                 </div>
@@ -130,7 +147,7 @@
                             id="filter-date_from"
                             type="date"
                             name="date_from"
-                            value="{{ $text('date_from') }}"
+                            value="{{ is_string(request('date_from')) ? request('date_from') : '' }}"
                             class="field"
                         />
                     </div>
@@ -143,7 +160,7 @@
                             id="filter-date_to"
                             type="date"
                             name="date_to"
-                            value="{{ $text('date_to') }}"
+                            value="{{ is_string(request('date_to')) ? request('date_to') : '' }}"
                             class="field"
                         />
                     </div>
@@ -156,7 +173,7 @@
                             type="checkbox"
                             name="has_title"
                             value="1"
-                            @checked(request('has_title'))
+                            {{ request('has_title') ? 'checked' : '' }}
                             class="text-primary-600 focus:ring-primary-500/60 h-4 w-4 rounded focus:ring-2"
                         />
                         <span class="text-sm text-gray-700 dark:text-gray-300">📝 Has title</span>
