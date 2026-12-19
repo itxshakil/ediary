@@ -8,15 +8,16 @@
 
         <div class="mt-4 flex items-center gap-4">
             @auth
+                @php($liked = $entry->likes->contains('user_id', auth()->id()))
                 <x-button
                     variant="secondary"
                     size="sm"
-                    id="like-btn"
-                    data-diary-id="{{ $entry->id }}"
-                    data-liked="{{ $entry->likes->contains('user_id', auth()->id()) ? '1' : '0' }}"
+                    data-like-url="{{ route('diary.like', $entry) }}"
+                    aria-pressed="{{ $liked ? 'true' : 'false' }}"
+                    aria-label="Like this entry"
                 >
-                    <span id="like-icon">{{ $entry->likes->contains('user_id', auth()->id()) ? '❤️' : '🤍' }}</span>
-                    <span id="like-count">{{ $entry->likes_count }}</span>
+                    <span data-like-icon aria-hidden="true">{{ $liked ? '❤️' : '🤍' }}</span>
+                    <span data-like-count>{{ $entry->likes_count }}</span>
                 </x-button>
             @else
                 <span class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-200">
@@ -94,25 +95,6 @@
             @include('blogs._cta')
         @endguest
     </div>
-
-    @auth
-        <script>
-            document.getElementById('like-btn')?.addEventListener('click', async (event) => {
-                const button = event.currentTarget;
-                const icon = document.getElementById('like-icon');
-                const count = document.getElementById('like-count');
-
-                try {
-                    const response = await axios.post(`/diary/${button.dataset.diaryId}/like`);
-                    button.dataset.liked = response.data.liked ? '1' : '0';
-                    icon.textContent = response.data.liked ? '❤️' : '🤍';
-                    count.textContent = response.data.likes_count;
-                } catch {
-                    // Silently ignore — the button state simply won't update.
-                }
-            });
-        </script>
-    @endauth
 
     <script>
         document.getElementById('share-entry-btn')?.addEventListener('click', async () => {

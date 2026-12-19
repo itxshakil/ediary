@@ -103,7 +103,7 @@
                                             <div class="mt-4 flex flex-wrap items-center gap-6 text-sm">
                                                 <div class="flex items-center gap-2">
                                                     <span
-                                                        id="followersView"
+                                                        data-follower-count
                                                         class="font-semibold text-gray-900 dark:text-white"
                                                     >
                                                         {{ number_format($profile->follower_count) }}
@@ -142,21 +142,15 @@
                                             @can('update', $profile)
                                             @else
                                                 @auth
-                                                    <x-button
-                                                        id="followBtn"
-                                                        data-following="{{ $isFollowing ? '1' : '0' }}"
-                                                        class="{{ $isFollowing ? 'opacity-0 pointer-events-none h-0' : '' }}"
-                                                    >
-                                                        Follow
-                                                    </x-button>
-
-                                                    <x-button
-                                                        variant="secondary"
-                                                        id="followingBtn"
-                                                        class="{{ $isFollowing ? '' : 'opacity-0 pointer-events-none h-0' }}"
-                                                    >
-                                                        Following
-                                                    </x-button>
+                                                    <div data-follow-url="{{ route('follow.store', $profile->user) }}">
+                                                        <x-button data-follow :hidden="$isFollowing">Follow</x-button>
+                                                        <x-button
+                                                            variant="secondary"
+                                                            data-unfollow
+                                                            aria-label="Following. Press to unfollow."
+                                                            :hidden="! $isFollowing"
+                                                        >Following</x-button>
+                                                    </div>
                                                 @endauth
                                             @endcan
                                         </div>
@@ -221,57 +215,8 @@
     </div>
 
     <script>
-        const followBtn = document.getElementById('followBtn');
-        const followingBtn = document.getElementById('followingBtn');
-        const followersView = document.getElementById('followersView');
         const username = "{{ $profile->user->username }}";
 
-        followBtn?.addEventListener('click', async () => {
-            try {
-                const res = await fetch(`/follow/${username}`, {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                        Accept: 'application/json',
-                    },
-                });
-
-                if (!res.ok) return;
-
-                // UI swap (Apple style)
-                followBtn.classList.add('opacity-0', 'pointer-events-none', 'h-0');
-                followingBtn.classList.remove('opacity-0', 'pointer-events-none', 'h-0');
-
-                // Count update
-                followersView.textContent = Number(followersView.textContent.replace(/,/g, '')) + 1;
-            } catch (e) {
-                console.error(e);
-            }
-        });
-
-        followingBtn?.addEventListener('click', async () => {
-            try {
-                const res = await fetch(`/follow/${username}`, {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                        Accept: 'application/json',
-                    },
-                });
-
-                if (!res.ok) return;
-
-                followingBtn.classList.add('opacity-0', 'pointer-events-none', 'h-0');
-                followBtn.classList.remove('opacity-0', 'pointer-events-none', 'h-0');
-
-                followersView.textContent = Number(followersView.textContent.replace(/,/g, '')) - 1;
-            } catch (e) {
-                console.error(e);
-            }
-        });
-    </script>
-
-    <script>
         let editMode = document.getElementById('editMode');
         let viewMode = document.getElementById('viewMode');
         let editBtn = document.getElementById('editBtn');

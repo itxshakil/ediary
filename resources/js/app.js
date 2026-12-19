@@ -12,11 +12,15 @@ import { initPasswordToggles } from './modules/password-toggle';
 import { initTimezoneFields } from './modules/timezone';
 import { initWritingPrompts } from './modules/writing-prompt';
 import { initLogoutForms } from './modules/logout';
+import { initLikes } from './modules/like';
+import { initFollow } from './modules/follow';
 
 initToasts();
 initClickTracking();
 initPasswordToggles();
 initLogoutForms();
+initLikes();
+initFollow();
 initPwaExperience();
 
 document.addEventListener('DOMContentLoaded', () => {
