@@ -10,6 +10,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use League\OAuth2\Server\Exception\OAuthServerException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -21,6 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Mail clients' one-click unsubscribe posts without a session; the signed URL authorises it.
         // The system share sheet posts without a token too; that route saves nothing.
         $middleware->validateCsrfTokens(except: ['reminders/unsubscribe/*', 'share']);
+
+        // A changed password signs every other browser out.
+        $middleware->authenticateSessions();
 
         $middleware
             ->prepend(RedirectToCanonicalUrl::class)
@@ -35,6 +39,8 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontReportDuplicates()
+            // An expired or unknown token on /mcp is routine: the app just signs in again.
+            ->dontReport(OAuthServerException::class)
             ->report(function (Throwable $throwable): void {
                 if (app()->isProduction() || app()->environment('staging')) {
                     app(ErrorReporter::class)->report($throwable);

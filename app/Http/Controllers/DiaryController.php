@@ -24,7 +24,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
@@ -80,11 +79,6 @@ final class DiaryController extends Controller
 
         } catch (Throwable $throwable) {
             report($throwable);
-
-            Log::error('Failed to save diary entry', [
-                'error' => $throwable->getMessage(),
-                'user_id' => $request->user()->id,
-            ]);
 
             if ($request->expectsJson()) {
                 return response()->json([

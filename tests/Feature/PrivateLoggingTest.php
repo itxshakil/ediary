@@ -7,9 +7,13 @@ namespace Tests\Feature;
 use App\Mail\ExceptionOccurred;
 use App\Services\Core\ErrorReporter;
 use App\User;
+use Illuminate\Database\QueryException;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 use Override;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
@@ -66,6 +70,38 @@ final class PrivateLoggingTest extends TestCase
         $log = File::get($this->log);
         $this->assertStringContainsString('"invalid_fields":["email","password"]', $log);
         $this->assertStringNotContainsStringIgnoringCase('MARKER', $log);
+    }
+
+    #[Test]
+    public function a_failed_save_does_not_log_the_title(): void
+    {
+        config(['logging.default' => 'request']);
+        Schema::drop('taggables');
+        Schema::table('diaries', fn (Blueprint $table) => $table->renameColumn('mood', 'mood_gone'));
+
+        $this->actingAs(User::factory()->create())
+            ->postJson('/diaries', ['entry' => 'MARKER text', 'title' => 'MARKER title'])->assertStatus(500);
+
+        $log = File::get($this->log);
+        $this->assertStringContainsString('mood', $log);
+        $this->assertStringNotContainsString('MARKER', $log);
+    }
+
+    #[Test]
+    public function different_query_errors_are_each_emailed(): void
+    {
+        Mail::fake();
+        config(['mail.support.address' => 'dev@example.com']);
+
+        foreach (['select * from missing_one', 'select * from missing_two', 'select * from missing_two'] as $sql) {
+            try {
+                DB::select($sql);
+            } catch (QueryException $exception) {
+                app(ErrorReporter::class)->report($exception);
+            }
+        }
+
+        Mail::assertSent(ExceptionOccurred::class, 2);
     }
 
     #[Test]

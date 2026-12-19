@@ -64,7 +64,10 @@ final class ErrorReporter
 
     private function rateLimitKey(Throwable $exception): string
     {
-        return 'exception:' . md5($exception::class . $exception->getFile() . $exception->getLine());
+        // Every failed query is thrown from the same line of the framework, so the SQL tells them apart.
+        $query = $exception instanceof QueryException ? $exception->getCode() . $exception->getSql() : '';
+
+        return 'exception:' . md5($exception::class . $exception->getFile() . $exception->getLine() . $query);
     }
 
     /**

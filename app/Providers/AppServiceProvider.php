@@ -20,6 +20,11 @@ final class AppServiceProvider extends ServiceProvider
     #[Override]
     public function register(): void
     {
+        // Stack traces in the logs would otherwise quote the start of what people typed.
+        if (! config('app.debug')) {
+            ini_set('zend.exception_ignore_args', '1');
+        }
+
         // Read when Passport registers its routes, so it can't wait for boot().
         Passport::$deviceCodeGrantEnabled = false;
     }
