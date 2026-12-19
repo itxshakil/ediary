@@ -30,6 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withSchedule(function (Schedule $schedule): void {
         // Each run reaches the people for whom it is now evening, so it must run every hour.
         $schedule->command('diary:send-reminders')->hourly();
+        $schedule->command('passport:purge')->daily();
+        $schedule->command('apps:prune')->daily();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontReportDuplicates()

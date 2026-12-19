@@ -117,6 +117,8 @@
                 </form>
             </x-card>
 
+            @include('connected-apps.settings')
+
             <x-card>
                 <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Password</h2>
                 <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Choose a new password for your account.</p>

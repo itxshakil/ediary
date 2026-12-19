@@ -60,6 +60,14 @@
                         "@type": "Answer",
                         "text": "Your email is used for password recovery and also to send you your diary data when requested."
                     }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Can I use Ediary with an AI app like Claude?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Yes. Add the connector address from your Ediary settings to an AI app that supports custom connectors (MCP), and it can add private entries for you. It can only read your diary if you allow that separately, and you can disconnect it at any time."
+                    }
                 }
             ]
         }
@@ -186,6 +194,30 @@
                         <p class="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
                             Your email is used strictly for account-related purposes: password recovery and sending your
                             diary data when you request it. We value your inbox as much as your privacy.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- FAQ: Q7 -->
+                <div class="group">
+                    <h3 class="mb-4 flex items-center gap-3 text-2xl font-bold text-gray-900 dark:text-white">
+                        <span class="bg-primary-100 text-primary-600 dark:bg-primary-900/30 dark:text-primary-400 flex h-8 w-8 items-center justify-center rounded-xl text-sm">07</span>
+                        Can I use Ediary with an AI app like Claude?
+                    </h3>
+                    <div class="pl-11">
+                        <p class="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
+                            Yes. Add the connector address from your
+                            <a
+                                href="{{ url('/settings') }}"
+                                class="text-primary-600 dark:text-primary-400 hover:underline"
+                            >settings</a>
+                            to an AI app that supports custom connectors (MCP), and it can add private entries for you.
+                            It can only read your diary if you allow that separately.
+                            <a
+                                href="{{ url('/security') }}#connected-apps"
+                                class="text-primary-600 dark:text-primary-400 hover:underline"
+                                >What that means for your privacy</a
+                            >.
                         </p>
                     </div>
                 </div>

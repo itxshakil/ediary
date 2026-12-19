@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Auth\VerificationController;
+use App\Http\Controllers\ConnectedAppController;
 use App\Http\Controllers\DiaryController;
 use App\Http\Controllers\FollowController;
 use App\Http\Controllers\HomeController;
@@ -113,6 +114,12 @@ Route::get('/settings', SettingController::class)->middleware('verified');
 Route::put('/settings/reminders', [ReminderController::class, 'update'])->name('settings.reminders')->middleware('verified');
 
 Route::put('/settings/goal', [WeeklyGoalController::class, 'update'])->name('settings.goal')->middleware('verified');
+
+Route::middleware(['auth', 'verified'])->group(function (): void {
+    Route::post('/settings/apps', [ConnectedAppController::class, 'approve'])->name('connected-apps.approve');
+    Route::put('/settings/apps/{app}', [ConnectedAppController::class, 'update'])->name('connected-apps.update')->whereNumber('app');
+    Route::delete('/settings/apps/{app}', [ConnectedAppController::class, 'destroy'])->name('connected-apps.destroy')->whereNumber('app');
+});
 
 // The service worker answers "Share to Ediary" on the device. This only runs when it isn't active yet.
 Route::post('/share', fn () => redirect()->route('diary.create')->with('error', "That didn't come through. Please share it again."));

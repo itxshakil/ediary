@@ -26,6 +26,7 @@ final class LlmsTxtController
                 $this->link('Write an entry', 'write', 'Try writing before creating an account.'),
                 $this->link('About', 'about', 'Why Ediary exists.'),
                 $this->link('Security and privacy', 'security', 'What is encrypted, what is not, and who can see entries.'),
+                $this->link('MCP server', 'mcp', 'For AI apps, over OAuth: adds private entries, and reads them only if the writer allows it.'),
                 $this->link('FAQ', 'faq', 'Common questions.'),
             ],
             'Features' => $this->links(config('landing-pages.pages'), '', 'eyebrow', 'meta_description'),
