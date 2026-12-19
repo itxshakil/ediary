@@ -67,7 +67,7 @@
 
             <div style="background: #eef2ff; padding: 16px; border-radius: 6px;">
                 <p><strong>Request ID:</strong> #{{ $data['request_id'] }}</p>
-                <p><strong>URL:</strong> {{ $data['url'] }}</p>
+                <p><strong>Route:</strong> {{ $data['route'] }}</p>
                 <p><strong>Method:</strong> {{ $data['method'] }}</p>
                 <p><strong>IP Address:</strong> {{ $data['ip'] }}</p>
                 <p><strong>User Agent:</strong></p>
@@ -79,21 +79,6 @@
                     font-size: 12px;
                 ">{{ $data['user_agent'] }}</pre>
             </div>
-        </div>
-
-        <!-- Payload Section -->
-        <div style="margin-bottom: 24px;">
-            <h3 style="margin-bottom: 12px; font-size: 18px; color: #1f2937;">Payload</h3>
-
-            <pre style="
-                background: #fef3c7;
-                white-space: pre-wrap;
-                padding: 16px;
-                border-radius: 6px;
-                font-size: 12px;
-                color: #92400e;
-                overflow-x: auto;
-            ">{{ json_encode($data['payload'], JSON_PRETTY_PRINT) }}</pre>
         </div>
 
         <!-- Stack Trace -->
