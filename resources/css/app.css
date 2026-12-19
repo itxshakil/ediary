@@ -216,10 +216,8 @@ label:has(+ .field:user-invalid, + .field[aria-invalid='true']) {
     /* Rule from where the text starts and scroll with it, so each line sits under its text. */
     background-origin: content-box;
     background-attachment: local;
-    background-image: light-dark(
-        linear-gradient(transparent 95%, rgba(0, 0, 0, 0.2) 5%),
-        linear-gradient(transparent 95%, rgba(255, 255, 255, 0.2) 5%)
-    );
+    /* light-dark() picks the colour, not the whole gradient: image values are too new to rely on. */
+    background-image: linear-gradient(transparent 95%, light-dark(rgb(0 0 0 / 0.2), rgb(255 255 255 / 0.2)) 5%);
 }
 
 /* ── Scroll-driven navbar: shadow on scroll ── */
@@ -312,6 +310,44 @@ textarea.auto-grow {
             opacity: 0;
             translate: 0 100%;
         }
+    }
+}
+
+/* ── Entry search filters: native <details>, so they open without JS ── */
+.search-filters {
+    interpolate-size: allow-keywords;
+
+    &::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition: block-size 250ms ease, content-visibility 250ms allow-discrete;
+    }
+
+    &[open]::details-content {
+        block-size: auto;
+        /* Let focus rings on the fields show once open. */
+        overflow: visible;
+    }
+
+    & > summary {
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+
+    /* The two date fields only matter for a custom range. Browsers without :has() always show them. */
+    &:not(:has(option[value='custom']:checked)) .search-filters-dates {
+        display: none;
+    }
+}
+
+.search-filters-chevron {
+    transition: rotate 200ms ease;
+
+    .search-filters[open] & {
+        rotate: 180deg;
     }
 }
 

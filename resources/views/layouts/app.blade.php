@@ -205,6 +205,4 @@
             });
         }
     </script>
-
-    @stack('scripts')
 </body>

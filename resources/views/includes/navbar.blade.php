@@ -29,7 +29,7 @@
                     class="w-56"
                     type="search"
                     name="q"
-                    value="{{ request('q') }}"
+                    value="{{ request()->routeIs('search') ? request('q') : '' }}"
                     autocomplete="off"
                     required
                 />

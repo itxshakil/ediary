@@ -80,14 +80,6 @@ final class ServiceWorkerTest extends TestCase
     }
 
     #[Test]
-    public function pushed_scripts_are_output_once(): void
-    {
-        $html = (string) $this->actingAs(User::factory()->create())->get(route('diary.search'))->assertOk()->getContent();
-
-        $this->assertSame(1, mb_substr_count($html, "document.getElementById('show-add-form')"));
-    }
-
-    #[Test]
     public function daily_reminders_come_from_periodic_sync_only(): void
     {
         $worker = (string) file_get_contents(public_path('service-worker.js'));
