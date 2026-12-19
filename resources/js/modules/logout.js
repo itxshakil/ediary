@@ -1,9 +1,10 @@
 import { clearDraft } from './draft.js';
+import { SHARE_CACHE } from './share-target.js';
 
 // Cached pages, drafts and shared text can hold diary entries and the signed-in name, so they go
 // before the next person picks up the device. The page clears Cache Storage itself: logout is a POST, which
 // the service worker never sees.
-const PRIVATE_CACHE_PREFIXES = ['ediary-pages-', 'ediary-share'];
+const PRIVATE_CACHE_PREFIXES = ['ediary-pages-', SHARE_CACHE];
 
 export async function clearCachedPages() {
     if (!('caches' in window)) {

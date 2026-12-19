@@ -35,9 +35,10 @@ function setupEntryForm(form) {
     });
     title?.addEventListener('input', () => !editing && saveDraft('title', title.value));
 
-    if (!editing && !entry.value && !title?.value) {
+    if (!editing && !entry.value) {
         entry.value = readDraft('entry');
-        if (title) title.value = readDraft('title');
+        // A prompt in the address may fill the title, but not over the title of text that was kept.
+        if (title && (hasDraft() || !title.value)) title.value = readDraft('title') || title.value;
     }
     if (!editing && !guest) addShared(title, entry);
     // Let the form's own listeners (counters, sizing) see restored or server-filled text.
@@ -113,11 +114,12 @@ async function addShared(title, entry) {
     const shared = await takeShared();
     if (!shared) return;
 
-    if (title && !title.value) {
+    const titleTaken = title?.value && title.value !== shared.title;
+    if (title && !titleTaken) {
         title.value = shared.title;
         title.dispatchEvent(new Event('input'));
     }
-    entry.value = [entry.value, shared.entry].filter(Boolean).join('\n\n');
+    entry.value = [entry.value, titleTaken ? shared.title : '', shared.entry].filter(Boolean).join('\n\n');
     entry.dispatchEvent(new Event('input'));
 }
 

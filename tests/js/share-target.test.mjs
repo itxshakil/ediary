@@ -8,7 +8,8 @@ let stored;
 beforeEach(() => {
     stored = new Map();
     globalThis.caches = {
-        open: async () => ({ match: async (key) => stored.get(key), delete: async (key) => stored.delete(key) }),
+        match: async (key, { cacheName }) => (cacheName === 'ediary-share' ? stored.get(key) : undefined),
+        delete: async () => stored.clear(),
     };
     globalThis.window = { caches, location: { search: '?shared=1', pathname: '/diaries/create' }, history: { replaceState: (state, title, url) => (window.url = url) } };
 });
@@ -29,10 +30,11 @@ test('a link already in the text is not repeated', async () => {
     assert.equal((await takeShared()).entry, 'Look: https://example.com');
 });
 
-test('nothing is read on an ordinary visit', async () => {
+test('text shared while offline is still found on an ordinary visit', async () => {
     share({ text: 'Waiting' });
     window.location.search = '';
 
+    assert.equal((await takeShared()).entry, 'Waiting');
+    assert.equal(window.url, undefined);
     assert.equal(await takeShared(), null);
-    assert.equal(stored.size, 1);
 });
