@@ -31,10 +31,9 @@ final class BlogTest extends TestCase
         $response->assertStatus(200);
         $response->assertSeeHtml('<title>Journaling Guides, Prompts and Diary Tips | Ediary</title>');
         $response->assertSee('8 Good Things That Happen When You Start Journaling');
-        $response->assertSee('How to Start Writing a Diary');
-        $response->assertSee('"dateModified":"2026-10-18"', escape: false);
-        // Unlisted posts stay reachable but are left out of the cards and the structured data.
-        $response->assertDontSee('How to Write a Diary');
+        $response->assertSee('How to Write a Diary: A Beginner’s Guide');
+        $response->assertSee('Diary Entry Examples');
+        $response->assertSeeHtml('"dateModified":"2026-10-18"');
     }
 
     #[Test]
@@ -47,9 +46,7 @@ final class BlogTest extends TestCase
     public function a_post_is_marked_up_as_an_article_with_its_dates(): void
     {
         $this->get(route('blogs.how-to-keep-a-study-journal'))
-            ->assertOk()
-            ->assertSeeHtml('<meta property="og:type" content="article" />')
-            ->assertSee('"datePublished":"2026-10-18","dateModified":"2026-10-20"', escape: false);
+            ->assertOk()->assertSeeHtml('<meta property="og:type" content="article" />')->assertSeeHtml('"datePublished":"2026-10-18","dateModified":"2026-10-20"');
     }
 
     #[Test]
@@ -76,8 +73,20 @@ final class BlogTest extends TestCase
         $response = $this->get(route('blogs.how-to-start-writing-a-diary'));
 
         $response->assertStatus(200);
-        $response->assertSee('How to Start Writing a Diary');
+        $response->assertSeeHtml('<title>How to Write a Diary: Format, Examples, First Entry | Ediary</title>');
+        $response->assertSee('A simple diary entry format');
         $response->assertSee('blog-content');
+    }
+
+    #[Test]
+    public function the_diary_guide_and_the_examples_link_to_each_other(): void
+    {
+        $this->get(route('blogs.how-to-start-writing-a-diary'))->assertSeeHtml('href="' . route('blogs.diary-entry-examples') . '"');
+        $this->get(route('blogs.diary-entry-examples'))
+            ->assertOk()
+            ->assertSeeHtml('<title>Diary Entry Examples: 10 Samples and a Format | Ediary</title>')
+            ->assertSeeHtml('href="' . route('blogs.how-to-start-writing-a-diary') . '"')
+            ->assertSee('10. A "Dear Diary" letter');
     }
 
     #[Test]
@@ -105,9 +114,7 @@ final class BlogTest extends TestCase
     #[Test]
     public function revised_posts_show_when_they_were_updated(): void
     {
-        $this->get(route('blogs.how-to-start-writing-a-diary'))
-            ->assertSeeInOrder(['Updated', 'datetime="2026-10-20"', 'Oct 20, 2026'], escape: false)
-            ->assertSee('"datePublished":"2024-12-21","dateModified":"2026-10-20"', escape: false);
+        $this->get(route('blogs.how-to-start-writing-a-diary'))->assertSeeHtmlInOrder(['Updated', 'datetime="2026-12-19"', 'Dec 19, 2026'])->assertSeeHtml('"datePublished":"2024-12-21","dateModified":"2026-12-19"');
     }
 
     #[Test]
@@ -115,8 +122,6 @@ final class BlogTest extends TestCase
     {
         $this->get(route('blogs.how-to-keep-a-study-journal'))
             ->assertSee('About the author')
-            ->assertSeeHtml('href="https://github.com/itxshakil"')
-            ->assertSeeHtml('rel="author noopener"')
-            ->assertSee('"author":{"@type":"Person","name":"Shakil Alam","url":"https://github.com/itxshakil"}', escape: false);
+            ->assertSeeHtml('href="https://github.com/itxshakil"')->assertSeeHtml('rel="author noopener"')->assertSeeHtml('"author":{"@type":"Person","name":"Shakil Alam","url":"https://github.com/itxshakil"}');
     }
 }

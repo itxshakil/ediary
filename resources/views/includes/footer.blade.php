@@ -15,6 +15,12 @@
                         <a href="/blog" class="hover:text-primary-500 text-gray-400 transition-colors">Blog Articles</a>
                     </li>
                     <li>
+                        <a
+                            href="/blogs/how-to-start-writing-a-diary"
+                            class="hover:text-primary-500 text-gray-400 transition-colors"
+                        >How to Write a Diary</a>
+                    </li>
+                    <li>
                         <a href="/journal-prompts" class="hover:text-primary-500 text-gray-400 transition-colors"
                             >Journal Prompts</a>
                     </li>

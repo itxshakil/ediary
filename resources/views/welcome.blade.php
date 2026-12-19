@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Private Online Diary That Works Offline')
+@section('title', 'Ediary: Private Online Diary That Works Offline')
 @section('description', 'Ediary is a free, private online diary that works offline. Unlimited entries, encrypted at rest, private by default, and just an email to sign up.')
 @push('head')
     <script type="application/ld+json">
