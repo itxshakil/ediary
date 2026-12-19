@@ -61,7 +61,8 @@
                             name="reminders_enabled"
                             value="1"
                             @checked(old('reminders_enabled', auth()->user()->reminders_enabled))
-                            class="text-primary-600 focus:ring-primary-500 h-4 w-4 rounded border-gray-300"
+                            role="switch"
+                            class="switch"
                         />
                         Send me evening reminders
                     </label>

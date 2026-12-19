@@ -11,6 +11,7 @@
         class="p-6"
         data-entry-form
         data-warn-unsaved
+        data-busy-submit
     >
         @csrf
 

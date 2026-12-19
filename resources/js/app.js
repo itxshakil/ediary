@@ -14,6 +14,8 @@ import { initWritingPrompts } from './modules/writing-prompt';
 import { initLogoutForms } from './modules/logout';
 import { initLikes } from './modules/like';
 import { initFollow } from './modules/follow';
+import { initBusyForms } from './modules/busy-button';
+import { initProfile } from './modules/profile';
 
 initToasts();
 initClickTracking();
@@ -21,6 +23,7 @@ initPasswordToggles();
 initLogoutForms();
 initLikes();
 initFollow();
+initBusyForms();
 initPwaExperience();
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -31,5 +34,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initEntryForms();
     initTimezoneFields();
     initWritingPrompts();
+    initProfile();
     initOfflineSync();
 });

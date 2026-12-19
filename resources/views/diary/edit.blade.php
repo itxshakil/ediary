@@ -6,7 +6,13 @@
         <x-page-header title="Edit entry" :subtitle="'Written ' . $entry->created_at->format('j M Y')" />
 
         <x-card>
-            <form method="POST" action="{{ route('diary.update', $entry) }}" data-entry-form="edit" data-warn-unsaved>
+            <form
+                method="POST"
+                action="{{ route('diary.update', $entry) }}"
+                data-entry-form="edit"
+                data-warn-unsaved
+                data-busy-submit
+            >
                 @csrf
                 @method('PUT')
 

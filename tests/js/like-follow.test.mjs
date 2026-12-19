@@ -35,27 +35,26 @@ beforeEach(() => {
 });
 
 function likeButton() {
-    const icon = { textContent: '🤍' };
     const count = { textContent: '4' };
-    const button = element({ 'aria-pressed': 'false' }, { '[data-like-icon]': icon, '[data-like-count]': count });
+    const button = element({ 'aria-pressed': 'false' }, { '[data-like-count]': count });
     button.dataset = { likeUrl: '/diary/1/like' };
-    return { button, icon, count, click: () => listener({ target: { closest: () => button } }) };
+    return { button, count, click: () => listener({ target: { closest: () => button } }) };
 }
 
-test('liking shows what the server saved', async () => {
+test('a like shows before the server answers, then takes the saved count', async () => {
     initLikes();
-    const { button, icon, count, click } = likeButton();
-    window.axios.post.mock.mockImplementation(async () => ({ data: { liked: true, likes_count: 5 } }));
+    const { button, count, click } = likeButton();
+    window.axios.post.mock.mockImplementation(async () => ({ data: { liked: true, likes_count: 9 } }));
 
-    await click();
-
+    const saved = click();
     assert.equal(button.getAttribute('aria-pressed'), 'true');
-    assert.equal(icon.textContent, '❤️');
     assert.equal(count.textContent, 5);
-    assert.equal(button.hasAttribute('aria-busy'), false);
+
+    await saved;
+    assert.equal(count.textContent, 9);
 });
 
-test('a failed like changes nothing and says so', async () => {
+test('a failed like is undone and says so', async () => {
     initLikes();
     const { button, count, click } = likeButton();
     window.axios.post.mock.mockImplementation(async () => Promise.reject(new Error('offline')));
@@ -63,7 +62,7 @@ test('a failed like changes nothing and says so', async () => {
     await click();
 
     assert.equal(button.getAttribute('aria-pressed'), 'false');
-    assert.equal(count.textContent, '4');
+    assert.equal(count.textContent, 4);
     assert.match(messages[0], /could not be saved/);
 });
 

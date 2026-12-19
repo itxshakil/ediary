@@ -16,12 +16,12 @@
                     aria-pressed="{{ $liked ? 'true' : 'false' }}"
                     aria-label="Like this entry"
                 >
-                    <span data-like-icon aria-hidden="true">{{ $liked ? '❤️' : '🤍' }}</span>
+                    <x-like-heart />
                     <span data-like-count>{{ $entry->likes_count }}</span>
                 </x-button>
             @else
                 <span class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-200">
-                    <span>🤍</span>
+                    <x-like-heart />
                     <span>{{ $entry->likes_count }}</span>
                 </span>
             @endauth

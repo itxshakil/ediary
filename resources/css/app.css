@@ -101,6 +101,102 @@ label:has(+ .field:user-invalid, + .field[aria-invalid='true']) {
 }
 
 /*
+  Button to progress: aria-busy="true" squeezes a button into a circle with a spinner. Clipping
+  rather than resizing keeps its neighbours still; --button-height comes from the size variant.
+*/
+@utility busy {
+  clip-path: inset(-1rem round 9999px);
+
+  & > span {
+    transition: opacity 150ms ease;
+  }
+
+  &[aria-busy='true'] {
+    --inset: calc(50% - var(--button-height) / 2);
+    clip-path: inset(0 var(--inset) round 9999px);
+    pointer-events: none;
+    transition: clip-path 300ms cubic-bezier(0.4, 0, 0.2, 1);
+
+    & > span {
+      opacity: 0;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 1.25rem;
+      height: 1.25rem;
+      margin: auto;
+      border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+      border-top-color: currentColor;
+      border-radius: 9999px;
+      animation: busy-spin 700ms linear infinite;
+    }
+  }
+}
+
+@keyframes busy-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* A checkbox as an on/off switch. The thumb squashes towards the other side while pressed. */
+@utility switch {
+  --thumb: 1.25rem;
+  --squash: 0rem;
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 1.5rem;
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background-color: light-dark(var(--color-gray-400), var(--color-gray-600));
+  cursor: pointer;
+  transition: background-color 200ms ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: calc(var(--thumb) + var(--squash));
+    border-radius: 9999px;
+    background-color: white;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+    transition:
+      inset-inline-start 300ms var(--ease-spring),
+      width 200ms ease;
+  }
+
+  &:active {
+    --squash: 0.375rem;
+  }
+
+  &:checked {
+    background-color: var(--color-primary-600);
+
+    &::before {
+      inset-inline-start: calc(100% - var(--thumb) - var(--squash));
+    }
+  }
+
+  @media (forced-colors: active) {
+    border-color: ButtonText;
+
+    &::before {
+      background-color: ButtonText;
+    }
+
+    &:checked::before {
+      background-color: Highlight;
+    }
+  }
+}
+
+/*
   Chips: compact pill controls. A chip is selected when it has aria-pressed="true" or
   contains a checked radio/checkbox, so the same look works for buttons and form inputs.
 */
@@ -310,6 +406,76 @@ textarea.auto-grow {
             opacity: 0;
             translate: 0 100%;
         }
+    }
+}
+
+/* ── Liquid heart: rises inside the outline when its button is pressed ── */
+.like-heart {
+    width: 1.25rem;
+    height: 1.25rem;
+    overflow: visible;
+
+    [aria-pressed] & {
+        transition: scale 400ms var(--ease-spring);
+    }
+
+    [aria-pressed='true'] & {
+        scale: 1.1;
+    }
+}
+
+.like-heart-liquid {
+    fill: var(--color-red-500);
+    translate: 0 24px;
+    transition: translate 600ms cubic-bezier(0.3, 0.7, 0.3, 1);
+
+    [aria-pressed='true'] & {
+        translate: 12px -2px;
+    }
+}
+
+.like-heart-outline {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linejoin: round;
+    transition: stroke 300ms ease;
+
+    [aria-pressed='true'] & {
+        stroke: var(--color-red-500);
+    }
+}
+
+/* ── Profile photo: a shimmer stands in while a new one uploads, then hands over with a fade ── */
+.avatar-skeleton {
+    position: relative;
+    overflow: hidden;
+    background: light-dark(var(--color-gray-200), var(--color-gray-700));
+
+    & > img {
+        transition: opacity 400ms ease;
+    }
+
+    [aria-busy='true'] > & > img {
+        opacity: 0;
+    }
+
+    [aria-busy='true'] > &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(100deg, transparent 30%, light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.15)) 50%, transparent 70%);
+        animation: shimmer 1.2s ease-in-out infinite;
+    }
+}
+
+@keyframes shimmer {
+    from {
+        translate: -100% 0;
+    }
+
+    to {
+        translate: 100% 0;
     }
 }
 
@@ -1115,6 +1281,17 @@ a.blog-card-author-name:hover { color: var(--color-primary-600); }
 
     .reveal {
         animation: none;
+    }
+
+    /* A still spinner looks broken, so it keeps turning, just slowly. */
+    [aria-busy='true']::after {
+        animation-duration: 2s !important;
+        animation-iteration-count: infinite !important;
+    }
+
+    .avatar-skeleton::after {
+        animation: none !important;
+        display: none;
     }
 
     /* The navbar shadow follows scroll position rather than time, so it is not motion. */
