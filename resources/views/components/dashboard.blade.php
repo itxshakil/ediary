@@ -102,8 +102,8 @@
                 {{-- Days of week labels --}}
                 <div class="mb-2 flex gap-1">
                     <div class="w-12"></div>
-                    @foreach (['Mon', 'Wed', 'Fri'] as $day)
-                        <div class="w-12 text-center text-xs text-gray-600 dark:text-gray-400">{{ $day }}</div>
+                    @foreach (['M', 'T', 'W', 'T', 'F', 'S', 'S'] as $day)
+                        <div class="w-3 text-center text-xs text-gray-600 dark:text-gray-400">{{ $day }}</div>
                     @endforeach
                 </div>
 
