@@ -12,10 +12,13 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
 final class LoginController extends Controller
 {
+    private const int WRONG_PASSWORDS_PER_MINUTE = 5;
+
     public function __construct()
     {
         $this->middleware('guest')->except('logout');
@@ -39,12 +42,22 @@ final class LoginController extends Controller
             ? ['email' => mb_strtolower($login), 'password' => $validated['password']]
             : ['username' => $login, 'password' => $validated['password']];
 
+        $attempts = 'login:' . hash('sha256', mb_strtolower($login) . '|' . $request->ip());
+        if (RateLimiter::tooManyAttempts($attempts, self::WRONG_PASSWORDS_PER_MINUTE)) {
+            throw ValidationException::withMessages([
+                'login' => __('auth.throttle', ['seconds' => RateLimiter::availableIn($attempts)]),
+            ]);
+        }
+
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+            RateLimiter::hit($attempts);
+
             throw ValidationException::withMessages([
                 'login' => __('auth.failed'),
             ]);
         }
 
+        RateLimiter::clear($attempts);
         $request->session()->regenerate();
 
         // Follow the writer when they travel or move: reminders should land in their evening.
