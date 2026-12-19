@@ -87,7 +87,7 @@ trait HasTags
      *
      * Supported inputs:
      * - Tag model
-     * - Numeric ID
+     * - Tag ID (int; a string like "2026" is a name)
      * - Tag name (string)
      *
      * @param  array<int, int|string|Tag> $tags
@@ -101,8 +101,8 @@ trait HasTags
                     return $tag->getKey();
                 }
 
-                if (is_numeric($tag)) {
-                    return (int) $tag;
+                if (is_int($tag)) {
+                    return $tag;
                 }
 
                 return Tag::firstOrCreate([

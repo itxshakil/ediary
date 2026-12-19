@@ -123,12 +123,10 @@ final class Diary extends Model
         }
 
         $query->where(function (Builder $query) use ($search): void {
-            $keywords = explode(' ', $search);
-            foreach ($keywords as $keyword) {
-                $query->where('title', 'like', sprintf('%%%s%%', $keyword))
-                    ->orWhere(function (Builder $query) use ($keyword): void {
-                        $query->whereTag($keyword);
-                    });
+            foreach (preg_split('/\s+/u', $search, flags: PREG_SPLIT_NO_EMPTY) ?: [] as $keyword) {
+                $query->where(fn (Builder $query) => $query
+                    ->where('title', 'like', sprintf('%%%s%%', $keyword))
+                    ->orWhere(fn (Builder $query) => $query->whereTag($keyword)));
             }
         });
 
