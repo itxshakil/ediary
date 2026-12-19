@@ -50,7 +50,7 @@ final class ChangePasswordController extends Controller
     private function rules(): array
     {
         return [
-            'current-password' => ['required', 'password'],
+            'current-password' => ['required', 'current_password'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ];
     }
