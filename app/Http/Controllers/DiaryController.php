@@ -13,6 +13,7 @@ use App\Http\Requests\StoreDiaryRequest;
 use App\Http\Requests\UpdateDiaryRequest;
 use App\Services\Diary\DiaryAnalyticsService;
 use App\Services\Diary\DiaryExploreService;
+use App\Services\Diary\LookBackService;
 use App\Support\Analytics;
 use App\Support\TagList;
 use Illuminate\Contracts\Foundation\Application;
@@ -170,6 +171,16 @@ final class DiaryController extends Controller
         $stats = $service->stats($user, $entries);
 
         return view('diary.stats', ['stats' => $stats]);
+    }
+
+    /**
+     * Feeds the summary made in the writer's browser (look-back.js). Never cached: these are whole entries.
+     */
+    public function recent(Request $request, LookBackService $service): JsonResponse
+    {
+        return response()
+            ->json(['entries' => $service->recent($request->user())])
+            ->header('Cache-Control', 'no-store, private');
     }
 
     public function like(Request $request, Diary $diary): JsonResponse|RedirectResponse

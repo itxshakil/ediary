@@ -94,6 +94,16 @@
                     voice off third-party services, simply type instead.
                 </p>
 
+                <h2 id="look-back" class="mb-8 text-3xl font-bold text-gray-900 dark:text-white">
+                    Look Back Summaries
+                </h2>
+                <p class="mb-6 leading-relaxed">
+                    Some desktop browsers, such as Chrome, can summarise text with a model that runs on your own
+                    computer. Where yours can, your journal has a Look back button. When you press it, your browser
+                    loads your entries from the last 30 days and writes a few points about them on your device. We don't
+                    send your entries to an AI service, and the summary is gone when you leave the page.
+                </p>
+
                 <h2 class="mb-8 text-3xl font-bold text-gray-900 dark:text-white">Your Data, Your Control</h2>
                 <p class="mb-6 leading-relaxed">
                     You can export all of your entries at any time, or

@@ -28,6 +28,7 @@ final readonly class HomeController
             'longestStreak' => $streak['longest'],
             'todayWritten' => $streak['todayWritten'],
             'week' => $this->diaryAnalyticsService->week($user),
+            'canLookBack' => $this->lookBackService->hasEnoughToSumUp($user),
             'memories' => $this->lookBackService->onThisDay($user),
             'moodData' => $this->diaryAnalyticsService->moodData($user),
         ]);

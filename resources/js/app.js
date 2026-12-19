@@ -19,6 +19,7 @@ import { initProfile } from './modules/profile';
 import { initAccountMenu } from './modules/account-menu';
 import { initHoldConfirm } from './modules/hold-confirm';
 import { initMagnetic } from './modules/magnetic';
+import { initLookBack } from './modules/look-back';
 import { initTagEditors } from './modules/tag-editor';
 
 initToasts();
@@ -44,5 +45,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initHoldConfirm();
     initMagnetic();
     initTagEditors();
+    initLookBack();
     initOfflineSync();
 });

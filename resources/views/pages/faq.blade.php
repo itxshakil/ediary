@@ -26,7 +26,7 @@
                     "name": "How can I create a diary?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "Simply register with a unique username and password. Once registered, you can immediately start writing diary entries."
+                        "text": "Sign up with your email address and a password. You can then immediately start writing diary entries."
                     }
                 },
                 {
@@ -95,8 +95,8 @@
                         <p class="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
                             Ediary is a <strong>free online diary platform</strong> that helps you document your life
                             easily. Write notes from your phone, tablet, or laptop and revisit them anytime to see how
-                            you’ve grown. Whether it’s memories, predictions, or simple thoughts — Ediary keeps them
-                            safe and accessible.
+                            you’ve grown. Whether it’s memories, predictions, or simple thoughts, Ediary keeps them safe
+                            and accessible.
                         </p>
                     </div>
                 </div>
@@ -109,7 +109,7 @@
                     </h3>
                     <div class="pl-11">
                         <p class="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
-                            Just register with a username and password.
+                            Just sign up with your email address and a password.
                             <a
                                 href="/register"
                                 class="text-primary-600 dark:text-primary-400 font-semibold hover:underline"

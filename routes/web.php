@@ -152,6 +152,10 @@ Route::get('/diary/mood/{mood}', [DiaryController::class, 'byMood'])
     ->middleware('auth');
 
 // Analytics & Stats
+Route::get('/diary/recent', [DiaryController::class, 'recent'])
+    ->name('diary.recent')
+    ->middleware('auth');
+
 Route::get('/diary/stats', [DiaryController::class, 'stats'])
     ->name('diary.stats')
     ->middleware('auth');

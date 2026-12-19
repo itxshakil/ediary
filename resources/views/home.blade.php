@@ -21,6 +21,10 @@
             <x-on-this-day :memories="$memories" />
         @endif
 
+        @if ($canLookBack)
+            <x-look-back />
+        @endif
+
         {{-- Nothing to search before the first entry. --}}
         @if ($entries->total() > 0)
             <x-search-component />

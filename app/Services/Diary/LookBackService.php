@@ -7,6 +7,7 @@ namespace App\Services\Diary;
 use App\Diary;
 use App\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -16,6 +17,11 @@ use Illuminate\Support\Collection;
 final class LookBackService
 {
     private const int LIMIT = 3;
+
+    /** Fewer entries than this leave nothing to sum up. */
+    private const int ENOUGH_TO_SUM_UP = 3;
+
+    private const int MOST_TO_SUM_UP = 60;
 
     /**
      * Entries from this date in past years, newest first. Writers without any yet get the same day
@@ -52,6 +58,38 @@ final class LookBackService
         }
 
         return $found->take(self::LIMIT)->values();
+    }
+
+    /**
+     * The last 30 days, newest first, for the summary the writer's own browser makes.
+     *
+     * @return Collection<int, array{date: string, title: string|null, entry: string}>
+     */
+    public function recent(User $user): Collection
+    {
+        return $this->lastThirtyDays($user)
+            ->latest()
+            ->limit(self::MOST_TO_SUM_UP)
+            ->get()
+            ->toBase()
+            ->map(fn (Diary $diary): array => [
+                'date' => $diary->created_at->setTimezone($user->localTimezone())->format('l j F'),
+                'title' => $diary->title,
+                'entry' => $diary->entry,
+            ]);
+    }
+
+    public function hasEnoughToSumUp(User $user): bool
+    {
+        return $this->lastThirtyDays($user)->count() >= self::ENOUGH_TO_SUM_UP;
+    }
+
+    /**
+     * @return HasMany<Diary, User>
+     */
+    private function lastThirtyDays(User $user): HasMany
+    {
+        return $user->diaries()->where('created_at', '>=', now()->subDays(30));
     }
 
     /**
