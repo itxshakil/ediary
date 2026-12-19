@@ -19,7 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Mail clients' one-click unsubscribe posts without a session; the signed URL authorises it.
-        $middleware->validateCsrfTokens(except: ['reminders/unsubscribe/*']);
+        // The system share sheet posts without a token too; that route saves nothing.
+        $middleware->validateCsrfTokens(except: ['reminders/unsubscribe/*', 'share']);
 
         $middleware
             ->prepend(RedirectToCanonicalUrl::class)

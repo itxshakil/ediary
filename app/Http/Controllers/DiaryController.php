@@ -46,8 +46,19 @@ final class DiaryController extends Controller
 
     public function create(Request $request): Factory|View|Application
     {
-        // Prompt pages link here with ?prompt=...; it only pre-fills the title field.
-        return view('diary.create', ['prompt' => Str::limit($request->string('prompt')->trim()->toString(), 255, '')]);
+        return view('diary.create', ['prompt' => $this->prompt($request)]);
+    }
+
+    /**
+     * The same form for people without an account yet; nothing they write is sent here.
+     */
+    public function tryWriting(Request $request): Factory|View|RedirectResponse
+    {
+        $prompt = $this->prompt($request);
+
+        return $request->user() === null
+            ? view('write', ['prompt' => $prompt])
+            : redirect()->route('diary.create', array_filter(['prompt' => $prompt]));
     }
 
     public function store(StoreDiaryRequest $request, StoreDiaryAction $action, Analytics $analytics): JsonResponse|RedirectResponse
@@ -247,6 +258,16 @@ final class DiaryController extends Controller
         return view('diary.explore', [
             'entries' => $service->feed(),
         ]);
+    }
+
+    /**
+     * Prompt pages link to the entry form with ?prompt=...; it only pre-fills the title field.
+     */
+    private function prompt(Request $request): string
+    {
+        $prompt = $request->query('prompt');
+
+        return is_string($prompt) ? Str::limit(mb_trim($prompt), 255, '') : '';
     }
 
     /**

@@ -14,6 +14,7 @@ use App\Http\Controllers\DiaryController;
 use App\Http\Controllers\FollowController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JournalPromptController;
+use App\Http\Controllers\LlmsTxtController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReminderController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SyncController;
 use App\Http\Controllers\UserDataController;
 use App\Http\Controllers\UsernameController;
+use App\Http\Controllers\WeeklyGoalController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -37,6 +39,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::view('/', 'welcome')->middleware('guest');
+Route::get('/write', [DiaryController::class, 'tryWriting'])->name('diary.try');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
@@ -104,9 +107,15 @@ Route::middleware(['auth'])->group(function (): void {
 
 /* Sitemap Route */
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap.xml');
+Route::get('/llms.txt', LlmsTxtController::class);
 
 Route::get('/settings', SettingController::class)->middleware('verified');
 Route::put('/settings/reminders', [ReminderController::class, 'update'])->name('settings.reminders')->middleware('verified');
+
+Route::put('/settings/goal', [WeeklyGoalController::class, 'update'])->name('settings.goal')->middleware('verified');
+
+// The service worker answers "Share to Ediary" on the device. This only runs when it isn't active yet.
+Route::post('/share', fn () => redirect()->route('diary.create')->with('error', "That didn't come through. Please share it again."));
 
 Route::middleware('signed')->group(function (): void {
     Route::get('/reminders/unsubscribe/{user}', [ReminderController::class, 'confirmUnsubscribe'])->name('reminders.unsubscribe');

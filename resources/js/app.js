@@ -6,7 +6,7 @@ import { initDictation } from './modules/dictation';
 import { initToasts } from './modules/toast';
 import { initMoodPickers } from './modules/mood-picker';
 import { initOfflineSync } from './modules/offline-store';
-import { initEntryForms } from './modules/entry-form';
+import { initDraftNotes, initEntryForms } from './modules/entry-form';
 import { initClickTracking } from './modules/analytics';
 import { initPasswordToggles } from './modules/password-toggle';
 import { initTimezoneFields } from './modules/timezone';
@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initDictation();
     initMoodPickers();
     initEntryForms();
+    initDraftNotes();
     initTimezoneFields();
     initWritingPrompts();
     initProfile();

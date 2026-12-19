@@ -26,9 +26,10 @@ use Override;
  * @property string       $username
  * @property string|null  $timezone
  * @property bool         $reminders_enabled
+ * @property int          $weekly_goal
  */
 #[Fillable([
-    'username', 'email', 'password', 'timezone', 'reminders_enabled',
+    'username', 'email', 'password', 'timezone', 'reminders_enabled', 'weekly_goal',
 ])]
 #[Hidden([
     'password', 'remember_token',
@@ -40,6 +41,9 @@ final class User extends Authenticatable implements MustVerifyEmail
     use Notifiable;
 
     protected $with = ['profile'];
+
+    // Mirrors the column default, so a user created in this request has a goal too.
+    protected $attributes = ['weekly_goal' => 3];
 
     /**
      * @return HasMany<Diary, $this>
@@ -106,6 +110,7 @@ final class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'last_reminder_sent_at' => 'datetime',
             'reminders_enabled' => 'boolean',
+            'weekly_goal' => 'integer',
         ];
     }
 

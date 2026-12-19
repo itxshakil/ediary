@@ -95,7 +95,10 @@
     @stack('head')
 </head>
 
-<body class="accent-primary-500 font-sans antialiased dark:bg-gray-900 dark:text-white" @auth data-signed-in @endauth>
+<body
+    class="accent-primary-500 font-sans antialiased dark:bg-gray-900 dark:text-white"
+    @auth data-signed-in="{{ auth()->id() }}" @endauth
+>
     <div id="app" class="flex min-h-screen flex-col justify-between overflow-x-clip">
         @include('includes.navbar')
 

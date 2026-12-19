@@ -28,7 +28,7 @@ final class RegisterController extends Controller
 
     public function showRegistrationForm(Request $request): Factory|View
     {
-        // Prompt pages send guests here with ?next=/diaries/create?prompt=...; only that form is
+        // The guest entry form sends people here with ?next=/diaries/create; only that form is
         // accepted, so the parameter can't be used to redirect anywhere else.
         $next = $request->string('next')->toString();
         if (str_starts_with($next, '/diaries/create')) {

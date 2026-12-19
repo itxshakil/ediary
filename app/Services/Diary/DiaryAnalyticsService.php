@@ -8,6 +8,7 @@ use App\Diary;
 use App\Enums\Mood;
 use App\User;
 use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
@@ -23,12 +24,7 @@ final class DiaryAnalyticsService
     public function streak(User $user): array
     {
         $timezone = $user->localTimezone();
-        $days = $user->diaries()
-            ->pluck('created_at')
-            ->map(fn (DateTimeInterface|string $at): string => Carbon::parse($at)->setTimezone($timezone)->toDateString())
-            ->unique()
-            ->sort()
-            ->values();
+        $days = $this->writtenDays($user);
 
         if ($days->isEmpty()) {
             return ['current' => 0, 'longest' => 0, 'todayWritten' => false];
@@ -51,6 +47,38 @@ final class DiaryAnalyticsService
             'current' => $current,
             'longest' => $longest,
             'todayWritten' => $days->last() === $today,
+        ];
+    }
+
+    /**
+     * Progress towards the writer's own goal of days per week (Monday to Sunday, in their timezone),
+     * and how many weeks in a row it was met. The current week only counts once its goal is met, so
+     * an unfinished week never breaks the run.
+     *
+     * @return array{goal:int,written:int,streak:int,days:list<array{name:string,written:bool}>}
+     */
+    public function week(User $user): array
+    {
+        // At least one day, or every week in history would count as met.
+        $goal = max(1, $user->weekly_goal);
+        $monday = CarbonImmutable::now($user->localTimezone())->startOfWeek();
+        $days = $this->writtenDays($user);
+        $perWeek = $days->countBy(fn (string $day): string => CarbonImmutable::parse($day)->startOfWeek()->toDateString());
+        $met = fn (CarbonImmutable $week): bool => ($perWeek[$week->toDateString()] ?? 0) >= $goal;
+
+        $streak = $met($monday) ? 1 : 0;
+        for ($week = $monday->subWeek(); $met($week); $week = $week->subWeek()) {
+            $streak++;
+        }
+
+        return [
+            'goal' => $goal,
+            'written' => $perWeek[$monday->toDateString()] ?? 0,
+            'streak' => $streak,
+            'days' => array_map(fn (int $offset): array => [
+                'name' => $monday->addDays($offset)->format('l'),
+                'written' => $days->contains($monday->addDays($offset)->toDateString()),
+            ], range(0, 6)),
         ];
     }
 
@@ -130,6 +158,23 @@ final class DiaryAnalyticsService
         }
 
         return $days->contains(fn (array $day): bool => $day['score'] !== null) ? $days->all() : [];
+    }
+
+    /**
+     * Dates with at least one entry, oldest first, in the writer's own timezone.
+     *
+     * @return Collection<int, string>
+     */
+    private function writtenDays(User $user): Collection
+    {
+        $timezone = $user->localTimezone();
+
+        return $user->diaries()
+            ->pluck('created_at')
+            ->map(fn (DateTimeInterface|string $at): string => Carbon::parse($at)->setTimezone($timezone)->toDateString())
+            ->unique()
+            ->sort()
+            ->values();
     }
 
     /**

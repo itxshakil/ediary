@@ -165,6 +165,15 @@
                                 Already have an account?
                                 <a href="{{ route('login') }}" class="font-semibold underline">Sign in</a>
                             </p>
+                            <p class="mt-2 text-center text-sm text-gray-600 dark:text-gray-300">
+                                Not ready yet?
+                                <a
+                                    href="{{ route('diary.try') }}"
+                                    data-track="try_writing_clicked"
+                                    class="font-semibold underline"
+                                    >Write something first</a
+                                >, no account needed.
+                            </p>
                         </div>
                     </div>
                 @endguest

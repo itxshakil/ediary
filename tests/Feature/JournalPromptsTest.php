@@ -31,9 +31,7 @@ final class JournalPromptsTest extends TestCase
         $this->get('/journal-prompts/gratitude')
             ->assertOk()
             ->assertSeeHtml('<title>40 Gratitude Journal Prompts for Every Day | Ediary</title>')
-            ->assertSee($prompt)
-            ->assertSeeHtml('href="' . e(route('register', ['next' => route('diary.create', ['prompt' => $prompt], absolute: false)])) . '"')
-            ->assertSee('"@type":"BreadcrumbList"', escape: false);
+            ->assertSee($prompt)->assertSeeHtml('href="' . e(route('diary.try', ['prompt' => $prompt])) . '"')->assertSeeHtml('"@type":"BreadcrumbList"');
     }
 
     #[Test]
@@ -86,9 +84,7 @@ final class JournalPromptsTest extends TestCase
     #[Test]
     public function prompt_pages_are_in_the_sitemap_and_the_footer(): void
     {
-        $this->get('/sitemap.xml')
-            ->assertSeeHtml('<loc>' . url('journal-prompts') . '</loc>')
-            ->assertSeeInOrder(['<loc>' . url('journal-prompts/gratitude') . '</loc>', '<lastmod>2026-10-20</lastmod>'], escape: false);
+        $this->get('/sitemap.xml')->assertSeeHtml('<loc>' . url('journal-prompts') . '</loc>')->assertSeeHtmlInOrder(['<loc>' . url('journal-prompts/gratitude') . '</loc>', '<lastmod>2026-10-20</lastmod>']);
 
         $this->get('/about')->assertSeeHtml('href="/journal-prompts"');
     }
