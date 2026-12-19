@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Support\ClientNetwork;
 use Carbon\CarbonInterval;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\JsonResponse;
@@ -61,7 +62,7 @@ final class AppServiceProvider extends ServiceProvider
 
         foreach ($forms as $name => [$perMinute, $field]) {
             RateLimiter::for($name, fn (Request $request): Limit => Limit::perMinute($perMinute)
-                ->by((string) $request->ip())
+                ->by(ClientNetwork::of($request))
                 ->response(function (Request $request, array $headers) use ($field): JsonResponse|RedirectResponse {
                     $message = __('auth.too_many_tries', ['seconds' => $headers['Retry-After']]);
 

@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Support\Analytics;
+use App\Support\ClientNetwork;
 use App\Support\Timezone;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
@@ -42,7 +43,7 @@ final class LoginController extends Controller
             ? ['email' => mb_strtolower($login), 'password' => $validated['password']]
             : ['username' => $login, 'password' => $validated['password']];
 
-        $attempts = 'login:' . hash('sha256', mb_strtolower($login) . '|' . $request->ip());
+        $attempts = 'login:' . hash('sha256', mb_strtolower($login) . '|' . ClientNetwork::of($request));
         if (RateLimiter::tooManyAttempts($attempts, self::WRONG_PASSWORDS_PER_MINUTE)) {
             throw ValidationException::withMessages([
                 'login' => __('auth.throttle', ['seconds' => RateLimiter::availableIn($attempts)]),
