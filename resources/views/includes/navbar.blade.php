@@ -11,12 +11,17 @@
                     <a
                         href="{{ $item['url'] }}"
                         @class([
-                            'rounded-full px-3 py-2 text-sm font-medium transition-colors',
-                            'bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300' => $item['active'],
+                            'relative isolate rounded-full px-3 py-2 text-sm font-medium transition-colors',
+                            'text-primary-700 dark:text-primary-300' => $item['active'],
                             'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white' => ! $item['active'],
                         ])
                         @if ($item['active']) aria-current="page" @endif
-                    >{{ $item['label'] }}</a>
+                    >
+                        @if ($item['active'])
+                            <span class="nav-pill" aria-hidden="true"></span>
+                        @endif
+                        {{ $item['label'] }}
+                    </a>
                 @endforeach
             </div>
         </div>
@@ -26,10 +31,10 @@
                 <x-form.input
                     id="search"
                     placeholder="Search people…"
-                    class="w-56"
+                    class="search-expand"
                     type="search"
                     name="q"
-                    value="{{ request('q') }}"
+                    value="{{ request()->routeIs('search') ? request('q') : '' }}"
                     autocomplete="off"
                     required
                 />
@@ -61,41 +66,39 @@
             @endguest
 
             @auth
-                <!-- User Dropdown — native <details>/<summary>, zero JS -->
-                <details class="nav-details">
-                    <summary
-                        class="flex size-10 cursor-pointer overflow-hidden rounded-full ring-1 ring-black/5 dark:ring-white/10"
-                        aria-label="Account menu"
-                    >
-                        <img src="{{ $user->profile->image }}" alt="" class="h-full w-full object-cover" />
-                    </summary>
+                {{-- A native popover: Esc, outside clicks and focus handling come from the browser. --}}
+                <button
+                    type="button"
+                    popovertarget="account-menu"
+                    class="account-button press flex size-10 cursor-pointer overflow-hidden rounded-full ring-1 ring-black/5 dark:ring-white/10"
+                    aria-label="Account menu"
+                >
+                    <img src="{{ $user->profile->image }}" alt="" class="h-full w-full object-cover" />
+                </button>
 
-                    <div class="nav-dropdown">
-                        @if (! $user->email_verified_at)
-                            <a href="{{ route('verification.notice') }}" class="text-red-500!">
-                                Verify Email Address
-                            </a>
-                        @endif
+                <div id="account-menu" class="nav-dropdown" popover>
+                    @if (! $user->email_verified_at)
+                        <a href="{{ route('verification.notice') }}" class="text-red-500!"> Verify Email Address </a>
+                    @endif
 
-                        <a href="{{ route('diary.create') }}"> Write Entry </a>
+                    <a href="{{ route('diary.create') }}"> Write Entry </a>
 
-                        <a href="/user/{{ $user->username }}"> My Profile </a>
+                    <a href="/user/{{ $user->username }}"> My Profile </a>
 
-                        <a href="/home"> Dashboard </a>
+                    <a href="/home"> Dashboard </a>
 
-                        <a href="{{ route('diary.stats') }}"> Stats </a>
+                    <a href="{{ route('diary.stats') }}"> Stats </a>
 
-                        <a href="/password/change"> Change Password </a>
+                    <a href="/password/change"> Change Password </a>
 
-                        <a href="/settings"> Settings </a>
+                    <a href="/settings"> Settings </a>
 
-                        <!-- Logout -->
-                        <form method="POST" action="{{ route('logout') }}" data-logout>
-                            @csrf
-                            <button>Logout</button>
-                        </form>
-                    </div>
-                </details>
+                    <!-- Logout -->
+                    <form method="POST" action="{{ route('logout') }}" data-logout>
+                        @csrf
+                        <button>Logout</button>
+                    </form>
+                </div>
             @endauth
         </div>
     </div>

@@ -1,0 +1,35 @@
+import { toast } from './toast.js';
+
+const pending = new WeakSet();
+
+function show(button, liked, count) {
+    button.setAttribute('aria-pressed', String(liked));
+    button.querySelector('[data-like-count]').textContent = count;
+}
+
+/**
+ * Buttons with data-like-url like or unlike that entry; aria-pressed holds the state and fills
+ * the heart. The change shows straight away and is undone if it can't be saved.
+ */
+export function initLikes() {
+    document.addEventListener('click', async (event) => {
+        const button = event.target.closest('[data-like-url]');
+        if (!button || pending.has(button)) return;
+
+        const wasLiked = button.getAttribute('aria-pressed') === 'true';
+        const count = Number(button.querySelector('[data-like-count]').textContent);
+
+        pending.add(button);
+        show(button, !wasLiked, count + (wasLiked ? -1 : 1));
+        try {
+            const { data } = await window.axios.post(button.dataset.likeUrl);
+            show(button, data.liked, data.likes_count);
+        } catch (error) {
+            console.error('Failed to update the like:', error);
+            show(button, wasLiked, count);
+            toast({ type: 'error', message: 'Your like could not be saved. Please try again.' });
+        } finally {
+            pending.delete(button);
+        }
+    });
+}
