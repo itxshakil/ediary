@@ -69,4 +69,19 @@ final class SyncTest extends TestCase
     {
         $this->postJson(route('diary.sync'), ['entry' => 'Hello'])->assertUnauthorized();
     }
+
+    #[Test]
+    public function the_same_offline_entry_sent_twice_is_saved_once(): void
+    {
+        $user = User::factory()->create();
+        $entry = ['entry' => 'On the train', 'tags' => 'travel', 'created_at' => '2026-10-17T08:30:00.000Z'];
+
+        // The page can go away after the server saved the entry but before the browser forgot it.
+        $this->actingAs($user)->postJson(route('diary.sync'), $entry)->assertCreated();
+        $this->postJson(route('diary.sync'), $entry)->assertCreated();
+        $this->assertSame(1, $user->diaries()->count());
+
+        $this->postJson(route('diary.sync'), ['entry' => 'Another thought'] + $entry)->assertCreated();
+        $this->assertSame(2, $user->diaries()->count());
+    }
 }
