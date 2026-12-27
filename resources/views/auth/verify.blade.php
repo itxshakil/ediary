@@ -65,7 +65,8 @@
                     <!-- Info Card -->
                     <div class="space-y-4 rounded-2xl border border-gray-200/70 bg-gray-50 p-6 dark:border-gray-700 dark:bg-gray-700/50">
                         <p class="text-sm leading-relaxed text-balance text-gray-700 dark:text-gray-300">
-                            Before proceeding, please check your email inbox (and spam folder) for a verification link.
+                            We sent a link to <strong class="break-words">{{ auth()->user()->email }}</strong>. Check
+                            your spam folder too.
                         </p>
 
                         <p class="text-sm text-gray-700 dark:text-gray-300">Didn’t receive it?</p>
@@ -75,6 +76,47 @@
                             <x-button size="lg" type="submit" class="w-full"> Resend verification email </x-button>
                         </form>
                     </div>
+
+                    <details class="mt-6 text-sm" @if ($errors->hasAny('email', 'password')) open @endif>
+                        <summary class="text-primary-600 dark:text-primary-400 cursor-pointer text-center font-medium">
+                            Wrong email address?
+                        </summary>
+                        <form method="POST" action="{{ route('verification.email') }}" class="mt-4 space-y-4">
+                            @csrf
+                            @method('PUT')
+                            <div>
+                                <x-form.label for="email">Correct email</x-form.label>
+                                <input
+                                    id="email"
+                                    type="email"
+                                    name="email"
+                                    value="{{ old('email', auth()->user()->email) }}"
+                                    required
+                                    autocomplete="email"
+                                    class="field"
+                                    @error('email') aria-invalid="true" @enderror
+                                />
+                                <x-form.error name="email" />
+                            </div>
+                            <div>
+                                <x-form.label for="password">Your password</x-form.label>
+                                <div class="relative">
+                                    <input
+                                        id="password"
+                                        type="password"
+                                        name="password"
+                                        required
+                                        autocomplete="current-password"
+                                        class="field pr-12"
+                                        @error('password') aria-invalid="true" @enderror
+                                    />
+                                    <x-form.password-toggle for="password" />
+                                </div>
+                                <x-form.error name="password" />
+                            </div>
+                            <x-button type="submit" class="w-full">Correct email and resend</x-button>
+                        </form>
+                    </details>
 
                     <!-- Divider -->
                     <div class="relative my-10">

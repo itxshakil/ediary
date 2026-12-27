@@ -34,10 +34,6 @@
                 Comments ({{ $entry->comments_count }})
             </h2>
 
-            @if (session('success'))
-                <p class="mb-4 text-sm text-green-600 dark:text-green-400">{{ session('success') }}</p>
-            @endif
-
             @auth
                 @if ($entry->allow_comments)
                     <form method="POST" action="{{ route('diary.comment', $entry) }}" class="mb-6">
@@ -59,12 +55,15 @@
                     <p class="mb-6 text-sm text-gray-500 dark:text-gray-400">Comments are disabled for this entry.</p>
                 @endif
             @else
+                @php($next = ['next' => route('diary.public', $entry, absolute: false)])
                 <p class="mb-6 text-sm text-gray-500 dark:text-gray-400">
-                    <a href="{{ route('login') }}" class="text-primary-600 dark:text-primary-400 hover:underline"
+                    <a href="{{ route('login', $next) }}" class="text-primary-600 dark:text-primary-400 hover:underline"
                         >Log in</a>
                     or
-                    <a href="{{ route('register') }}" class="text-primary-600 dark:text-primary-400 hover:underline"
-                        >create a free diary</a>
+                    <a
+                        href="{{ route('register', $next) }}"
+                        class="text-primary-600 dark:text-primary-400 hover:underline"
+                    >create a free diary</a>
                     to comment.
                 </p>
             @endauth
@@ -101,7 +100,7 @@
             if (navigator.share) {
                 try {
                     await navigator.share({
-                        title: 'Ediary — Shared entry',
+                        title: 'Shared entry on Ediary',
                         url: window.location.href,
                     });
 

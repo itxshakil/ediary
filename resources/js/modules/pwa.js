@@ -1,4 +1,4 @@
-import { track } from './analytics';
+import { track } from './analytics.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -21,7 +21,18 @@ let deferredPrompt = null;
 
 const now = () => Date.now();
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
-const isStandalone = () => window.navigator.standalone === true;
+const isStandalone = () => window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+const canRemind = () => 'Notification' in window && Notification.permission === 'default' && 'periodicSync' in (window.ServiceWorkerRegistration?.prototype ?? {});
+
+/** What the banner can truthfully offer on this device, or null. */
+export function bannerFor({ ios, standalone, canInstall, canRemind }) {
+    if (standalone) return canRemind ? 'reminder' : null;
+    if (canInstall) return 'install';
+    return ios ? 'ios' : null;
+}
+
+const currentBanner = () =>
+    bannerFor({ ios: isIOS(), standalone: isStandalone(), canInstall: deferredPrompt !== null, canRemind: canRemind() });
 
 function trackVisits() {
     const today = new Date().toISOString().slice(0, 10);
@@ -69,7 +80,7 @@ async function registerDailyReminder() {
     }
 }
 
-function applyCopy() {
+function applyCopy(kind) {
     const copy = COPY[getVariant()];
     const title = document.getElementById('pwa-banner-title');
     const body = document.getElementById('pwa-banner-body');
@@ -80,7 +91,16 @@ function applyCopy() {
         return;
     }
 
-    if (isIOS() && !isStandalone()) {
+    if (kind === 'reminder') {
+        title.textContent = 'Get an evening reminder';
+        body.textContent = 'A notification on this device to write about your day.';
+        cta.textContent = 'Turn on reminders';
+        icon.src = copy.icon;
+
+        return;
+    }
+
+    if (kind === 'ios') {
         title.textContent = 'Add Ediary to Home Screen';
         body.textContent = 'Tap the Share icon → Add to Home Screen for quick access & reminders.';
         cta.textContent = 'How to Add';
@@ -107,10 +127,10 @@ function hideBanner() {
 }
 
 function maybeShowBanner() {
-    if (localStorage.getItem('pwa:installed')) {
+    const kind = currentBanner();
+    if (kind === null) {
         return;
     }
-
     const stay = localStorage.getItem('pwa:stay_10s');
     const visits = JSON.parse(localStorage.getItem('pwa:visit_days') || '[]');
     const entries = Number(localStorage.getItem('pwa:entry_count') || 0);
@@ -146,7 +166,7 @@ function maybeShowBanner() {
         return;
     }
 
-    applyCopy();
+    applyCopy(kind);
     banner.classList.remove('hidden');
     requestAnimationFrame(() => banner.classList.add('pwa-visible'));
     track('pwa_banner_shown', { variant: getVariant() });
@@ -195,7 +215,6 @@ function bindBannerActions() {
             const { outcome } = await deferredPrompt.userChoice;
 
             if (outcome === 'accepted') {
-                localStorage.setItem('pwa:installed', '1');
                 track('pwa_install_accepted');
             } else {
                 track('pwa_install_rejected');
@@ -207,13 +226,14 @@ function bindBannerActions() {
             return;
         }
 
-        if (isIOS() && !isStandalone()) {
+        if (currentBanner() === 'ios') {
             window.toast?.({ type: 'info', title: 'Install Ediary', message: 'Tap the Share icon, then Add to Home Screen.' });
 
             return;
         }
 
         await showNotificationPrompt();
+        hideBanner();
     });
 
     document.getElementById('pwa-banner-dismiss')?.addEventListener('click', () => {
@@ -230,9 +250,13 @@ export function initPwaExperience() {
     window.addEventListener('beforeinstallprompt', (event) => {
         event.preventDefault();
         deferredPrompt = event;
+        maybeShowBanner();
     });
 
-    window.addEventListener('appinstalled', () => localStorage.setItem('pwa:installed', '1'));
+    window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        hideBanner();
+    });
 
     setTimeout(() => {
         localStorage.setItem('pwa:stay_10s', '1');

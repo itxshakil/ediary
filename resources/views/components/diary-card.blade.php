@@ -101,8 +101,8 @@
                     <a href="{{ route('diary.edit', $entry) }}" class="diary-card-share-link">Edit</a>
                 @endif
 
-                @if (! $showOwner && in_array($entry->privacy->value, ['public', 'unlisted'], true))
-                    <a href="{{ route('diary.public', $entry) }}" class="diary-card-share-link">Public page &rarr;</a>
+                @if (! $showOwner && $entry->privacy !== \App\Enums\Privacy::Private)
+                    <a href="{{ route('diary.public', $entry) }}" class="diary-card-share-link">Shared page &rarr;</a>
                 @endif
             </footer>
         </div>

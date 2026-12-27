@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Support\Analytics;
 use App\Support\ClientNetwork;
+use App\Support\ReturnPath;
 use App\Support\Timezone;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
@@ -25,8 +26,13 @@ final class LoginController extends Controller
         $this->middleware('guest')->except('logout');
     }
 
-    public function showLoginForm(): Factory|View
+    public function showLoginForm(Request $request): Factory|View
     {
+        $next = ReturnPath::afterSignIn($request->query('next'));
+        if ($next !== null) {
+            $request->session()->put('url.intended', url($next));
+        }
+
         return view('auth.login');
     }
 

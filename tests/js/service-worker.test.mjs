@@ -8,9 +8,11 @@ const source = readFileSync(new URL('../../public/service-worker.js', import.met
 
 let pages;
 let fetchListener;
+let online;
 
 beforeEach(() => {
     pages = new Map();
+    online = true;
     const pageCache = {
         put: async (request, response) => pages.set(new URL(request.url ?? request, 'https://ediary.test').pathname, response),
         match: async (request) => pages.get(new URL(request.url ?? request, 'https://ediary.test').pathname),
@@ -27,8 +29,11 @@ beforeEach(() => {
         URL,
         Headers,
         Response,
-        caches: { open: async () => pageCache, match: async () => undefined },
-        fetch: async () => new Response('<p>page</p>', { status: 200 }),
+        caches: { open: async () => pageCache, match: async (path) => (path === '/offline' ? new Response('offline form') : undefined) },
+        fetch: async () => {
+            if (!online) throw new TypeError('Failed to fetch');
+            return new Response('<p>page</p>', { status: 200 });
+        },
     });
 });
 
@@ -38,7 +43,7 @@ async function visit(path) {
         request: { method: 'GET', mode: 'navigate', url: `https://ediary.test${path}` },
         respondWith: (promise) => (responded = promise),
     });
-    await responded;
+    return responded;
 }
 
 test('signed-in pages are never cached', async () => {
@@ -47,6 +52,14 @@ test('signed-in pages are never cached', async () => {
     }
 
     assert.deepEqual([...pages.keys()], []);
+});
+
+test('without a connection, pages that are not kept show the offline form', async () => {
+    online = false;
+
+    for (const path of ['/home?utm_source=homescreen', '/diaries/create']) {
+        assert.equal(await (await visit(path)).text(), 'offline form');
+    }
 });
 
 test('public pages are kept for offline use', async () => {

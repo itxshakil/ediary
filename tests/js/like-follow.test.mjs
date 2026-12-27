@@ -76,17 +76,19 @@ test('a double click sends one request', async () => {
     assert.equal(window.axios.post.mock.callCount(), 1);
 });
 
-function followButtons() {
+function followButtons({ accepted = false } = {}) {
     const follow = element({ 'data-follow': '' });
-    const unfollow = element({ 'data-unfollow': '' });
-    unfollow.hidden = true;
+    const label = { textContent: accepted ? 'Following' : 'Requested' };
+    const unfollow = element({ 'data-unfollow': '' }, { '[data-follow-label]': label });
+    follow.hidden = accepted;
+    unfollow.hidden = !accepted;
     const wrapper = element({}, { '[data-follow]': follow, '[data-unfollow]': unfollow });
-    wrapper.dataset = { followUrl: '/follow/sam' };
+    wrapper.dataset = { followUrl: '/follow/sam', ...(accepted && { accepted: '' }) };
     follow.closest = unfollow.closest = () => wrapper;
-    return { follow, unfollow, click: (button) => listener({ target: { closest: () => button } }) };
+    return { follow, unfollow, label, click: (button) => listener({ target: { closest: () => button } }) };
 }
 
-test('following swaps the button, keeps focus and updates the count both ways', async () => {
+test('asking to follow swaps the button and keeps focus, without counting as a follower yet', async () => {
     initFollow();
     const { follow, unfollow, click } = followButtons();
     window.axios.post.mock.mockImplementation(async () => ({}));
@@ -94,11 +96,24 @@ test('following swaps the button, keeps focus and updates the count both ways', 
     await click(follow);
     assert.deepEqual([follow.hidden, unfollow.hidden], [true, false]);
     assert.equal(unfollow.focus.mock.callCount(), 1);
-    assert.equal(followers.textContent, '1,001');
+    assert.equal(followers.textContent, ' 1,000 ');
 
     await click(unfollow);
     assert.deepEqual([follow.hidden, unfollow.hidden], [false, true]);
-    assert.equal(followers.textContent, '1,000');
+    assert.equal(followers.textContent, ' 1,000 ');
+});
+
+test('unfollowing lowers the count, and following again is a new request', async () => {
+    initFollow();
+    const { follow, unfollow, label, click } = followButtons({ accepted: true });
+    window.axios.post.mock.mockImplementation(async () => ({}));
+
+    await click(unfollow);
+    assert.equal(followers.textContent, '999');
+
+    await click(follow);
+    assert.equal(label.textContent, 'Requested');
+    assert.equal(followers.textContent, '999');
 });
 
 test('a failed follow leaves the button and count alone and says so', async () => {

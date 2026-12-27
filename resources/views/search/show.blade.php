@@ -32,9 +32,7 @@
                         @if ($users->total() > 0)
                             Found
                             <span class="font-semibold text-gray-900 dark:text-white">{{ number_format($users->total()) }}</span>
-                            {{ $users->total() === 1 ? 'user' : 'users' }} matching "
-                             class="font-medium">{{ request('q') }}</span
-                            >"
+                            {{ Str::plural('person', $users->total()) }} matching “{{ request('q') }}”
                         @endif
                     </p>
                 @endif

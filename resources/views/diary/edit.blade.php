@@ -18,11 +18,11 @@
             >
                 @csrf
                 @method('PUT')
-
+                <input type="hidden" name="return_to" value="{{ $returnTo }}" />
                 @include('diary._fields', ['entry' => $entry])
 
                 <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                    <x-button variant="secondary" size="lg" href="{{ route('home') }}">Cancel</x-button>
+                    <x-button variant="secondary" size="lg" href="{{ url($returnTo) }}">Cancel</x-button>
                     <x-button size="lg" type="submit">Save changes</x-button>
                 </div>
             </form>
@@ -39,6 +39,7 @@
             <form id="delete-entry" method="POST" action="{{ route('diary.destroy', $entry) }}" class="mt-4">
                 @csrf
                 @method('DELETE')
+                <input type="hidden" name="return_to" value="{{ $returnTo }}" />
                 <x-button variant="danger" type="submit">Yes, delete this entry</x-button>
             </form>
         </details>

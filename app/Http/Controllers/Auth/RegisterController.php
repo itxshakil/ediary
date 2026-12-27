@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Auth;
 use App\Actions\User\GenerateUsernameAction;
 use App\Http\Controllers\Controller;
 use App\Support\Analytics;
+use App\Support\ReturnPath;
 use App\Support\Timezone;
 use App\User;
 use Illuminate\Auth\Events\Registered;
@@ -28,10 +29,9 @@ final class RegisterController extends Controller
 
     public function showRegistrationForm(Request $request): Factory|View
     {
-        // The guest entry form sends people here with ?next=/diaries/create; only that form is
-        // accepted, so the parameter can't be used to redirect anywhere else.
-        $next = $request->string('next')->toString();
-        if (str_starts_with($next, '/diaries/create')) {
+        // The guest entry form and shared entries send people here with ?next=.
+        $next = ReturnPath::afterSignIn($request->query('next'));
+        if ($next !== null) {
             $request->session()->put('url.intended', url($next));
         }
 
@@ -55,7 +55,8 @@ final class RegisterController extends Controller
             'timezone' => Timezone::fromBrowser($request->input('timezone')),
         ]);
 
-        event(new Registered($user));
+        // Sends the verification email after the response, so a mail problem can't break the sign-up.
+        defer(fn () => event(new Registered($user)));
         Auth::login($user);
         $analytics->track('sign_up', ['method' => 'email']);
 

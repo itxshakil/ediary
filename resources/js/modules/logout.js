@@ -1,5 +1,6 @@
 import { clearDraft } from './draft.js';
 import { SHARE_CACHE } from './share-target.js';
+import { forgetWriter } from './writer.js';
 
 // Cached pages, drafts and shared text can hold diary entries and the signed-in name, so they go
 // before the next person picks up the device. The page clears Cache Storage itself: logout is a POST, which
@@ -29,6 +30,7 @@ export function initLogoutForms() {
 
         event.preventDefault();
         clearDraft();
+        forgetWriter();
         // form.submit() skips the submit event, so this doesn't loop.
         clearCachedPagesWithin(1000).then(() => form.submit());
     });

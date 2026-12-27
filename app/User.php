@@ -71,7 +71,7 @@ final class User extends Authenticatable implements MustVerifyEmail, OAuthentica
      */
     public function following(): BelongsToMany
     {
-        return $this->belongsToMany(Profile::class);
+        return $this->belongsToMany(Profile::class)->wherePivotNotNull('accepted_at');
     }
 
     public function likes(): HasMany

@@ -13,8 +13,8 @@
             for="q"
             class="sr-only"
             style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)"
-        >Search Ediary</label>
-        <input id="q" type="search" name="q" placeholder="Search entries, people, or tags…" autocomplete="off" />
+        >Search people</label>
+        <input id="q" type="search" name="q" placeholder="Search people…" autocomplete="off" />
     </form>
 @endsection
 
@@ -62,7 +62,7 @@
     <h2 class="error-extra-heading" style="margin-top: 2.5rem">While you're here</h2>
     <div class="tip-carousel" tabindex="0" role="group" aria-label="Journaling tips">
         <div class="tip-slide">
-            "Write one true sentence" — start an entry with the simplest, most honest thing that happened today.
+            "Write one true sentence" - start an entry with the simplest, most honest thing that happened today.
         </div>
         <div class="tip-slide">
             Tag your entries by mood. Ediary's mood chart turns a week of tags into a pattern you can actually see.

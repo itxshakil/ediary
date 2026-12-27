@@ -83,8 +83,11 @@
 
                     <a href="{{ route('diary.create') }}"> Write Entry </a>
 
-                    <a href="/user/{{ $user->username }}"> My Profile </a>
+                    @if (($requests = $user->profile->followRequests()->count()) > 0)
+                        <a href="{{ route('profile.show', $user) }}#follow-requests">Follow requests ({{ $requests }})</a>
+                    @endif
 
+                    <a href="/user/{{ $user->username }}"> My Profile </a>
                     <a href="/home"> Dashboard </a>
 
                     <a href="{{ route('diary.stats') }}"> Stats </a>

@@ -15,6 +15,7 @@ final class SendUsernameChangedNotification
      */
     public function handle(UsernameChanged $event): void
     {
-        Mail::to($event->user->email)->send(new MailUsernameChanged($event->user));
+        // After the response: the change is already made, so a mail problem must not look like it failed.
+        defer(fn () => Mail::to($event->user->email)->send(new MailUsernameChanged($event->user)));
     }
 }

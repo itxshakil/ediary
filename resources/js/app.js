@@ -21,6 +21,8 @@ import { initHoldConfirm } from './modules/hold-confirm';
 import { initMagnetic } from './modules/magnetic';
 import { initLookBack } from './modules/look-back';
 import { initTagEditors } from './modules/tag-editor';
+import { initOfflinePage } from './modules/offline-page';
+import { rememberWriter } from './modules/writer';
 
 initToasts();
 initClickTracking();
@@ -32,6 +34,8 @@ initBusyForms();
 initPwaExperience();
 
 document.addEventListener('DOMContentLoaded', () => {
+    rememberWriter();
+    initOfflinePage();
     initRelativeDates();
     initFloatingShare();
     initDictation();

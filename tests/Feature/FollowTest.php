@@ -15,7 +15,7 @@ final class FollowTest extends TestCase
     use RefreshDatabase;
 
     #[Test]
-    public function an_authenticated_user_can_follow_another_user(): void
+    public function an_authenticated_user_can_ask_to_follow_another_user(): void
     {
         $user = User::factory()->create();
         $otherUser = User::factory()->create();
@@ -25,7 +25,7 @@ final class FollowTest extends TestCase
         $response = $this->post(route('follow.store', $otherUser->username));
 
         $response->assertNoContent();
-        $this->assertTrue($otherUser->profile->follower->contains($user->id));
+        $this->assertTrue($otherUser->profile->followRequests->contains($user->id));
     }
 
     #[Test]
@@ -34,7 +34,7 @@ final class FollowTest extends TestCase
         $user = User::factory()->create();
         $otherUser = User::factory()->create();
 
-        $otherUser->profile->follower()->attach($user->id);
+        $otherUser->profile->follower()->attach($user->id, ['accepted_at' => now()]);
 
         $this->actingAs($user);
 

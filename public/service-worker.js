@@ -26,6 +26,9 @@ const CORE_PAGES = ['/', '/blog', '/faq'];
 const PUBLIC_PAGES = ['/', '/about', '/faq', '/security', '/for-students', '/contact', '/blog', '/write'];
 const PUBLIC_PREFIXES = ['/blogs/', '/journal-prompts'];
 
+// The entry form shown without a connection. It belongs to a build, because it links the build's files.
+const OFFLINE_PAGE = '/offline';
+
 const CORE_FILES = [
     '/offline.html',
     '/manifest.webmanifest',
@@ -44,7 +47,7 @@ const CORE_FILES = [
 self.addEventListener('install', event => {
     event.waitUntil(
         Promise.all([
-            precache(STATIC_CACHE, BUILD.assets),
+            precache(STATIC_CACHE, [...BUILD.assets, OFFLINE_PAGE]),
             precache(CORE_CACHE, CORE_FILES),
             precache(PAGE_CACHE, CORE_PAGES),
         ]).then(() => self.skipWaiting())
@@ -160,6 +163,7 @@ async function networkFirstPage(request) {
         return (
             (await cache.match(request)) ||
             (await cache.match(request, { ignoreSearch: true })) ||
+            (await caches.match(OFFLINE_PAGE)) ||
             (await caches.match('/offline.html'))
         );
     }

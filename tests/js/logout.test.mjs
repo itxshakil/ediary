@@ -10,7 +10,7 @@ let submitListener;
 beforeEach(() => {
     stored = new Set(['ediary-pages-v12', 'ediary-pages-v13', 'ediary-share', 'ediary-core-v1', 'ediary-static-abc123']);
     globalThis.localStorage = { removeItem: (key) => drafts.delete(key) };
-    drafts = new Set(['diary_draft_title', 'diary_draft_entry', 'theme']);
+    drafts = new Set(['diary_draft_title', 'diary_draft_entry', 'diary_draft_owner', 'diary_edit', 'diary_last_writer', 'theme']);
     globalThis.caches = {
         keys: async () => [...stored],
         delete: async (key) => stored.delete(key),

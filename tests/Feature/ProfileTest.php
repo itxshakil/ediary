@@ -47,6 +47,18 @@ final class ProfileTest extends TestCase
     }
 
     #[Test]
+    public function short_names_and_an_empty_bio_are_fine(): void
+    {
+        $user = User::factory()->create(['username' => 'johndoe']);
+
+        $this->actingAs($user)->postJson('/profile/johndoe', ['name' => 'Ana', 'bio' => ''])->assertOk();
+        $this->assertDatabaseHas('profiles', ['user_id' => $user->id, 'name' => 'Ana', 'bio' => '']);
+
+        $this->postJson('/profile/johndoe', ['name' => '', 'bio' => ''])->assertJsonValidationErrors('name');
+        $this->postJson('/profile/johndoe', ['name' => str_repeat('a', 256), 'bio' => str_repeat('b', 1001)])->assertJsonValidationErrors(['name', 'bio']);
+    }
+
+    #[Test]
     public function a_user_cannot_update_another_users_profile(): void
     {
         $user = User::factory()->create(['username' => 'johndoe']);

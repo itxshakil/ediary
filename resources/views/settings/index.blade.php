@@ -138,7 +138,7 @@
                         >Export as CSV</x-button>
                     <x-button variant="secondary" href="{{ route('diary.export', ['format' => 'json']) }}"
                         >Export as JSON</x-button>
-                    <x-button variant="ghost" href="{{ url('/request-data') }}">Email me a copy</x-button>
+                    <x-button variant="ghost" href="{{ url('/request-data') }}">Download all my data</x-button>
                 </div>
             </x-card>
 

@@ -27,11 +27,33 @@ final class Profile extends Model
     }
 
     /**
+     * People the writer has accepted: the only ones who can read followers-only entries.
+     *
      * @return BelongsToMany<User, $this, Pivot>
      */
     public function follower(): BelongsToMany
     {
-        return $this->belongsToMany(User::class);
+        return $this->followLinks()->wherePivotNotNull('accepted_at');
+    }
+
+    /**
+     * People still waiting for the writer's answer.
+     *
+     * @return BelongsToMany<User, $this, Pivot>
+     */
+    public function followRequests(): BelongsToMany
+    {
+        return $this->followLinks()->wherePivotNull('accepted_at');
+    }
+
+    /**
+     * Followers and requests together.
+     *
+     * @return BelongsToMany<User, $this, Pivot>
+     */
+    public function followLinks(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class)->withPivot('accepted_at');
     }
 
     /**

@@ -1,10 +1,9 @@
-import { toast } from './toast';
+import { toast } from './toast.js';
+import { currentWriter } from './writer.js';
 
 const DB_NAME = 'DiaryOfflineDB';
 const DB_VERSION = 2;
 const STORE = 'pendingEntries';
-
-const signedInUser = () => document.body.dataset.signedIn;
 
 /**
  * Entries written without a connection, kept in IndexedDB until they reach the server.
@@ -51,7 +50,7 @@ class OfflineStore {
     }
 
     async save(fields) {
-        const id = await this.run('readwrite', (store) => store.add({ ...fields, owner: signedInUser(), created_at: new Date().toISOString() }));
+        const id = await this.run('readwrite', (store) => store.add({ ...fields, owner: currentWriter(), created_at: new Date().toISOString() }));
 
         toast({ type: 'info', title: 'Entry saved offline', message: 'It will sync when you are back online.' });
         this.updateBadge();
@@ -63,7 +62,7 @@ class OfflineStore {
     async pending() {
         const entries = await this.run('readonly', (store) => store.getAll());
 
-        return entries.filter(({ owner }) => owner === undefined || owner === signedInUser());
+        return entries.filter(({ owner }) => owner === undefined || owner === currentWriter());
     }
 
     async updateBadge() {

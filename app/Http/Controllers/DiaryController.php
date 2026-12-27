@@ -15,6 +15,7 @@ use App\Services\Diary\DiaryAnalyticsService;
 use App\Services\Diary\DiaryExploreService;
 use App\Services\Diary\LookBackService;
 use App\Support\Analytics;
+use App\Support\ReturnPath;
 use App\Support\TagList;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -75,7 +76,7 @@ final class DiaryController extends Controller
                 ], 201);
             }
 
-            return redirect()->route('home')->with('success', 'Entry saved successfully!');
+            return redirect()->route('home')->with('success', 'Entry saved successfully!')->with('entry_saved', 'new');
 
         } catch (Throwable $throwable) {
             report($throwable);
@@ -95,7 +96,10 @@ final class DiaryController extends Controller
     {
         $this->ensureOwnedBy($request, $diary);
 
-        return view('diary.edit', ['entry' => $diary->load('tags')]);
+        return view('diary.edit', [
+            'entry' => $diary->load('tags'),
+            'returnTo' => ReturnPath::afterEditing($request->old('return_to') ?? ReturnPath::fromUrl(url()->previous())),
+        ]);
     }
 
     public function update(UpdateDiaryRequest $request, Diary $diary): RedirectResponse
@@ -113,7 +117,7 @@ final class DiaryController extends Controller
             $diary->syncTags(TagList::parse($attributes['tags'] ?? null));
         });
 
-        return redirect()->route('home')->with('success', 'Entry updated.');
+        return redirect(ReturnPath::afterEditing($request->input('return_to')))->with('success', 'Entry updated.')->with('entry_saved', 'edit');
     }
 
     public function destroy(Request $request, Diary $diary): RedirectResponse
@@ -125,7 +129,7 @@ final class DiaryController extends Controller
             $diary->delete();
         });
 
-        return redirect()->route('home')->with('success', 'Entry deleted.');
+        return redirect(ReturnPath::afterEditing($request->input('return_to')))->with('success', 'Entry deleted.')->with('entry_saved', 'edit');
     }
 
     public function byTag(Request $request, string $tag): Factory|View
