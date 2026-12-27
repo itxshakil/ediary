@@ -8,6 +8,8 @@
             </x-slot:actions>
         </x-page-header>
 
+        <x-waiting-entries />
+
         <div class="space-y-4">
             @forelse ($entries as $entry)
                 <x-diary-card :entry="$entry" />

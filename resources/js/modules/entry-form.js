@@ -106,6 +106,7 @@ function setupEntryForm(form) {
                 mood: fields.mood || null,
                 tags: fields.tags ?? '',
                 privacy: fields.privacy || null,
+                allow_comments: fields.allow_comments ?? null,
             });
         } catch (error) {
             console.error('Failed to save offline:', error);

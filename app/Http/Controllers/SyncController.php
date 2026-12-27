@@ -9,12 +9,17 @@ use App\Http\Requests\StoreDiaryRequest;
 use App\Support\Analytics;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 final class SyncController extends Controller
 {
     public function store(StoreDiaryRequest $request, StoreDiaryAction $action, Analytics $analytics): JsonResponse|RedirectResponse
     {
+        // The entry names its writer, because someone else may be signed in on a shared device by now.
+        $owner = $request->input('owner');
+        abort_if($owner !== null && (string) $request->user()->id !== $owner, Response::HTTP_CONFLICT);
+
         try {
             $diary = $action->execute($request->user(), $request->validated());
             $analytics->entryCreated($request->user(), source: 'offline_sync');

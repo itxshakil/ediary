@@ -23,6 +23,8 @@
             </x-slot:actions>
         </x-page-header>
 
+        <x-waiting-entries />
+
         <x-card>
             <form method="POST" action="{{ route('diary.store', absolute: false) }}" data-entry-form="offline">
                 <div class="mb-5">

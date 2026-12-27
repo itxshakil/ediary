@@ -23,6 +23,8 @@ import { initLookBack } from './modules/look-back';
 import { initTagEditors } from './modules/tag-editor';
 import { initOfflinePage } from './modules/offline-page';
 import { rememberWriter } from './modules/writer';
+import { initWaitingEntries } from './modules/waiting-entries';
+import { initAccountDeleted } from './modules/account-deleted';
 
 initToasts();
 initClickTracking();
@@ -50,5 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initMagnetic();
     initTagEditors();
     initLookBack();
+    initWaitingEntries();
+    initAccountDeleted();
     initOfflineSync();
 });

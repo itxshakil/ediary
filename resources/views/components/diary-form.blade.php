@@ -19,13 +19,6 @@
             <label for="entry" class="text-lg font-semibold text-gray-900 dark:text-white"> New Entry </label>
 
             <div class="flex items-center gap-3">
-                <span
-                    id="offline-badge"
-                    class="hidden rounded-full bg-yellow-100/80 px-2 py-1 text-xs font-medium text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-200"
-                >
-                    0 pending
-                </span>
-
                 <span id="char-count" class="text-xs text-gray-400 dark:text-gray-500"> 0 characters </span>
             </div>
         </div>
@@ -36,6 +29,7 @@
             <input
                 type="text"
                 name="title"
+                maxlength="255"
                 id="title"
                 placeholder="Entry title (optional)"
                 value="{{ old('title') }}"

@@ -232,14 +232,44 @@ self.addEventListener('periodicsync', event => {
     }
 });
 
+// An open page sends waiting entries itself, so it can show how that went (offline-store.js). With the
+// app closed the worker does it. Entries it can't send stay for the page to explain.
 async function syncOfflineEntries() {
-    const clients = await self.clients.matchAll();
-    clients.forEach(client =>
-        client.postMessage({
-            type: 'SYNC_REQUIRED',
-            message: 'Connection restored. Syncing offline entries...'
-        })
-    );
+    const windows = await self.clients.matchAll({ type: 'window' });
+    if (windows.length > 0) {
+        windows.forEach(client => client.postMessage({ type: 'SYNC_REQUIRED' }));
+        return;
+    }
+
+    const db = await asPromise(indexedDB.open('DiaryOfflineDB'));
+    try {
+        // Nothing was ever written offline on this device.
+        if (!db.objectStoreNames.contains('pendingEntries')) return;
+
+        const store = mode => db.transaction('pendingEntries', mode).objectStore('pendingEntries');
+        for (const { id, error, refused, ...fields } of await asPromise(store('readonly').getAll())) {
+            // Without an owner there is no telling whose it is; the server checks the rest.
+            if (fields.owner === undefined || refused) continue;
+
+            // A lost connection throws, and the browser tries the whole sync again later.
+            const response = await fetch('/diary/sync', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                body: JSON.stringify(fields)
+            });
+            if (response.ok) await asPromise(store('readwrite').delete(id));
+        }
+    } finally {
+        db.close();
+    }
+}
+
+function asPromise(request) {
+    return new Promise((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
 }
 
 async function sendDailyReminder() {
