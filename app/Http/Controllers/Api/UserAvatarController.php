@@ -20,11 +20,15 @@ final class UserAvatarController extends Controller
 
         $path = $request->file('image')->store('images', 'public');
 
+        // The stored path: the image attribute is a URL.
+        $previous = $profile->getRawOriginal('image');
         $profile->update([
             'image' => $path,
         ]);
 
-        event(new ProfilePicChanged($profile->image));
+        if (is_string($previous) && $previous !== '') {
+            event(new ProfilePicChanged($previous));
+        }
 
         return $path;
     }

@@ -6,6 +6,8 @@ namespace Tests\Feature;
 
 use App\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -53,5 +55,20 @@ final class AvatarTest extends TestCase
         $user = User::factory()->create(['email_verified_at' => now()]);
 
         $this->actingAs($user)->get('/home')->assertOk()->assertDontSee('ui-avatars.com');
+    }
+
+    #[Test]
+    public function the_replaced_photo_is_deleted(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->create();
+        $upload = fn () => $this->actingAs($user->fresh())->post("/api/users/{$user->username}/avatar", ['image' => UploadedFile::fake()->image('a.png')])->assertOk()->getContent();
+
+        $first = $upload();
+        Storage::disk('public')->assertExists($first);
+        $second = $upload();
+
+        Storage::disk('public')->assertMissing($first);
+        Storage::disk('public')->assertExists($second);
     }
 }
