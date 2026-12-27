@@ -76,13 +76,56 @@
                             alt="{{ $comment->user->username }}"
                             class="h-8 w-8 shrink-0 rounded-full object-cover"
                         />
-                        <div>
+                        <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-2">
-                                <span class="text-sm font-semibold text-gray-900 dark:text-white">{{ $comment->user->profile->name ?? $comment->user->username }}</span>
-                                <time class="text-xs text-gray-500 dark:text-gray-400">{{ $comment->created_at->diffForHumans() }}</time>
+                                <a
+                                    href="{{ route('profile.show', $comment->user) }}"
+                                    class="truncate text-sm font-semibold text-gray-900 hover:underline dark:text-white"
+                                >{{ $comment->user->profile->name ?? $comment->user->username }}</a>
+                                <time class="shrink-0 text-xs text-gray-500 dark:text-gray-400">{{ $comment->created_at->diffForHumans() }}</time>
                             </div>
-                            <p class="text-sm text-gray-700 dark:text-gray-300">{{ $comment->comment }}</p>
+                            <p class="text-sm wrap-anywhere text-gray-700 dark:text-gray-300">
+                                {{ $comment->comment }}
+                            </p>
                         </div>
+                        @if ($comment->canBeDeletedBy(auth()->user()))
+                            <x-button
+                                variant="ghost"
+                                size="icon"
+                                popovertarget="delete-comment-{{ $comment->id }}"
+                                aria-label="Delete comment by {{ $comment->user->username }}"
+                            >
+                                <svg aria-hidden="true" class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6m4-6v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3" />
+                                </svg>
+                            </x-button>
+                            <div
+                                id="delete-comment-{{ $comment->id }}"
+                                popover
+                                role="dialog"
+                                aria-labelledby="delete-comment-{{ $comment->id }}-title"
+                                class="confirm-dialog"
+                            >
+                                <h3 id="delete-comment-{{ $comment->id }}-title" class="text-lg font-semibold">
+                                    Delete this comment?
+                                </h3>
+                                <form
+                                    method="POST"
+                                    action="{{ route('comment.destroy', $comment) }}"
+                                    class="mt-6 flex justify-end gap-3"
+                                >
+                                    @csrf
+                                    @method('DELETE')
+                                    <x-button
+                                        variant="secondary"
+                                        popovertarget="delete-comment-{{ $comment->id }}"
+                                        popovertargetaction="hide"
+                                        autofocus
+                                    >Keep it</x-button>
+                                    <x-button variant="danger" type="submit">Delete comment</x-button>
+                                </form>
+                            </div>
+                        @endif
                     </div>
                 @empty
                     <p class="text-sm text-gray-500 dark:text-gray-400">No comments yet.</p>

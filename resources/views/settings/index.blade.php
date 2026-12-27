@@ -45,6 +45,48 @@
             </x-card>
 
             <x-card>
+                <form method="POST" action="{{ route('settings.email') }}" data-busy-submit>
+                    @csrf
+                    @method('PUT')
+                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Email</h2>
+                    <p class="mt-1 text-sm break-words text-gray-500 dark:text-gray-400">{{ auth()->user()->email }}</p>
+                    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <x-form.label for="email">New email</x-form.label>
+                            <input
+                                id="email"
+                                type="email"
+                                name="email"
+                                value="{{ old('email') }}"
+                                required
+                                autocomplete="email"
+                                class="field"
+                                @error('email') aria-invalid="true" @enderror
+                            />
+                            <x-form.error name="email" />
+                        </div>
+                        <div>
+                            <x-form.label for="email-password">Your password</x-form.label>
+                            <div class="relative">
+                                <input
+                                    id="email-password"
+                                    type="password"
+                                    name="password"
+                                    required
+                                    autocomplete="current-password"
+                                    class="field pr-12"
+                                    @error('password') aria-invalid="true" @enderror
+                                />
+                                <x-form.password-toggle for="email-password" />
+                            </div>
+                            <x-form.error name="password" />
+                        </div>
+                    </div>
+                    <x-button type="submit" class="mt-4">Change email</x-button>
+                </form>
+            </x-card>
+
+            <x-card>
                 <form method="POST" action="{{ route('settings.reminders') }}">
                     @csrf
                     @method('PUT')
@@ -155,6 +197,15 @@
                         Add Ediary to your home screen from your browser's menu for one-tap access.
                     </li>
                 </ul>
+            </x-card>
+
+            <x-card>
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Delete account</h2>
+                <x-button
+                    variant="secondary"
+                    href="{{ route('account.delete') }}"
+                    class="mt-4 text-red-600! dark:text-red-400!"
+                >Delete my account…</x-button>
             </x-card>
         </div>
     </div>

@@ -25,6 +25,7 @@ final class UpdateDiaryRequest extends FormRequest
             'mood' => ['nullable', Rule::enum(Mood::class)],
             'tags' => ['nullable', 'string'],
             'privacy' => ['nullable', Rule::enum(Privacy::class)],
+            'allow_comments' => ['nullable', 'boolean'],
         ];
     }
 }

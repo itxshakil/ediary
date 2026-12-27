@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Diary\ExportDiariesAction;
 use App\Actions\Diary\StoreDiaryAction;
+use App\Comment;
 use App\Diary;
 use App\Enums\Mood;
 use App\Http\Requests\StoreCommentRequest;
@@ -113,6 +114,7 @@ final class DiaryController extends Controller
                 'entry' => $attributes['entry'],
                 'mood' => $attributes['mood'] ?? null,
                 'privacy' => $attributes['privacy'] ?? $diary->privacy,
+                'allow_comments' => $attributes['allow_comments'] ?? $diary->allow_comments,
             ]);
             $diary->syncTags(TagList::parse($attributes['tags'] ?? null));
         });
@@ -232,6 +234,19 @@ final class DiaryController extends Controller
         }
 
         return back()->with('success', 'Comment posted.');
+    }
+
+    public function deleteComment(Request $request, Comment $comment): RedirectResponse
+    {
+        abort_unless($comment->canBeDeletedBy($request->user()), Response::HTTP_FORBIDDEN);
+        $diary = $comment->diary;
+
+        DB::transaction(function () use ($comment, $diary): void {
+            $comment->delete();
+            $diary->forceFill(['comments_count' => $diary->comments()->count()])->save();
+        });
+
+        return back()->with('success', 'Comment deleted.');
     }
 
     public function export(Request $request, ExportDiariesAction $action): Response

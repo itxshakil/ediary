@@ -98,6 +98,7 @@
 <body
     class="accent-primary-500 font-sans antialiased dark:bg-gray-900 dark:text-white"
     @auth data-signed-in="{{ auth()->id() }}" @endauth
+    @session('account_deleted') data-account-deleted="{{ $value }}" @endsession
     @session('entry_saved') data-entry-saved="{{ $value }}" @endsession
 >
     <div id="app" class="flex min-h-screen flex-col justify-between overflow-x-clip">

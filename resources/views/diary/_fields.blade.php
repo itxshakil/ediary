@@ -8,6 +8,7 @@
         type="text"
         id="title"
         name="title"
+        maxlength="255"
         value="{{ old('title', $entry?->title ?? $prefillTitle) }}"
         placeholder="Give your entry a title…"
         class="field"
@@ -61,4 +62,20 @@
         @endforeach
     </select>
     <x-form.error name="privacy" />
+</div>
+
+{{-- Hidden by CSS while the entry is private, when nobody else could comment. --}}
+<div class="comments-switch mb-6">
+    <input type="hidden" name="allow_comments" value="0" />
+    <label class="flex min-h-11 items-center gap-3 text-sm font-medium text-gray-700 dark:text-gray-200">
+        <input
+            type="checkbox"
+            name="allow_comments"
+            value="1"
+            role="switch"
+            class="switch"
+            @checked(old('allow_comments', $entry->allow_comments ?? true))
+        />
+        Allow comments
+    </label>
 </div>

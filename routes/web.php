@@ -11,7 +11,9 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Auth\VerificationController;
+use App\Http\Controllers\ChangeEmailController;
 use App\Http\Controllers\ConnectedAppController;
+use App\Http\Controllers\DeleteAccountController;
 use App\Http\Controllers\DiaryController;
 use App\Http\Controllers\FollowController;
 use App\Http\Controllers\FollowerController;
@@ -120,7 +122,15 @@ Route::get('/llms.txt', LlmsTxtController::class);
 Route::get('/settings', SettingController::class)->middleware('verified');
 Route::put('/settings/reminders', [ReminderController::class, 'update'])->name('settings.reminders')->middleware('verified');
 
+// Leaving must not depend on a working email address.
+Route::middleware('auth')->group(function (): void {
+    Route::get('/settings/delete-account', [DeleteAccountController::class, 'show'])->name('account.delete');
+    Route::delete('/settings/delete-account', [DeleteAccountController::class, 'destroy'])->name('account.destroy')->middleware('throttle:6,1');
+});
+
 Route::middleware(['auth', 'verified'])->group(function (): void {
+    Route::put('/settings/email', [ChangeEmailController::class, 'store'])->name('settings.email')->middleware('throttle:6,1');
+    Route::get('/settings/email/{user}', [ChangeEmailController::class, 'confirm'])->name('settings.email.confirm')->whereNumber('user')->middleware('signed');
     Route::put('/settings/goal', [WeeklyGoalController::class, 'update'])->name('settings.goal');
 
     Route::post('/settings/apps', [ConnectedAppController::class, 'approve'])->name('connected-apps.approve');
@@ -181,6 +191,10 @@ Route::post('/diary/{diary}/like', [DiaryController::class, 'like'])
 
 Route::post('/diary/{diary}/comment', [DiaryController::class, 'comment'])
     ->name('diary.comment')
+    ->middleware('auth');
+
+Route::delete('/comments/{comment}', [DiaryController::class, 'deleteComment'])
+    ->name('comment.destroy')
     ->middleware('auth');
 
 // Export

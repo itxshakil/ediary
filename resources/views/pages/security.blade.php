@@ -129,8 +129,9 @@
                 <p class="mb-6 leading-relaxed">
                     You can export all of your entries at any time, or
                     <a href="{{ url('/request-data') }}" class="text-primary-600 dark:text-primary-400 hover:underline"
-                        >request a copy of your data</a>
-                    by email. If you find a security issue, please
+                        >download everything we hold about you</a
+                    >. You can also delete your account in Settings, which removes all of it for good. If you find a
+                    security issue, please
                     <a href="{{ url('/contact') }}" class="text-primary-600 dark:text-primary-400 hover:underline"
                         >contact us</a>
                     and we will respond quickly.

@@ -580,6 +580,11 @@ textarea.auto-grow {
     view-transition-name: match-element;
 }
 
+/* Browsers without :has() always show the switch. */
+form:has(select[name='privacy'] option[value='private']:checked) .comments-switch {
+    display: none;
+}
+
 /* ── Mood and privacy pickers: styled like the app where the browser allows it ── */
 @supports (appearance: base-select) {
     .select-rich,
@@ -958,6 +963,11 @@ a.diary-card-mood:hover {
     &:hover {
         text-decoration: underline;
     }
+}
+
+/* Several links stay together at the end of the row. */
+.diary-card-share-link + .diary-card-share-link {
+    margin-inline-start: 0;
 }
 
 .diary-card-owner {
