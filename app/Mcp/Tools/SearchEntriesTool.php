@@ -6,6 +6,7 @@ namespace App\Mcp\Tools;
 
 use App\Diary;
 use App\Enums\Mood;
+use App\Services\Diary\EntryTextSearch;
 use App\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -19,14 +20,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
-#[Description('List diary entries, newest first, by words in the title or tags, mood or date. The entry text is encrypted and cannot be searched: find likely entries here, then use read-entries-tool.')]
+#[Description('List diary entries, newest first, by words in the title, tags or text, mood or date. Find entries here, then use read-entries-tool for their text.')]
 #[IsReadOnly]
 #[IsOpenWorld(false)]
 final class SearchEntriesTool extends ReadingTool
 {
     private const int MOST = 50;
 
-    public function handle(Request $request): ResponseFactory
+    public function handle(Request $request, EntryTextSearch $textSearch): ResponseFactory
     {
         $validated = $request->validate([
             'query' => ['nullable', 'string', 'max:200'],
@@ -41,9 +42,9 @@ final class SearchEntriesTool extends ReadingTool
         $day = fn (string $key): ?CarbonImmutable => isset($validated[$key]) ? $user->localDay($validated[$key]) : null;
 
         $query = $user->diaries()->getQuery()
-            ->search($validated['query'] ?? null)
             ->when($validated['mood'] ?? null, fn (Builder $query, string $mood) => $query->where('mood', $mood))
             ->writtenBetween($day('from'), $day('to'));
+        $textSearch->filter($query, $validated['query'] ?? null);
 
         return Response::structured([
             'total' => (clone $query)->count(),
@@ -65,7 +66,7 @@ final class SearchEntriesTool extends ReadingTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'query' => $schema->string()->description('Words that must each be in the title or a tag.'),
+            'query' => $schema->string()->description('Words that must each be in the title, a tag or the text.'),
             'mood' => $schema->string()->enum(Mood::class),
             'from' => $schema->string()->description('First day, as YYYY-MM-DD.'),
             'to' => $schema->string()->description('Last day, as YYYY-MM-DD.'),

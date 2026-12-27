@@ -32,7 +32,7 @@
                     name="q"
                     id="search-input"
                     value="{{ $text('q') }}"
-                    placeholder="Search your diary entries..."
+                    placeholder="Search your entries…"
                     class="field pr-4 pl-12"
                 />
             </div>

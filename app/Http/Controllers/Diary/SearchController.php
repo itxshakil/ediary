@@ -8,6 +8,7 @@ use App\Diary;
 use App\Enums\Mood;
 use App\Enums\Privacy;
 use App\Http\Controllers\Controller;
+use App\Services\Diary\EntryTextSearch;
 use App\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\Factory;
@@ -21,19 +22,19 @@ use Illuminate\Http\Request;
  */
 final class SearchController extends Controller
 {
-    public function __invoke(Request $request): Factory|View
+    public function __invoke(Request $request, EntryTextSearch $textSearch): Factory|View
     {
         $mood = Mood::tryFrom($this->value($request, 'mood'));
         $privacy = Privacy::tryFrom($this->value($request, 'privacy'));
         [$from, $to] = $this->dateRange($request, $request->user());
 
         $query = $request->user()->diaries()->getQuery()
-            ->search($this->value($request, 'q'))
             ->when($mood, fn (Builder $query) => $query->where('mood', $mood))
             ->when($privacy, fn (Builder $query) => $query->where('privacy', $privacy))
             ->writtenBetween($from, $to)
             ->when($request->boolean('has_title'), fn (Builder $query) => $query->whereNotNull('title'));
 
+        $textSearch->filter($query, $this->value($request, 'q'));
         $this->sort($query, $this->value($request, 'sort'));
 
         return view('search.index', [

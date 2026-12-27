@@ -102,6 +102,32 @@ final class EntrySearchTest extends TestCase
     }
 
     #[Test]
+    public function words_are_found_in_the_text_of_the_writers_own_entries(): void
+    {
+        $this->entry('Breakfast', ['entry' => 'Fresh Pineapple by the river.', 'mood' => Mood::Happy]);
+        $this->entry('Lunch', ['entry' => 'Soup again.']);
+        Diary::factory()->create(['user_id' => User::factory()->create()->id, 'title' => 'Not mine', 'entry' => 'Pineapple']);
+
+        $this->search(['q' => 'pineapple'])->assertSee('Breakfast')->assertDontSee('Lunch')->assertDontSee('Not mine');
+        // One word from the title, one from the text.
+        $this->search(['q' => 'breakfast river'])->assertSee('Breakfast');
+        $this->search(['q' => 'pineapple soup'])->assertDontSee('Breakfast')->assertDontSee('Lunch');
+        $this->search(['q' => 'pineapple', 'mood' => 'sad'])->assertDontSee('Breakfast');
+    }
+
+    #[Test]
+    public function found_entries_keep_their_order_and_pages(): void
+    {
+        foreach (range(1, 8) as $day) {
+            $this->entry("Day {$day}", ['entry' => 'river', 'created_at' => "2026-12-0{$day} 12:00:00"]);
+        }
+
+        $this->search(['q' => 'river'])->assertSeeInOrder(['Day 8', 'Day 7', 'Day 3'])->assertDontSee('Day 2');
+        $this->search(['q' => 'river', 'page' => 2])->assertSeeInOrder(['Day 2', 'Day 1']);
+        $this->search(['q' => 'river', 'sort' => 'oldest'])->assertSeeInOrder(['Day 1', 'Day 2']);
+    }
+
+    #[Test]
     public function page_links_keep_the_filters(): void
     {
         foreach (range(1, 7) as $number) {
