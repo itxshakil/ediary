@@ -57,6 +57,24 @@ final class WritingTest extends TestCase
         $this->assertSame(0, $this->user->diaries()->count());
     }
 
+    /**
+     * MySQL would save these without an error and lose the day.
+     */
+    #[Test]
+    public function a_day_the_database_cannot_hold_is_refused(): void
+    {
+        foreach (['1970-01-01', '1965-06-15'] as $day) {
+            $this->post('/diaries', ['entry' => 'Long ago', 'written_on' => $day])
+                ->assertSessionHasErrors(['written_on' => 'Entries can go back to 2 January 1970 for now.']);
+        }
+
+        $this->postJson(route('diary.sync'), ['entry' => 'Long ago', 'created_at' => '1969-12-31T10:00:00Z'])->assertJsonValidationErrors('created_at');
+        $this->assertSame(0, $this->user->diaries()->count());
+
+        $this->post('/diaries', ['entry' => 'The first day', 'written_on' => '1970-01-02'])->assertSessionHasNoErrors();
+        $this->assertSame('1970-01-02', $this->user->diaries()->sole()->writtenAt('Asia/Kolkata')->toDateString());
+    }
+
     #[Test]
     public function writing_about_a_missed_day_repairs_the_streak(): void
     {

@@ -45,6 +45,8 @@ function setupDay(form) {
     if (!field) return;
 
     field.max = dayAgo(0);
+    // The browser can't point at a refused day while its sheet is closed, and Save would seem to do nothing.
+    field.addEventListener('invalid', () => field.closest('[popover]').showPopover?.());
     form.querySelectorAll('[data-day]').forEach((button) =>
         button.addEventListener('click', () => {
             field.value = button.dataset.day === '0' ? '' : dayAgo(Number(button.dataset.day));
