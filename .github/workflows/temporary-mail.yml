@@ -1,0 +1,63 @@
+name: Temporary mail list
+
+# Opens a pull request when the public list of temporary mail services has changed (App\Rules\LastingEmail).
+on:
+  schedule:
+    - cron: '0 4 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: temporary-mail
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Update the list
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download the list
+        id: list
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            https://raw.githubusercontent.com/disposable-email-domains/disposable-email-domains/main/disposable_email_blocklist.conf \
+            --output resources/data/temporary-mail-domains.txt
+          git diff --quiet || echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - uses: shivammathur/setup-php@v2
+        if: steps.list.outputs.changed
+        with:
+          php-version: '8.5'
+          extensions: mbstring, pdo_sqlite, intl, gd, zip
+          coverage: none
+
+      # GitHub doesn't start CI for a pull request that a workflow opens, so the list is tested here.
+      - name: Check that well-known mail services are not on it
+        if: steps.list.outputs.changed
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist
+          cp .env.example .env
+          php artisan key:generate
+          vendor/bin/phpunit --filter TemporaryMailTest
+
+      - name: Open or update the pull request
+        if: steps.list.outputs.changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch=chore/temporary-mail-list
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch --create "$branch"
+          git commit --message 'chore: update the list of temporary mail services' resources/data/temporary-mail-domains.txt
+          git push --force origin "$branch"
+          if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --head "$branch" --base main --title 'chore: update the list of temporary mail services' \
+              --body 'The monthly update of the public list. The run that opened this checked that well-known mail services are not on it.'
+          fi

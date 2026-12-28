@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\ConfirmNewEmail;
 use App\Mail\EmailChanged;
+use App\Rules\LastingEmail;
 use App\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,7 +30,7 @@ final class ChangeEmailController extends Controller
         // Stored lowercase, as at sign-up.
         $request->merge(['email' => mb_strtolower(mb_trim($request->string('email')->toString()))]);
         $validated = $request->validate([
-            'email' => ['required', 'string', 'email', 'max:255', Rule::notIn([$user->email]), Rule::unique('users')],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::notIn([$user->email]), Rule::unique('users'), new LastingEmail()],
             'password' => ['required', 'current_password'],
         ], ['email.not_in' => 'This is already your email.']);
 

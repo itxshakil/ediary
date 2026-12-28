@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Actions\User\GenerateUsernameAction;
 use App\Http\Controllers\Controller;
+use App\Rules\LastingEmail;
 use App\Support\Analytics;
 use App\Support\ReturnPath;
 use App\Support\Timezone;
@@ -44,7 +45,7 @@ final class RegisterController extends Controller
         $request->merge(['email' => mb_strtolower(mb_trim((string) $request->input('email')))]);
 
         $validated = $request->validate([
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users', new LastingEmail()],
             'password' => ['required', 'string', Password::min(8)],
         ]);
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Rules\LastingEmail;
 use App\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,7 +28,7 @@ final class CorrectEmailController extends Controller
         // Stored lowercase, as at sign-up.
         $request->merge(['email' => mb_strtolower(mb_trim($request->string('email')->toString()))]);
         $validated = $request->validate([
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id), new LastingEmail()],
             'password' => ['required', 'current_password'],
         ]);
 
