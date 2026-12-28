@@ -1,4 +1,7 @@
-@import 'tailwindcss';
+/* Only these folders can use classes. Reading the whole project would let its documentation change the CSS. */
+@import 'tailwindcss' source(none);
+@source '../views';
+@source '../js';
 
 /*
   Dark follows the device unless a theme was chosen (includes/theme.blade.php), so it also works
