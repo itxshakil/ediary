@@ -8,12 +8,10 @@ use App\Mail\ExceptionOccurred;
 use App\Services\Core\ErrorReporter;
 use App\User;
 use Illuminate\Database\QueryException;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Schema;
 use Override;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
@@ -76,10 +74,11 @@ final class PrivateLoggingTest extends TestCase
     public function a_failed_save_does_not_log_the_title(): void
     {
         config(['logging.default' => 'request']);
-        Schema::drop('taggables');
-        Schema::table('diaries', fn (Blueprint $table) => $table->renameColumn('mood', 'mood_gone'));
+        $user = User::factory()->create();
+        // No table has this name, so the save fails. Changing a real one can't be undone on MySQL.
+        DB::connection()->setTablePrefix('gone_');
 
-        $this->actingAs(User::factory()->create())
+        $this->actingAs($user)
             ->postJson('/diaries', ['entry' => 'MARKER text', 'title' => 'MARKER title'])->assertStatus(500);
 
         $log = File::get($this->log);

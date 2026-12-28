@@ -36,8 +36,9 @@ final class AddEntryTool extends Tool
             'mood' => ['nullable', Rule::enum(Mood::class)],
             'tags' => ['nullable', 'array', 'max:10'],
             'tags.*' => ['string', 'max:50', 'not_regex:/,/'],
-            'date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:' . $today->toDateString()],
+            'date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:1900-01-01', 'before_or_equal:' . $today->toDateString()],
         ], [
+            'date.after_or_equal' => 'Entries can go back to 1900.',
             'date.before_or_equal' => "The date can't be in the future. Today is {$today->toDateString()} for this user.",
         ]);
 

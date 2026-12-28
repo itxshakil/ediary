@@ -66,10 +66,12 @@ trait Sluggable
 
     protected function buildSlug(bool $excludeCurrent = false): string
     {
-        $baseSlug = Str::slug(
+        // Spelling a name out in Latin letters can make it longer than the column, which also needs
+        // room for a number at the end.
+        $baseSlug = mb_substr(Str::slug(
             (string) $this->{$this->getSlugSourceColumn()},
             $this->slugSeparator(),
-        );
+        ), 0, 240);
 
         if (! $this->slugExists($baseSlug, $excludeCurrent)) {
             return $this->avoidRouteCollision($baseSlug);

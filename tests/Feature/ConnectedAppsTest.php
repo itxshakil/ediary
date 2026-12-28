@@ -149,7 +149,7 @@ final class ConnectedAppsTest extends TestCase
         $this->travelTo('2026-10-20 12:00');
         $user = $this->connected(canRead: false);
 
-        foreach ([[], ['entry' => 'x', 'mood' => 'peckish'], ['entry' => 'x', 'date' => '2026-12-01'], ['entry' => 'x', 'date' => 'yesterday'], ['entry' => 'x', 'tags' => ['a,b']]] as $arguments) {
+        foreach ([[], ['entry' => 'x', 'mood' => 'peckish'], ['entry' => 'x', 'date' => '2026-12-01'], ['entry' => 'x', 'date' => 'yesterday'], ['entry' => 'x', 'date' => '1899-12-31'], ['entry' => 'x', 'tags' => ['a,b']]] as $arguments) {
             $this->callTool('add-entry-tool', $arguments)->assertJsonPath('result.isError', expect: true);
         }
         $this->assertSame(0, $user->diaries()->count());
