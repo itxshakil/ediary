@@ -26,6 +26,7 @@ import { initEntryDeletion, initRemovals } from './modules/removal';
 import { initPageTransitions, initStreak } from './modules/page-transitions';
 import { initFocusMode } from './modules/focus-mode';
 import { initScreenAwake } from './modules/screen-awake';
+import { initSaveExport } from './modules/save-export';
 import { initNudges } from './modules/nudges';
 import { initStarters } from './modules/starters';
 import { initPasskeys } from './modules/passkey';
@@ -73,6 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initNudges();
     initStarters();
     initLookBack();
+    initSaveExport();
     initPushSwitch();
     initPasskeys();
     initWaitingEntries();
