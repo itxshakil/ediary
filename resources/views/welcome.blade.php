@@ -144,6 +144,17 @@
         </div>
     </section>
 
+    <section class="mx-auto max-w-3xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+        <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+            <h2 class="text-3xl font-bold">Questions</h2>
+            <x-button variant="secondary" href="{{ url('/faq') }}">All questions</x-button>
+        </div>
+        <x-faq-list
+            :questions="array_filter(config('faq.questions'), fn (array $faq): bool => $faq['home'] ?? false)"
+            heading="h3"
+        />
+    </section>
+
     <section class="mx-auto max-w-7xl px-4 pb-16 sm:px-6 md:pb-24 lg:px-8">
         <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
             <h2 class="text-3xl font-bold">From the blog</h2>

@@ -5,72 +5,22 @@
 
 @push('head')
     <script type="application/ld+json">
-        {
-            "@@context": "https://schema.org",
-            "@type": "FAQPage",
-            "name": "Frequently Asked Questions | Ediary",
-            "headline": "Frequently Asked Questions about Ediary",
-            "description": "Find answers to frequently asked questions about Ediary, including how to create a diary, print entries, manage privacy, and more.",
-            "url": "https://ediary.shakiltech.com/faq",
-            "mainEntity": [
-                {
-                    "@type": "Question",
-                    "name": "What is Ediary?",
-                    "acceptedAnswer": {
-                        "@type": "Answer",
-                        "text": "Ediary is a free platform that helps you track your past, reflect on your present, and make predictions for the future. It allows you to document your life and relive memories with ease."
-                    }
-                },
-                {
-                    "@type": "Question",
-                    "name": "How can I create a diary?",
-                    "acceptedAnswer": {
-                        "@type": "Answer",
-                        "text": "Sign up with your email address and a password. You can then immediately start writing diary entries."
-                    }
-                },
-                {
-                    "@type": "Question",
-                    "name": "How can I print my entries?",
-                    "acceptedAnswer": {
-                        "@type": "Answer",
-                        "text": "Export your entries from Settings and print the file, or print any page from your browser."
-                    }
-                },
-                {
-                    "@type": "Question",
-                    "name": "Who can see my entries?",
-                    "acceptedAnswer": {
-                        "@type": "Answer",
-                        "text": "Your entries are private by default and can only be viewed by you after logging into your account."
-                    }
-                },
-                {
-                    "@type": "Question",
-                    "name": "How does privacy work?",
-                    "acceptedAnswer": {
-                        "@type": "Answer",
-                        "text": "All entries in Ediary are encrypted at rest with AES-256, so a leaked database or backup does not expose readable entries. Entries are private by default, and we never sell your data or show ads. Our security page explains exactly how it works."
-                    }
-                },
-                {
-                    "@type": "Question",
-                    "name": "Why do I need to give my email address?",
-                    "acceptedAnswer": {
-                        "@type": "Answer",
-                        "text": "Your email is used to log in, to recover your password and to send the reminders you ask for."
-                    }
-                },
-                {
-                    "@type": "Question",
-                    "name": "Can I use Ediary with an AI app like Claude?",
-                    "acceptedAnswer": {
-                        "@type": "Answer",
-                        "text": "Yes. Add the connector address from your Ediary settings to an AI app that supports custom connectors (MCP), and it can add private entries for you. It can only read your diary if you allow that separately, and you can disconnect it at any time."
-                    }
-                }
-            ]
-        }
+        {!!
+            json_encode([
+                '@@context' => 'https://schema.org',
+                '@type' => 'FAQPage',
+                'name' => 'Frequently Asked Questions | Ediary',
+                'url' => url('/faq'),
+                'mainEntity' => array_map(fn (array $faq): array => [
+                    '@type' => 'Question',
+                    'name' => $faq['q'],
+                    'acceptedAnswer' => [
+                        '@type' => 'Answer',
+                        'text' => mb_trim(html_entity_decode(strip_tags(Str::inlineMarkdown($faq['a'])))),
+                    ],
+                ], config('faq.questions')),
+            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG)
+        !!}
     </script>
 @endpush
 
@@ -91,117 +41,8 @@
             </div>
         </div>
 
-        <div class="container mx-auto max-w-4xl px-4 py-16">
-            <div class="space-y-12">
-                <!-- FAQ: Q1 -->
-                <div class="group">
-                    <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">What is Ediary?</h3>
-                    <div>
-                        <p class="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
-                            Ediary is a <strong>free online diary platform</strong> that helps you document your life
-                            easily. Write notes from your phone, tablet, or laptop and revisit them anytime to see how
-                            you’ve grown. Whether it’s memories, predictions, or simple thoughts, Ediary keeps them safe
-                            and accessible.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- FAQ: Q2 -->
-                <div class="group">
-                    <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">How can I create a diary?</h3>
-                    <div>
-                        <p class="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
-                            Just sign up with your email address and a password.
-                            <a
-                                href="/register"
-                                class="font-semibold text-primary-600 hover:underline dark:text-primary-400"
-                            >Sign up here</a>
-                            and start writing instantly. No complicated setup required.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- FAQ: Q3 -->
-                <div class="group">
-                    <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">How can I print my entries?</h3>
-                    <div>
-                        <p class="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
-                            Export your entries in
-                            <a
-                                href="{{ url('/settings') }}"
-                                class="font-semibold text-primary-600 hover:underline dark:text-primary-400"
-                            >Settings</a>
-                            and print the file, or print any page from your browser.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- FAQ: Q4 -->
-                <div class="group">
-                    <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">Who can see my entries?</h3>
-                    <div>
-                        <p class="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
-                            All entries are private by default and visible only to you after you
-                            <a
-                                href="/login"
-                                class="font-semibold text-primary-600 hover:underline dark:text-primary-400"
-                                >log in</a
-                            >. We take your privacy seriously and ensure that your personal space remains truly yours.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- FAQ: Q5 -->
-                <div class="group">
-                    <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">How does privacy work?</h3>
-                    <div>
-                        <p class="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
-                            Privacy is our top priority. All your entries are stored
-                            <strong>encrypted at rest</strong> with AES-256. Nothing is public by default, we never sell
-                            your data, and our
-                            <a
-                                href="{{ url('/security') }}"
-                                class="text-primary-600 hover:underline dark:text-primary-400"
-                            >security page</a>
-                            explains exactly how it works.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- FAQ: Q6 -->
-                <div class="group">
-                    <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">Why am I asked for my email?</h3>
-                    <div>
-                        <p class="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
-                            Your email is used to log in, to recover your password and to send the reminders you ask
-                            for.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- FAQ: Q7 -->
-                <div class="group">
-                    <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">
-                        Can I use Ediary with an AI app like Claude?
-                    </h3>
-                    <div>
-                        <p class="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
-                            Yes. Add the connector address from your
-                            <a
-                                href="{{ url('/settings') }}"
-                                class="text-primary-600 hover:underline dark:text-primary-400"
-                            >settings</a>
-                            to an AI app that supports custom connectors (MCP), and it can add private entries for you.
-                            It can only read your diary if you allow that separately.
-                            <a
-                                href="{{ url('/security') }}#connected-apps"
-                                class="text-primary-600 hover:underline dark:text-primary-400"
-                                >What that means for your privacy</a
-                            >.
-                        </p>
-                    </div>
-                </div>
-            </div>
+        <div class="container mx-auto max-w-3xl px-4 py-16">
+            <x-faq-list :questions="config('faq.questions')" />
 
             @include('blogs._cta')
         </div>
