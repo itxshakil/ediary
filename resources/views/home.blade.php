@@ -10,10 +10,16 @@
 
         <div @class(['grid items-start gap-8', 'lg:grid-cols-[minmax(0,1fr)_22rem]' => $hasExtras])>
             <div class="min-w-0 space-y-6">
-                <x-streak-counter :streak="$streak" :today-written="$todayWritten" :week="$week" />
+                <x-streak-counter
+                    :streak="$streak"
+                    :today-written="$todayWritten"
+                    :week="$week"
+                    :goal-reached="$goalReached"
+                    data-dim
+                />
                 <x-entry-form compact />
 
-                <div class="space-y-4">
+                <div class="space-y-4" data-dim>
                     @forelse ($entries as $entry)
                         <x-diary-card :entry="$entry" />
                     @empty
@@ -28,7 +34,7 @@
             </div>
 
             @if ($hasExtras)
-                <aside class="min-w-0">
+                <aside class="min-w-0" data-dim>
                     <x-on-this-day :memories="$memories" />
                 </aside>
             @endif

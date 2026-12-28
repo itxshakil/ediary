@@ -3,7 +3,7 @@
 @section('robots', 'noindex, nofollow')
 @section('title', $entry->title ?? 'Shared entry')
 @section('content')
-    <div class="container mx-auto max-w-3xl px-4 py-8">
+    <div class="entry-page container mx-auto max-w-3xl px-4 py-8">
         <x-diary-card :entry="$entry" :show-owner="true" />
 
         <div class="mt-4 flex items-center gap-4">
@@ -25,14 +25,28 @@
                     <span>{{ $entry->likes_count }}</span>
                 </span>
             @endauth
-            <span class="text-sm text-gray-500 dark:text-gray-400">{{ $entry->views_count }} views</span>
+            <span class="text-sm text-gray-500 dark:text-gray-400">{{ $entry->views_count }} {{ Str::plural('view', $entry->views_count) }}</span>
             <x-button variant="secondary" size="sm" id="share-entry-btn" class="ml-auto"> Share </x-button>
         </div>
 
         <div class="mt-8">
-            <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">
-                Comments ({{ $entry->comments_count }})
-            </h2>
+            <div class="mb-4 flex min-h-11 items-center justify-between gap-4">
+                <h2 class="text-lg font-semibold">
+                    Comments (<span data-comment-count>{{ $entry->comments_count }}</span>)
+                </h2>
+                @php($people = $entry->comments->pluck('user')->unique('id'))
+                @if ($people->count() > 1)
+                    <ul class="avatar-fan" aria-label="People who commented">
+                        @foreach ($people->take(5) as $person)
+                            <li>
+                                <a href="{{ route('profile.show', $person) }}" title="{{ $person->profile->name }}">
+                                    <img src="{{ $person->profile->image }}" alt="{{ $person->username }}" />
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
 
             @auth
                 @if ($entry->allow_comments)
@@ -70,7 +84,7 @@
 
             <div class="space-y-4">
                 @forelse ($entry->comments as $comment)
-                    <div class="flex gap-3">
+                    <div class="flex gap-3" data-removable>
                         <img
                             src="{{ $comment->user->profile->image }}"
                             alt="{{ $comment->user->username }}"
@@ -112,6 +126,8 @@
                                 <form
                                     method="POST"
                                     action="{{ route('comment.destroy', $comment) }}"
+                                    data-remove="Comment deleted."
+                                    data-remove-count="[data-comment-count]"
                                     class="mt-6 flex justify-end gap-3"
                                 >
                                     @csrf

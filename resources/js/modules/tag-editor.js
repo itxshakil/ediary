@@ -6,7 +6,8 @@ export function transitionWithin(element, update) {
     }
 
     // A quick second change skips the first animation; the DOM update itself always happens.
-    element.startViewTransition(update).finished.catch((error) => console.debug('Tag animation skipped:', error));
+    const { ready, finished } = element.startViewTransition(update);
+    Promise.all([ready, finished]).catch((error) => console.debug('Tag animation skipped:', error));
 }
 
 const REMOVE_ICON =
@@ -20,6 +21,7 @@ function setupTagEditor(editor) {
     const field = editor.querySelector('[data-tag-field]');
     const saved = field.value;
     const chips = new Map();
+    let loaded = false;
 
     const sync = () => {
         field.value = [...chips.keys()].join(', ');
@@ -58,7 +60,12 @@ function setupTagEditor(editor) {
         const chip = createChip(tag);
         chips.set(tag, chip);
         sync();
-        transitionWithin(list, () => list.append(chip));
+        // The tags an entry already has are simply there.
+        if (loaded) {
+            transitionWithin(list, () => list.append(chip));
+        } else {
+            list.append(chip);
+        }
     };
 
     input.addEventListener('keydown', (event) => {
@@ -80,6 +87,7 @@ function setupTagEditor(editor) {
     editor.querySelector('[data-tag-ui]').hidden = false;
     editor.querySelector('[data-tag-label]').htmlFor = input.id;
     saved.split(',').forEach(add);
+    loaded = true;
 }
 
 export function initTagEditors() {

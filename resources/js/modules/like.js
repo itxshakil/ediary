@@ -1,10 +1,11 @@
+import { numberIn, roll } from './motion.js';
 import { toast } from './toast.js';
 
 const pending = new WeakSet();
 
 function show(button, liked, count) {
     button.setAttribute('aria-pressed', String(liked));
-    button.querySelector('[data-like-count]').textContent = count;
+    roll(button.querySelector('[data-like-count]'), count);
 }
 
 /**
@@ -17,7 +18,7 @@ export function initLikes() {
         if (!button || pending.has(button)) return;
 
         const wasLiked = button.getAttribute('aria-pressed') === 'true';
-        const count = Number(button.querySelector('[data-like-count]').textContent);
+        const count = numberIn(button.querySelector('[data-like-count]'));
 
         pending.add(button);
         show(button, !wasLiked, count + (wasLiked ? -1 : 1));

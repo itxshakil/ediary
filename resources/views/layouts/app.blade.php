@@ -130,6 +130,8 @@
     </div>
     <div id="connection-status" class="hidden"></div>
 
+    @stack('dialogs')
+
     <script>
         if ('serviceWorker' in navigator) {
             // A new worker takes over right after install; tell people already on a page

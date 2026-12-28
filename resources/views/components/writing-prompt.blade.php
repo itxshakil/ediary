@@ -18,9 +18,8 @@
     data-entry-field="{{ $entry }}"
 >
     <p class="text-sm font-semibold">Need an idea?</p>
-    <p class="mt-2 min-h-12 text-gray-700 dark:text-gray-200" data-prompt-text aria-live="polite">
-        {{ $prompts[$index] }}
-    </p>
+    <p class="mt-2 min-h-12 text-gray-700 dark:text-gray-200" data-prompt-text>{{ $prompts[$index] }}</p>
+    <p class="sr-only" role="status" data-prompt-spoken></p>
     <div class="mt-3 flex gap-2">
         <x-button size="sm" variant="secondary" data-prompt-use>Use this prompt</x-button>
         <x-button size="sm" variant="ghost" data-prompt-next>Show another</x-button>

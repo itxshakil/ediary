@@ -24,6 +24,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -122,7 +123,7 @@ final class DiaryController extends Controller
         return redirect(ReturnPath::afterEditing($request->input('return_to')))->with('success', 'Entry updated.')->with('entry_saved', 'edit');
     }
 
-    public function destroy(Request $request, Diary $diary): RedirectResponse
+    public function destroy(Request $request, Diary $diary): RedirectResponse|HttpResponse
     {
         $this->ensureOwnedBy($request, $diary);
 
@@ -130,6 +131,10 @@ final class DiaryController extends Controller
             $diary->tags()->detach();
             $diary->delete();
         });
+
+        if ($request->expectsJson()) {
+            return response()->noContent();
+        }
 
         return redirect(ReturnPath::afterEditing($request->input('return_to')))->with('success', 'Entry deleted.')->with('entry_saved', 'edit');
     }
@@ -240,7 +245,7 @@ final class DiaryController extends Controller
         return back()->with('success', 'Comment posted.');
     }
 
-    public function deleteComment(Request $request, Comment $comment): RedirectResponse
+    public function deleteComment(Request $request, Comment $comment): RedirectResponse|HttpResponse
     {
         abort_unless($comment->canBeDeletedBy($request->user()), Response::HTTP_FORBIDDEN);
         $diary = $comment->diary;
@@ -250,7 +255,9 @@ final class DiaryController extends Controller
             $diary->forceFill(['comments_count' => $diary->comments()->count()])->save();
         });
 
-        return back()->with('success', 'Comment deleted.');
+        return $request->expectsJson()
+            ? response()->noContent()
+            : back()->with('success', 'Comment deleted.');
     }
 
     public function export(Request $request, ExportDiariesAction $action): Response

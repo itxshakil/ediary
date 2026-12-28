@@ -1,18 +1,22 @@
 {{-- Daily streak plus the weekly goal, which survives a missed day. $week comes from DiaryAnalyticsService::week(). --}}
-@props(['streak' => 0, 'todayWritten' => false, 'week'])
+@props(['streak' => 0, 'todayWritten' => false, 'week', 'goalReached' => false])
 
-<section aria-label="Your writing week" {{ $attributes->class(['flex flex-wrap items-center gap-x-6 gap-y-3']) }}>
+<section
+    aria-label="Your writing week"
+    @if ($goalReached) data-goal-reached @endif
+    {{ $attributes->class(['flex flex-wrap items-center gap-x-6 gap-y-3']) }}
+>
     <p class="flex items-center gap-2">
         <x-icon
             name="flame"
             @class(['size-8', 'text-orange-600 dark:text-orange-400' => $todayWritten, 'text-gray-400 dark:text-gray-500' => ! $todayWritten])
         />
-        <span class="text-3xl font-bold tabular-nums">{{ $streak }}</span>
+        <span class="text-3xl font-bold tabular-nums" data-streak>{{ $streak }}</span>
         <span class="text-gray-600 dark:text-gray-300">{{ Str::plural('day', $streak) }} in a row</span>
     </p>
 
     <div class="flex items-center gap-3 sm:ml-auto">
-        <ol class="flex gap-1.5">
+        <ol class="goal-days flex gap-1.5">
             @foreach ($week['days'] as $day)
                 <li @class([
                     'grid size-7 place-items-center rounded-full text-xs font-medium',

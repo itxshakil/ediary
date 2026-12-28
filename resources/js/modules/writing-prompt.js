@@ -1,4 +1,5 @@
 import { track } from './analytics.js';
+import { decode } from './motion.js';
 
 /**
  * [data-writing-prompt]: "Use this prompt" puts the prompt in the title (unless one is written)
@@ -13,7 +14,10 @@ export function initWritingPrompts() {
 
         box.querySelector('[data-prompt-next]')?.addEventListener('click', () => {
             index = (index + 1) % prompts.length;
-            text.textContent = prompts[index];
+            decode(text, prompts[index]);
+            // Read out once, in full, not letter by letter.
+            const spoken = box.querySelector('[data-prompt-spoken]');
+            if (spoken) spoken.textContent = prompts[index];
         });
 
         box.querySelector('[data-prompt-use]')?.addEventListener('click', () => {

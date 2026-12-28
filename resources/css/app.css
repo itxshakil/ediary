@@ -545,6 +545,21 @@ textarea.auto-grow {
     }
 }
 
+/* One pulse says the hold was long enough. */
+.hold-confirm.is-confirmed {
+    animation: confirmed 350ms ease-out;
+}
+
+@keyframes confirmed {
+    from {
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-red-600) 60%, transparent);
+    }
+
+    to {
+        box-shadow: 0 0 0 0.875rem transparent;
+    }
+}
+
 .confirm-dialog {
     width: min(24rem, 100vw - 2rem);
     margin: auto;
@@ -1082,22 +1097,315 @@ a.diary-card-mood:hover {
     mix-blend-mode: screen;
 }
 
-/* ── Scroll reveal: fade sections up as they enter the viewport ── */
-@keyframes reveal {
-    from {
+/* The page underneath changes with a slight blur, so filters and pages feel like one surface refocusing. */
+main {
+    view-transition-name: main;
+}
+
+::view-transition-group(main) {
+    animation: none;
+}
+
+::view-transition-old(main) {
+    animation-name: blur-out;
+}
+
+::view-transition-new(main) {
+    animation-name: blur-in;
+}
+
+@keyframes blur-out {
+    to {
         opacity: 0;
-        translate: 0 1.5rem;
+        filter: blur(4px);
     }
 }
 
-@supports (animation-timeline: view()) {
-    .reveal {
-        animation-name: reveal;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: view();
-        animation-range: entry 0% cover 25%;
+@keyframes blur-in {
+    from {
+        opacity: 0;
+        filter: blur(4px);
     }
+}
+
+/* A card grows into its entry and back (page-transitions.js names the card). */
+.composer[data-entry-form='edit'],
+.entry-page .diary-card {
+    view-transition-name: entry;
+}
+
+::view-transition-group(entry) {
+    animation-duration: 260ms;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-old(entry),
+::view-transition-new(entry) {
+    height: 100%;
+    overflow: clip;
+    object-fit: cover;
+    object-position: top;
+}
+
+/* ── Theme wipe: the new colours spread out from the switch (theme.js) ── */
+:root[data-wipe] {
+    & * {
+        view-transition-name: none !important;
+    }
+
+    &::view-transition-old(root) {
+        animation: none;
+    }
+
+    &::view-transition-new(root) {
+        animation: theme-wipe 420ms cubic-bezier(0.4, 0, 0.2, 1);
+        mix-blend-mode: normal;
+    }
+}
+
+@keyframes theme-wipe {
+    from {
+        clip-path: circle(0 at var(--wipe-x) var(--wipe-y));
+    }
+
+    to {
+        clip-path: circle(var(--wipe-r) at var(--wipe-x) var(--wipe-y));
+    }
+}
+
+/* ── Scroll reveal: a soft-edged mask uncovers a block as it scrolls in ── */
+@property --uncovered {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 130%;
+}
+
+@keyframes uncover {
+    from {
+        --uncovered: 0%;
+    }
+
+    to {
+        --uncovered: 130%;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+        .reveal {
+            mask-image: linear-gradient(to bottom, #000 calc(var(--uncovered) - 30%), transparent var(--uncovered));
+            animation-name: uncover;
+            animation-timing-function: linear;
+            animation-fill-mode: both;
+            animation-timeline: view();
+            animation-range: entry 10% cover 30%;
+        }
+    }
+}
+
+/* ── Rolling numbers (motion.js) ── */
+.odometer-digit {
+    position: relative;
+    display: inline-block;
+    overflow: clip;
+    vertical-align: bottom;
+
+    & > * {
+        display: inline-block;
+    }
+}
+
+.odometer-old {
+    position: absolute;
+    inset: 0;
+}
+
+/* ── Swipe actions on phones: scroll snapping, so the card tracks the finger and rubber-bands at its end ── */
+.swipe-actions {
+    display: none;
+}
+
+@media (width < 40rem) and (pointer: coarse) and (scripting: enabled) {
+    .swipe {
+        display: grid;
+        grid-template-columns: 100% max-content;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        /* A scroller clips at its edge, which would shave the card's border. */
+        padding-block: 2px;
+        scroll-timeline: --swipe inline;
+
+        & > .diary-card {
+            scroll-snap-align: start;
+        }
+    }
+
+    .swipe-actions {
+        display: flex;
+        gap: 0.5rem;
+        padding-inline-start: 0.5rem;
+        scroll-snap-align: end;
+
+        & > * {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+            width: 5rem;
+            border-radius: var(--radius-2xl);
+            background: light-dark(var(--color-gray-100), var(--color-gray-700));
+            font-size: 0.8125rem;
+            font-weight: 500;
+        }
+
+        & > button {
+            background: var(--color-red-600);
+            color: white;
+        }
+    }
+
+    /* The card lifts off the page while it is dragged. */
+    @supports (animation-timeline: --swipe) {
+        .swipe > .diary-card {
+            animation: lift linear both;
+            animation-timeline: --swipe;
+        }
+
+        .swipe-actions > * {
+            animation: arrive linear both;
+            animation-timeline: --swipe;
+        }
+    }
+}
+
+@keyframes lift {
+    to {
+        scale: 0.98;
+        box-shadow: 0 10px 24px rgb(0 0 0 / 0.16);
+    }
+}
+
+@keyframes arrive {
+    from {
+        opacity: 0;
+        scale: 0.8;
+    }
+}
+
+/* ── On this day: the memory in the middle stands in front of its neighbours ── */
+.depth-carousel {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 88%;
+    gap: 0.75rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    padding-bottom: 0.75rem;
+
+    & > * {
+        scroll-snap-align: center;
+    }
+
+    @supports (animation-timeline: view(inline)) {
+        & > * {
+            animation: depth linear both;
+            animation-timeline: view(inline);
+        }
+    }
+}
+
+@keyframes depth {
+    0%,
+    100% {
+        scale: 0.86;
+        opacity: 0.6;
+    }
+
+    40%,
+    60% {
+        scale: 1;
+        opacity: 1;
+    }
+}
+
+/* ── People who commented: a tight pile that fans out ── */
+.avatar-fan {
+    display: flex;
+
+    & li {
+        margin-inline-start: -0.875rem;
+        transition: margin 250ms var(--ease-spring);
+    }
+
+    & a {
+        display: block;
+        border-radius: 9999px;
+    }
+
+    & img {
+        width: 2.25rem;
+        height: 2.25rem;
+        border: 2px solid light-dark(var(--color-white), var(--color-gray-900));
+        border-radius: 9999px;
+        object-fit: cover;
+    }
+
+    /* Nothing to point with on a touch screen, so it starts out spread. */
+    @media (hover: none) {
+        & li {
+            margin-inline-start: 0.25rem;
+        }
+    }
+
+    &:is(:hover, :focus-within) li {
+        margin-inline-start: 0.25rem;
+    }
+}
+
+/* ── Writing takes the stage: everything else on the Journal steps back ── */
+[data-dim] {
+    transition: opacity 250ms ease;
+}
+
+main:has(.composer[data-open] :is(textarea, input):focus) [data-dim]:not(:hover, :focus-within) {
+    opacity: 0.4;
+}
+
+/* ── The weekly goal, the moment it is reached: the week's days hop, each at its own time ── */
+[data-goal-reached] .goal-days > li {
+    --wait: calc(sibling-index() * 60ms);
+    animation: hop 620ms var(--ease-spring) both;
+    animation-delay: calc(var(--day, 0) * 60ms);
+
+    @supports (animation-delay: calc(sibling-index() * 1ms)) {
+        animation-delay: var(--wait);
+    }
+
+    @supports (rotate: random(1deg, 2deg)) {
+        --lean: random(element-shared, -14deg, 14deg);
+        animation-delay: random(0ms, 420ms);
+    }
+}
+
+@keyframes hop {
+    40% {
+        translate: 0 -0.625rem;
+        rotate: var(--lean, 6deg);
+    }
+}
+
+/* Rounder than round where the browser can draw it. */
+.composer,
+.diary-card,
+.sheet,
+.toast,
+.confirm-dialog {
+    corner-shape: squircle;
 }
 
 /* ── Blog card (frosted glass, Apple-like) ── */
@@ -1378,39 +1686,60 @@ html {
     inset-inline: 0;
     bottom: calc(var(--overlay-bottom) + 1.5rem + env(safe-area-inset-bottom));
     z-index: 60;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-    padding-inline: 1rem;
+    display: grid;
+    justify-items: center;
+    width: min(100% - 2rem, 24rem);
+    margin-inline: auto;
     pointer-events: none;
+
+    /* The gaps belong to the pile too, so moving between toasts doesn't close it. */
+    &[data-spread] {
+        pointer-events: auto;
+    }
 }
 
 .toast {
     pointer-events: auto;
+    grid-area: 1 / 1;
+    align-self: end;
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
-    width: min(100%, 24rem);
+    width: 100%;
     padding: 0.75rem 0.75rem 0.75rem 0.875rem;
-    border: 1px solid light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.1));
+    border: 1px solid light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1));
     border-radius: var(--radius-2xl);
-    background: light-dark(rgb(255 255 255 / 0.92), rgb(31 41 55 / 0.92));
-    backdrop-filter: blur(16px) saturate(180%);
-    box-shadow: 0 12px 32px rgb(0 0 0 / 0.14);
+    background: light-dark(var(--color-white), var(--color-gray-800));
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
     color: light-dark(var(--color-gray-900), var(--color-gray-100));
-    opacity: 1;
-    translate: 0 0;
-    transition: opacity 0.2s ease, translate 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    transform-origin: bottom;
+    translate: 0 calc(-1 * var(--offset, 0px));
+    scale: calc(1 - var(--depth, 0) * 0.05);
+    transition:
+        opacity 200ms ease,
+        translate 300ms cubic-bezier(0.2, 0.9, 0.3, 1.1),
+        scale 300ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
 
     @starting-style {
         opacity: 0;
-        translate: 0 0.75rem;
+        translate: 0 1rem;
     }
 
     &.toast--leaving {
         opacity: 0;
-        translate: 0 0.5rem;
+        pointer-events: none;
+    }
+}
+
+/* The tick draws itself: saved, copied, deleted. */
+.toast [data-icon='success'] path {
+    stroke-dasharray: 1;
+    animation: draw 320ms 120ms ease-out both;
+}
+
+@keyframes draw {
+    from {
+        stroke-dashoffset: 1;
     }
 }
 
@@ -1462,10 +1791,11 @@ html {
     display: grid;
     flex-shrink: 0;
     place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -0.5rem;
     border-radius: 9999px;
-    color: light-dark(var(--color-gray-400), var(--color-gray-500));
+    color: light-dark(var(--color-gray-500), var(--color-gray-400));
 
     &:hover {
         color: light-dark(var(--color-gray-700), var(--color-gray-200));
@@ -1497,6 +1827,28 @@ html {
             min-height: 0;
             background-image: none;
             padding-block: 0.25rem;
+        }
+    }
+}
+
+/* Opens in place: the one line becomes the form. */
+@supports (interpolate-size: allow-keywords) {
+    .composer[data-composer='compact'] {
+        interpolate-size: allow-keywords;
+
+        .composer-more {
+            overflow-y: clip;
+            overflow-clip-margin: 0.25rem;
+            transition: height 220ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 220ms ease;
+
+            @starting-style {
+                height: 0;
+                opacity: 0;
+            }
+        }
+
+        .composer-text {
+            transition: min-height 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
         }
     }
 }
@@ -1843,7 +2195,10 @@ html {
         animation: none !important;
     }
 
-    .reveal {
+    /* These follow the finger, not the clock, so a duration can't stop them. */
+    .swipe > .diary-card,
+    .swipe-actions > *,
+    .depth-carousel > * {
         animation: none;
     }
 

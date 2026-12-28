@@ -23,6 +23,8 @@ import { initLookBack } from './modules/look-back';
 import { initTagEditors } from './modules/tag-editor';
 import { initOfflinePage } from './modules/offline-page';
 import { rememberWriter } from './modules/writer';
+import { initEntryDeletion, initRemovals } from './modules/removal';
+import { initPageTransitions, initStreak } from './modules/page-transitions';
 import { initTheme } from './modules/theme';
 import { initEntryOptions } from './modules/entry-options';
 import { initComposers } from './modules/composer';
@@ -30,6 +32,7 @@ import { initWaitingEntries } from './modules/waiting-entries';
 import { initAccountDeleted } from './modules/account-deleted';
 
 initTheme();
+initPageTransitions();
 initToasts();
 initClickTracking();
 initPasswordToggles();
@@ -55,6 +58,9 @@ document.addEventListener('DOMContentLoaded', () => {
     initHoldConfirm();
     initMagnetic();
     initTagEditors();
+    initRemovals();
+    initEntryDeletion();
+    initStreak();
     initEntryOptions();
     initComposers();
     initLookBack();
