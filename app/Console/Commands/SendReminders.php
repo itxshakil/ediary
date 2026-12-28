@@ -6,7 +6,9 @@ namespace App\Console\Commands;
 
 use App\Enums\ReminderKind;
 use App\Mail\Reminder;
+use App\Notifications\WritingReminder;
 use App\Services\Diary\DiaryAnalyticsService;
+use App\Support\PushService;
 use App\Support\Timezone;
 use App\User;
 use Carbon\CarbonInterface;
@@ -19,10 +21,11 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 
 /**
- * Runs hourly and emails the writers whose local time is now the reminder hour, at most once a day:
+ * Runs hourly and reminds the writers whose local time is now the reminder hour, at most once a day, on
+ * their devices if they signed any up and by email otherwise:
  * a streak about to break, a first-entry nudge on days 1 and 3, or a win-back after 3 and 7 quiet days.
  */
-#[Description('Email evening writing reminders to people for whom it is now evening')]
+#[Description('Send evening writing reminders to people for whom it is now evening')]
 #[Signature('diary:send-reminders')]
 final class SendReminders extends Command
 {
@@ -42,9 +45,14 @@ final class SendReminders extends Command
         }
 
         $sent = 0;
-
+        $push = PushService::isSetUp();
         User::query()
-            ->where('reminders_enabled', operator: true)
+            ->where(function (Builder $query) use ($push): void {
+                $query->where('reminders_enabled', operator: true);
+                if ($push) {
+                    $query->orWhereHas('pushSubscriptions');
+                }
+            })
             ->where(function (Builder $query) use ($eveningZones): void {
                 $query->whereIn('timezone', $eveningZones);
                 if (in_array(config('app.user_timezone'), $eveningZones, strict: true)) {
@@ -52,7 +60,8 @@ final class SendReminders extends Command
                 }
             })
             ->withMax('diaries', 'created_at')
-            ->chunkById(200, function (Collection $users) use ($analytics, &$sent): void {
+            ->withExists('pushSubscriptions')
+            ->chunkById(200, function (Collection $users) use ($analytics, $push, &$sent): void {
                 /** @var User $user */
                 foreach ($users as $user) {
                     $kind = $this->reminderFor($user);
@@ -61,7 +70,12 @@ final class SendReminders extends Command
                     }
 
                     $streak = $kind === ReminderKind::Streak ? $analytics->streak($user)['current'] : null;
-                    Mail::to($user)->queue(new Reminder($user, $kind, $streak));
+                    if ($push && $user->getAttribute('push_subscriptions_exists')) {
+                        $user->notify(new WritingReminder($kind, $streak));
+                    } else {
+                        Mail::to($user)->queue(new Reminder($user, $kind, $streak));
+                    }
+
                     $user->forceFill(['last_reminder_sent_at' => now()])->save();
                     $sent++;
                 }

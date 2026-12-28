@@ -17,10 +17,10 @@
             default => 'bg-primary-600 text-white shadow-sm hover:bg-primary-700',
         },
         match ($size) {
-            'sm' => 'min-h-9 px-3.5 text-sm [--button-height:2.25rem]',
+            'sm' => 'min-h-11 px-3.5 text-sm [--button-height:2.75rem]',
             'lg' => 'min-h-12 px-6 text-base [--button-height:3rem]',
-            'icon' => 'size-10 [--button-height:2.5rem]',
-            default => 'min-h-10 px-5 text-sm [--button-height:2.5rem]',
+            'icon' => 'size-11 [--button-height:2.75rem]',
+            default => 'min-h-11 px-5 text-sm [--button-height:2.75rem]',
         },
     ];
 @endphp

@@ -1,12 +1,13 @@
 import { track } from './analytics';
-import { clearDraft, hasDraft, readDraft, saveDraft } from './draft';
+import { clearDraft, hasDraft, readDraft, saveDraft, saveEdit, settleSaved, takeEdit } from './draft';
 import { offlineStore } from './offline-store';
 import { takeShared } from './share-target';
 import { toast } from './toast';
+import { currentWriter } from './writer';
 
 function autoResize(textarea) {
     textarea.style.height = 'auto';
-    textarea.style.height = `${Math.max(textarea.scrollHeight, 120)}px`;
+    textarea.style.height = `${textarea.scrollHeight}px`;
 }
 
 /**
@@ -19,6 +20,8 @@ function autoResize(textarea) {
  *
  * data-entry-form="guest" is for writing before signing up: submitting goes to the sign-up page and
  * the text waits in the draft, which the new-entry form picks up afterwards.
+ *
+ * data-entry-form="offline" is on the page shown without a connection: it never sends anything itself.
  */
 function setupEntryForm(form) {
     const title = form.elements.namedItem('title');
@@ -26,6 +29,7 @@ function setupEntryForm(form) {
     const offlineNote = form.querySelector('[data-offline-note]');
     const editing = form.dataset.entryForm === 'edit';
     const guest = form.dataset.entryForm === 'guest';
+    const offlinePage = form.dataset.entryForm === 'offline';
     let dirty = false;
 
     entry.addEventListener('input', () => {
@@ -44,7 +48,7 @@ function setupEntryForm(form) {
     // Let the form's own listeners (counters, sizing) see restored or server-filled text.
     entry.dispatchEvent(new Event('input'));
     // The saved text of an entry being edited isn't an unsaved change.
-    if (editing) dirty = false;
+    if (editing) dirty = restoreEdit(form, title, entry);
 
     entry.addEventListener('keydown', (event) => {
         if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
@@ -70,15 +74,26 @@ function setupEntryForm(form) {
     }
 
     form.addEventListener('submit', async (event) => {
-        if (navigator.onLine) {
+        if (navigator.onLine && !offlinePage) {
             dirty = false;
-            if (!editing) clearDraft();
+            // Kept until the server confirms (settleSaved): the session may have ended meanwhile.
+            if (editing) {
+                saveEdit(form.action, { title: title.value, entry: entry.value });
+            } else {
+                saveDraft('title', title.value);
+                saveDraft('entry', entry.value);
+            }
             return;
         }
 
         event.preventDefault();
         if (editing) {
             toast({ type: 'error', title: "You're offline", message: 'Reconnect to save your changes. Your edits are still in the form.' });
+            return;
+        }
+
+        if (offlinePage && currentWriter() === undefined) {
+            toast({ type: 'info', title: 'Saved on this device', message: 'Log in when you are back online to add it to your diary.' });
             return;
         }
 
@@ -91,6 +106,7 @@ function setupEntryForm(form) {
                 mood: fields.mood || null,
                 tags: fields.tags ?? '',
                 privacy: fields.privacy || null,
+                allow_comments: fields.allow_comments ?? null,
             });
         } catch (error) {
             console.error('Failed to save offline:', error);
@@ -107,6 +123,19 @@ function setupEntryForm(form) {
         clearDraft();
         form.dispatchEvent(new CustomEvent('entry-form:reset'));
     });
+}
+
+/** Puts back changes that were sent but never saved; says whether there were any. */
+function restoreEdit(form, title, entry) {
+    const edit = takeEdit(form.action);
+    if (!edit || (edit.entry === entry.value && edit.title === title.value)) return false;
+
+    title.value = edit.title;
+    entry.value = edit.entry;
+    autoResize(entry);
+    toast({ type: 'info', title: 'Your changes are back', message: "They weren't saved last time. Save them now to keep them." });
+
+    return true;
 }
 
 /** Text sent from another app joins whatever is already in the form. */
@@ -146,5 +175,6 @@ export function initDraftNotes() {
 }
 
 export function initEntryForms() {
+    settleSaved();
     document.querySelectorAll('form[data-entry-form]').forEach(setupEntryForm);
 }

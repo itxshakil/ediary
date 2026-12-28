@@ -50,23 +50,22 @@
         <x-page-hero
             title="A private study journal that works offline"
             subtitle="Log what you studied, reflect on your research, and get exam stress out of your head. Free, unlimited, and private by default."
-            eyebrow="For students & researchers"
         >
             @auth
                 <a
                     href="{{ url('/home') }}"
-                    class="text-primary-700 hover:bg-primary-50 inline-block rounded-xl bg-white px-8 py-3 text-sm font-bold uppercase shadow-md transition"
+                    class="inline-block rounded-full bg-white px-8 py-3 font-semibold text-primary-700 transition hover:bg-primary-50"
                 >
                     Start writing
                 </a>
             @else
                 <a
                     href="{{ route('register') }}"
-                    class="text-primary-700 hover:bg-primary-50 inline-block rounded-xl bg-white px-8 py-3 text-sm font-bold uppercase shadow-md transition"
+                    class="inline-block rounded-full bg-white px-8 py-3 font-semibold text-primary-700 transition hover:bg-primary-50"
                 >
                     Create your free journal
                 </a>
-                <p class="text-primary-200 mt-4 text-sm">Just an email. No name, no phone number.</p>
+                <p class="mt-4 text-sm text-primary-200">Just an email. No name, no phone number.</p>
             @endauth
         </x-page-hero>
 
@@ -126,7 +125,7 @@
                     <li>
                         <strong class="text-gray-900 dark:text-white">Your notes stay yours.</strong>
                         Export everything at any time. Read
-                        <a href="{{ url('/security') }}" class="text-primary-600 dark:text-primary-400 hover:underline"
+                        <a href="{{ url('/security') }}" class="text-primary-600 hover:underline dark:text-primary-400"
                             >how we protect your data</a
                         >.
                     </li>
@@ -139,15 +138,15 @@
             <h2 class="mb-10 text-center text-3xl font-bold text-gray-900 dark:text-white">Start in under a minute</h2>
             <ol class="grid gap-8 md:grid-cols-3">
                 <li class="text-center">
-                    <span class="bg-primary-100 text-primary-600 dark:bg-primary-900/30 dark:text-primary-400 mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-full font-bold">1</span>
+                    <span class="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-primary-100 font-bold text-primary-600 dark:bg-primary-900/30 dark:text-primary-400">1</span>
                     <p class="text-gray-700 dark:text-gray-300">Sign up with your email address.</p>
                 </li>
                 <li class="text-center">
-                    <span class="bg-primary-100 text-primary-600 dark:bg-primary-900/30 dark:text-primary-400 mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-full font-bold">2</span>
+                    <span class="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-primary-100 font-bold text-primary-600 dark:bg-primary-900/30 dark:text-primary-400">2</span>
                     <p class="text-gray-700 dark:text-gray-300">Write your first entry: what did you study today?</p>
                 </li>
                 <li class="text-center">
-                    <span class="bg-primary-100 text-primary-600 dark:bg-primary-900/30 dark:text-primary-400 mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-full font-bold">3</span>
+                    <span class="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-primary-100 font-bold text-primary-600 dark:bg-primary-900/30 dark:text-primary-400">3</span>
                     <p class="text-gray-700 dark:text-gray-300">
                         Add a course tag so you can find it again at revision time.
                     </p>

@@ -62,7 +62,7 @@ final class Diary extends Model
      */
     public function comments(): HasMany
     {
-        return $this->hasMany(Comment::class);
+        return $this->hasMany(Comment::class)->chaperone('diary');
     }
 
     /**
@@ -132,25 +132,5 @@ final class Diary extends Model
         $query
             ->when($from, fn (Builder $query, CarbonImmutable $from) => $query->where('created_at', '>=', $from->startOfDay()->utc()))
             ->when($to, fn (Builder $query, CarbonImmutable $to) => $query->where('created_at', '<', $to->startOfDay()->addDay()->utc()));
-    }
-
-    /**
-     * @param Builder<Diary> $query
-     */
-    #[Scope]
-    protected function search(Builder $query, ?string $search = null): void
-    {
-        if ($search === null || mb_trim($search) === '') {
-            return;
-        }
-
-        $query->where(function (Builder $query) use ($search): void {
-            foreach (preg_split('/\s+/u', $search, flags: PREG_SPLIT_NO_EMPTY) ?: [] as $keyword) {
-                $query->where(fn (Builder $query) => $query
-                    ->where('title', 'like', sprintf('%%%s%%', $keyword))
-                    ->orWhereRelation('tags', 'name', 'like', sprintf('%%%s%%', $keyword)));
-            }
-        });
-
     }
 }

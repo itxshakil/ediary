@@ -6,87 +6,45 @@
     "start_url": "/home?utm_source=homescreen",
     "scope": "/",
     "display": "standalone",
-    "orientation": "portrait-primary",
     "background_color": "#ffffff",
     "theme_color": "#ffffff",
     "dir": "ltr",
     "icons": [
         {
-            "src": "/icons/old/icons-24.png",
-            "sizes": "24x24",
-            "type": "image/png"
-        },
-        {
-            "src": "/icons/old/icons-36.png",
-            "sizes": "36x36",
-            "type": "image/png"
-        },
-        {
-            "src": "/icons/old/icons-50.png",
-            "sizes": "50x50",
-            "type": "image/png"
-        },
-        {
-            "src": "/icons/old/icons-72.png",
-            "sizes": "72x72",
-            "type": "image/png"
-        },
-        {
-            "src": "/icons/old/icons-88.png",
-            "sizes": "88x88",
-            "type": "image/png"
-        },
-        {
-            "src": "/icons/old/icons-96.png",
-            "sizes": "96x96",
-            "type": "image/png"
-        },
-        {
-            "src": "/icons/old/icons-120.png",
-            "sizes": "120x120",
-            "type": "image/png"
-        },
-        {
-            "src": "/icons/old/icons-144.png",
-            "sizes": "144x144",
-            "type": "image/png"
-        },
-        {
-            "src": "/icons/old/icons-152.png",
-            "sizes": "152x152",
-            "type": "image/png"
-        },
-        {
-            "src": "/icons/old/icons-167.png",
-            "sizes": "167x167",
-            "type": "image/png"
-        },
-        {
-            "src": "/icons/old/icons-180.png",
-            "sizes": "180x180",
-            "type": "image/png"
-        },
-        {
-            "src": "/icons/old/icons-192.png",
+            "src": "/icons/app/any-192.png",
             "sizes": "192x192",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "/icons/old/icons-300.png",
-            "sizes": "300x300",
-            "type": "image/png"
-        },
-        {
-            "src": "/icons/old/icons-512.png",
+            "src": "/icons/app/any-512.png",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "/icons/old/icons-1024.png",
-            "sizes": "1024x1024",
-            "type": "image/png"
+            "src": "/icons/app/maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "/icons/app/maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "/icons/app/monochrome-96.png",
+            "sizes": "96x96",
+            "type": "image/png",
+            "purpose": "monochrome"
+        },
+        {
+            "src": "/icons/app/monochrome-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "monochrome"
         }
     ],
     "shortcuts": [
@@ -97,8 +55,9 @@
             "url": "/diaries/create?utm_source=homescreen",
             "icons": [
                 {
-                    "src": "/icons/old/icons-96.png",
-                    "sizes": "96x96"
+                    "src": "/icons/app/any-192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
                 }
             ]
         },
@@ -109,8 +68,9 @@
             "url": "/diaries?utm_source=homescreen",
             "icons": [
                 {
-                    "src": "/icons/old/icons-96.png",
-                    "sizes": "96x96"
+                    "src": "/icons/app/any-192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
                 }
             ]
         },
@@ -121,8 +81,9 @@
             "url": "/diary/stats?utm_source=homescreen",
             "icons": [
                 {
-                    "src": "/icons/old/icons-96.png",
-                    "sizes": "96x96"
+                    "src": "/icons/app/any-192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
                 }
             ]
         }
@@ -139,30 +100,57 @@
     },
     "screenshots": [
         {
-            "src": "/images/screenshots/ediary-features.png",
-            "sizes": "375x760",
-            "type": "image/png"
+            "src": "/images/app/journal.webp",
+            "sizes": "780x1688",
+            "type": "image/webp",
+            "form_factor": "narrow",
+            "label": "Your journal, with a place to write at the top"
         },
         {
-            "src": "/images/screenshots/ediary-profile.png",
-            "sizes": "375x760",
-            "type": "image/png"
+            "src": "/images/app/write.webp",
+            "sizes": "780x1688",
+            "type": "image/webp",
+            "form_factor": "narrow",
+            "label": "Writing an entry with a mood and tags"
         },
         {
-            "src": "/images/screenshots/ediary-welcome.png",
-            "sizes": "375x760",
-            "type": "image/png"
+            "src": "/images/app/stats.webp",
+            "sizes": "780x1688",
+            "type": "image/webp",
+            "form_factor": "narrow",
+            "label": "Your year of writing and your moods"
         },
         {
-            "src": "/images/screenshots/ediary-blogs.png",
-            "sizes": "375x760",
-            "type": "image/png"
+            "src": "/images/app/journal-dark.webp",
+            "sizes": "780x1688",
+            "type": "image/webp",
+            "form_factor": "narrow",
+            "label": "The journal in dark mode"
+        },
+        {
+            "src": "/images/app/desktop-journal.webp",
+            "sizes": "1920x1200",
+            "type": "image/webp",
+            "form_factor": "wide",
+            "label": "Your journal on a computer"
+        },
+        {
+            "src": "/images/app/desktop-stats.webp",
+            "sizes": "1920x1200",
+            "type": "image/webp",
+            "form_factor": "wide",
+            "label": "Your year of writing on a computer"
         }
     ],
     "categories": [
-        "productivity",
-        "utilities",
-        "personalization"
+        "lifestyle",
+        "productivity"
     ],
-    "handle_links": "preferred"
+    "handle_links": "preferred",
+    "launch_handler": {
+        "client_mode": [
+            "navigate-existing",
+            "auto"
+        ]
+    }
 }

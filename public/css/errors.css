@@ -1,5 +1,5 @@
 /*
-  Ediary error pages — standalone stylesheet.
+  Ediary error pages - standalone stylesheet.
   Deliberately NOT part of the Vite build: an asset-manifest or build
   failure is one of the ways users end up on a 500 page, so this file
   must keep working even when the app's own pipeline is broken.
@@ -20,12 +20,20 @@
     --radius-full: 9999px;
 
     /* Per-page accent, overridden via [data-tone] below. Plain fallback first,
-       relative-color refinement second — old browsers simply keep the flat value. */
+       relative-color refinement second - old browsers simply keep the flat value. */
     --tone-accent: #3b82f6;
     --tone-accent: oklch(from #3b82f6 l c h);
     --tone-soft: color-mix(in oklab, var(--tone-accent) 14%, transparent);
 
     interpolate-size: allow-keywords;
+}
+
+:root[data-theme='light'] {
+    color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
 }
 
 [data-tone='danger'] {
@@ -39,8 +47,8 @@
 }
 
 [data-tone='neutral'] {
-    --tone-accent: #8b5cf6;
-    --tone-accent: oklch(from #8b5cf6 l c h);
+    --tone-accent: #3b82f6;
+    --tone-accent: oklch(from #3b82f6 l c h);
 }
 
 /* A tiny custom function: fluid clamp between a floor and a viewport-scaled ceiling. */
@@ -62,38 +70,6 @@ body.error-page {
     background: var(--color-bg);
     color: var(--color-text);
     overflow-x: hidden;
-}
-
-/* ── Ambient background blob — decorative, paused for reduced motion ── */
-.error-blob {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.error-blob::before {
-    content: '';
-    position: absolute;
-    inset-block-start: -20dvh;
-    inset-inline-start: 50%;
-    width: min(70dvh, 900px);
-    aspect-ratio: 1;
-    translate: -50% 0;
-    border-radius: 50%;
-    background: radial-gradient(circle at 50% 50%, var(--tone-soft), transparent 70%);
-    filter: blur(10px);
-    animation: blob-drift 16s ease-in-out infinite alternate;
-}
-
-@keyframes blob-drift {
-    from { translate: -55% -2%; scale: 1; }
-    to   { translate: -45% 4%; scale: 1.08; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .error-blob::before { animation: none; }
 }
 
 /* ── Shell / card ── */
@@ -127,30 +103,11 @@ body.error-page {
     font-weight: 800;
     line-height: 1;
     letter-spacing: -0.03em;
-    margin: 0;
-    background: linear-gradient(135deg, var(--tone-accent), color-mix(in oklch, var(--tone-accent), #8b5cf6 45%));
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
+    margin: 0 0 1.5rem;
+    color: var(--tone-accent);
     /* trims the numeral's glyph metrics so its box hugs the visible ink */
     text-box-trim: trim-both;
     text-box-edge: cap alphabetic;
-}
-
-.error-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin-block: 0.75rem 0.5rem;
-    padding: 0.3rem 0.85rem;
-    border-radius: var(--radius-full);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    background: var(--tone-accent);
-    color: white;
-    color: contrast-color(var(--tone-accent));
 }
 
 .error-title {
@@ -200,10 +157,8 @@ body.error-page {
 }
 
 .error-btn-primary {
-    background: var(--tone-accent);
+    background: #2563eb;
     color: white;
-    color: contrast-color(var(--tone-accent));
-    box-shadow: 0 8px 20px color-mix(in oklab, var(--tone-accent) 35%, transparent);
 }
 
 .error-btn-secondary {
@@ -305,14 +260,12 @@ body.error-page {
 .error-extra-heading {
     font-size: 0.8rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: var(--color-text-muted);
     margin: 0 0 1rem;
     text-align: center;
 }
 
-/* ── 404: suggestion grid — grid-lanes (masonry) progressive enhancement,
+/* ── 404: suggestion grid - grid-lanes (masonry) progressive enhancement,
    gap decorations for rule lines between items, scroll-driven entry ── */
 .suggestion-grid {
     display: grid;
@@ -343,16 +296,6 @@ body.error-page {
 .suggestion-card:hover {
     border-color: var(--tone-accent);
     transform: translateY(-2px);
-}
-
-.suggestion-card-label {
-    display: block;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--tone-accent);
-    margin-bottom: 0.3rem;
 }
 
 .suggestion-card-title {
@@ -402,162 +345,27 @@ body.error-page {
     filter: blur(6px);
 }
 
-/* ── 404 / 429: tip carousel — native CSS carousel primitives ── */
-.tip-carousel {
-    display: flex;
-    overflow-x: auto;
-    gap: 1rem;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    padding-block-end: 0.75rem;
-    scrollbar-width: none;
-}
-
-.tip-carousel::-webkit-scrollbar {
-    display: none;
-}
-
-.tip-slide {
-    flex: 0 0 100%;
-    scroll-snap-align: center;
-    padding: 1.1rem 1.25rem;
-    border-radius: var(--radius-md);
-    corner-shape: squircle;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    font-size: 0.9rem;
-    line-height: 1.6;
-    color: var(--color-text-muted);
-    container-type: scroll-state;
-    container-name: tip-slide;
-}
-
+/* ── 404 / 429: tip carousel - native CSS carousel primitives ── */
 @supports (container-type: scroll-state) {
     @container tip-slide scroll-state(snapped: x) {
-        .tip-slide {
-            color: var(--color-text);
-            border-color: var(--tone-accent);
-        }
-    }
+            }
 }
 
 @supports selector(::scroll-marker-group) {
-    .tip-carousel {
-        scroll-marker-group: after;
-    }
+                }
 
-    .tip-carousel::scroll-marker-group {
-        display: flex;
-        justify-content: center;
-        gap: 0.4rem;
-        margin-block-start: 0.75rem;
-    }
-
-    .tip-slide::scroll-marker {
-        content: '';
-        width: 0.5rem;
-        height: 0.5rem;
-        border-radius: 50%;
-        background: var(--color-border);
-    }
-
-    .tip-slide::scroll-marker:target-current {
-        background: var(--tone-accent);
-    }
-}
-
-/* Native, JS-free prev/next buttons — auto-generated, no markup needed. */
+/* Native, JS-free prev/next buttons - auto-generated, no markup needed. */
 @supports selector(::scroll-button(*)) {
-    .tip-carousel {
-        scroll-button-color: var(--tone-accent);
-    }
-
-    .tip-carousel::scroll-button(left),
-    .tip-carousel::scroll-button(right) {
-        border-radius: var(--radius-full);
-        border: 1px solid var(--color-border);
-        background: var(--color-surface);
-        color: var(--color-text);
-        width: 2rem;
-        height: 2rem;
-    }
-
-    .tip-carousel::scroll-button(left) {
-        content: '‹';
-    }
-
-    .tip-carousel::scroll-button(right) {
-        content: '›';
-    }
-
-    .tip-carousel::scroll-button(*):disabled {
-        opacity: 0.35;
-    }
-}
-
-/* ── 403: anchor-positioned info tooltip, with static fallback ── */
-.info-wrap {
-    position: relative;
-    display: inline-block;
-}
-
-.info-trigger {
-    anchor-name: --info-anchor;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: 50%;
-    border: 1px solid var(--color-border);
-    background: transparent;
-    color: var(--color-text-muted);
-    font-size: 0.75rem;
-    font-weight: 700;
-    cursor: pointer;
-    vertical-align: middle;
-    margin-inline-start: 0.35rem;
-}
-
-.info-tooltip {
-    position: absolute;
-    inset-block-start: calc(100% + 0.5rem);
-    inset-inline-start: 50%;
-    translate: -50% 0;
-    z-index: 10;
-
-    width: max-content;
-    max-width: 18rem;
-    padding: 0.6rem 0.85rem;
-    border-radius: var(--radius-md);
-    background: var(--color-text);
-    color: var(--color-bg);
-    font-size: 0.8rem;
-    line-height: 1.5;
-    text-align: start;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-}
+                    }
 
 @supports (anchor-name: --x) {
-    .info-tooltip {
-        position: fixed;
-        position-anchor: --info-anchor;
-        position-area: block-end;
-        position-try-fallbacks: flip-block;
-        inset: unset;
-        translate: none;
-        margin-block-start: 0.5rem;
     }
-}
 
 /* [popover] is hidden by the UA stylesheet until opened; nothing extra needed here. */
 
 /* ── Style query: tone-driven badge icon, decoupled from page markup ── */
 @container style(--surface: featured) {
-    .error-eyebrow {
-        box-shadow: 0 0 0 3px var(--tone-soft);
     }
-}
 
 /* ── Countdown ring (429) ── */
 .retry-ring {
@@ -599,11 +407,7 @@ body.error-page {
 @media (forced-colors: active) {
     .error-card,
     .suggestion-card,
-    .tip-slide {
-        border: 1px solid CanvasText;
-    }
-
-    .error-btn-primary {
+        .error-btn-primary {
         forced-color-adjust: none;
         background: Highlight;
         color: HighlightText;

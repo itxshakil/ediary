@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Diary\ExportDiariesAction;
 use App\Actions\Diary\StoreDiaryAction;
+use App\Comment;
 use App\Diary;
 use App\Enums\Mood;
 use App\Http\Requests\StoreCommentRequest;
@@ -15,6 +16,7 @@ use App\Services\Diary\DiaryAnalyticsService;
 use App\Services\Diary\DiaryExploreService;
 use App\Services\Diary\LookBackService;
 use App\Support\Analytics;
+use App\Support\ReturnPath;
 use App\Support\TagList;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -22,6 +24,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -75,7 +78,7 @@ final class DiaryController extends Controller
                 ], 201);
             }
 
-            return redirect()->route('home')->with('success', 'Entry saved successfully!');
+            return redirect()->route('home')->with('success', 'Entry saved successfully!')->with('entry_saved', 'new');
 
         } catch (Throwable $throwable) {
             report($throwable);
@@ -95,7 +98,10 @@ final class DiaryController extends Controller
     {
         $this->ensureOwnedBy($request, $diary);
 
-        return view('diary.edit', ['entry' => $diary->load('tags')]);
+        return view('diary.edit', [
+            'entry' => $diary->load('tags'),
+            'returnTo' => ReturnPath::afterEditing($request->old('return_to') ?? ReturnPath::fromUrl(url()->previous())),
+        ]);
     }
 
     public function update(UpdateDiaryRequest $request, Diary $diary): RedirectResponse
@@ -109,14 +115,15 @@ final class DiaryController extends Controller
                 'entry' => $attributes['entry'],
                 'mood' => $attributes['mood'] ?? null,
                 'privacy' => $attributes['privacy'] ?? $diary->privacy,
+                'allow_comments' => $attributes['allow_comments'] ?? $diary->allow_comments,
             ]);
             $diary->syncTags(TagList::parse($attributes['tags'] ?? null));
         });
 
-        return redirect()->route('home')->with('success', 'Entry updated.');
+        return redirect(ReturnPath::afterEditing($request->input('return_to')))->with('success', 'Entry updated.')->with('entry_saved', 'edit');
     }
 
-    public function destroy(Request $request, Diary $diary): RedirectResponse
+    public function destroy(Request $request, Diary $diary): RedirectResponse|HttpResponse
     {
         $this->ensureOwnedBy($request, $diary);
 
@@ -125,7 +132,11 @@ final class DiaryController extends Controller
             $diary->delete();
         });
 
-        return redirect()->route('home')->with('success', 'Entry deleted.');
+        if ($request->expectsJson()) {
+            return response()->noContent();
+        }
+
+        return redirect(ReturnPath::afterEditing($request->input('return_to')))->with('success', 'Entry deleted.')->with('entry_saved', 'edit');
     }
 
     public function byTag(Request $request, string $tag): Factory|View
@@ -158,13 +169,17 @@ final class DiaryController extends Controller
         ]);
     }
 
-    public function stats(Request $request, DiaryAnalyticsService $service): Factory|View
+    public function stats(Request $request, DiaryAnalyticsService $service, LookBackService $lookBack): Factory|View
     {
         $user = $request->user();
         $entries = $user->diaries()->with('tags')->get();
         $stats = $service->stats($user, $entries);
 
-        return view('diary.stats', ['stats' => $stats]);
+        return view('diary.stats', [
+            'stats' => $stats,
+            'moodData' => $service->moodData($user),
+            'canLookBack' => $lookBack->hasEnoughToSumUp($user),
+        ]);
     }
 
     /**
@@ -228,6 +243,21 @@ final class DiaryController extends Controller
         }
 
         return back()->with('success', 'Comment posted.');
+    }
+
+    public function deleteComment(Request $request, Comment $comment): RedirectResponse|HttpResponse
+    {
+        abort_unless($comment->canBeDeletedBy($request->user()), Response::HTTP_FORBIDDEN);
+        $diary = $comment->diary;
+
+        DB::transaction(function () use ($comment, $diary): void {
+            $comment->delete();
+            $diary->forceFill(['comments_count' => $diary->comments()->count()])->save();
+        });
+
+        return $request->expectsJson()
+            ? response()->noContent()
+            : back()->with('success', 'Comment deleted.');
     }
 
     public function export(Request $request, ExportDiariesAction $action): Response

@@ -3,7 +3,10 @@
 <nav class="navbar-glass sticky top-0 z-40 px-4 sm:px-6 lg:px-8" aria-label="Main">
     <div class="relative mx-auto flex h-16 max-w-7xl items-center justify-between gap-4">
         <div class="flex min-w-0 items-center gap-6">
-            <a href="{{ url('/') }}" class="shrink-0 text-xl font-bold text-gray-900 dark:text-white">
+            <a
+                href="{{ url('/') }}"
+                class="flex min-h-11 shrink-0 items-center text-xl font-bold text-gray-900 dark:text-white"
+            >
                 {{ config('app.name', 'Ediary') }}
             </a>
             <div class="hidden items-center gap-1 sm:flex">
@@ -46,9 +49,7 @@
                 class="ml-auto md:hidden"
                 aria-label="Search people"
             >
-                <svg aria-hidden="true" class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
-                </svg>
+                <x-icon name="search" />
             </x-button>
         @endauth
         @php
@@ -70,7 +71,7 @@
                 <button
                     type="button"
                     popovertarget="account-menu"
-                    class="account-button press flex size-10 cursor-pointer overflow-hidden rounded-full ring-1 ring-black/5 dark:ring-white/10"
+                    class="account-button flex size-11 press cursor-pointer overflow-hidden rounded-full ring-1 ring-black/5 dark:ring-white/10"
                     aria-label="Account menu"
                 >
                     <img src="{{ $user->profile->image }}" alt="" class="h-full w-full object-cover" />
@@ -78,25 +79,20 @@
 
                 <div id="account-menu" class="nav-dropdown" popover>
                     @if (! $user->email_verified_at)
-                        <a href="{{ route('verification.notice') }}" class="text-red-500!"> Verify Email Address </a>
+                        <a href="{{ route('verification.notice') }}"
+                            ><x-icon name="warning" class="size-5 text-amber-600 dark:text-amber-400" /> Verify your
+                            email</a>
                     @endif
 
-                    <a href="{{ route('diary.create') }}"> Write Entry </a>
+                    @if (($requests = $user->profile->followRequests()->count()) > 0)
+                        <a href="{{ route('profile.show', $user) }}#follow-requests"><x-icon name="people" /> Follow requests ({{ $requests }})</a>
+                    @endif
 
-                    <a href="/user/{{ $user->username }}"> My Profile </a>
-
-                    <a href="/home"> Dashboard </a>
-
-                    <a href="{{ route('diary.stats') }}"> Stats </a>
-
-                    <a href="/password/change"> Change Password </a>
-
-                    <a href="/settings"> Settings </a>
-
-                    <!-- Logout -->
+                    <a href="{{ route('profile.show', $user) }}"><x-icon name="user" /> My profile</a>
+                    <a href="{{ url('/settings') }}"><x-icon name="target" /> Settings</a>
                     <form method="POST" action="{{ route('logout') }}" data-logout>
                         @csrf
-                        <button>Logout</button>
+                        <button><x-icon name="arrow-right" /> Log out</button>
                     </form>
                 </div>
             @endauth

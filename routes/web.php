@@ -5,19 +5,25 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\UserAvatarController;
 use App\Http\Controllers\Auth\ChangePasswordController;
 use App\Http\Controllers\Auth\ConfirmPasswordController;
+use App\Http\Controllers\Auth\CorrectEmailController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Auth\VerificationController;
+use App\Http\Controllers\ChangeEmailController;
 use App\Http\Controllers\ConnectedAppController;
+use App\Http\Controllers\DeleteAccountController;
 use App\Http\Controllers\DiaryController;
 use App\Http\Controllers\FollowController;
+use App\Http\Controllers\FollowerController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JournalPromptController;
 use App\Http\Controllers\LlmsTxtController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PasskeyController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SettingController;
@@ -40,6 +46,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::view('/', 'welcome')->middleware('guest');
+// Kept on the device by the service worker and shown when there is no connection.
+Route::view('/offline', 'offline')->name('offline');
 Route::get('/write', [DiaryController::class, 'tryWriting'])->name('diary.try');
 
 Route::middleware('guest')->group(function (): void {
@@ -61,6 +69,7 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->midd
 Route::middleware('auth')->group(function (): void {
     Route::get('/email/verify', [VerificationController::class, 'show'])->name('verification.notice');
     Route::get('/email/verify/{id}/{hash}', [VerificationController::class, 'verify'])->name('verification.verify');
+    Route::put('/email/verify', CorrectEmailController::class)->name('verification.email')->middleware('throttle:6,1');
     Route::post('/email/verification-notification', [VerificationController::class, 'resend'])->name('verification.resend');
 
     Route::get('/password/confirm', [ConfirmPasswordController::class, 'showConfirmForm'])->name('password.confirm');
@@ -104,6 +113,8 @@ Route::middleware(['auth'])->group(function (): void {
     Route::delete('/diaries/{diary}', [DiaryController::class, 'destroy'])->name('diary.destroy');
 
     Route::post('/follow/{user:username}', [FollowController::class, 'store'])->name('follow.store');
+    Route::post('/followers/{user:username}', [FollowerController::class, 'accept'])->name('followers.accept');
+    Route::delete('/followers/{user:username}', [FollowerController::class, 'destroy'])->name('followers.destroy');
 });
 
 /* Sitemap Route */
@@ -113,7 +124,19 @@ Route::get('/llms.txt', LlmsTxtController::class);
 Route::get('/settings', SettingController::class)->middleware('verified');
 Route::put('/settings/reminders', [ReminderController::class, 'update'])->name('settings.reminders')->middleware('verified');
 
+// Leaving must not depend on a working email address.
+Route::middleware('auth')->group(function (): void {
+    Route::get('/settings/delete-account', [DeleteAccountController::class, 'show'])->name('account.delete');
+    Route::delete('/settings/delete-account', [DeleteAccountController::class, 'destroy'])->name('account.destroy')->middleware('throttle:6,1');
+});
+
+Route::get('/settings/passkeys', PasskeyController::class)->name('passkeys')->middleware(['auth', 'password.confirm']);
+
 Route::middleware(['auth', 'verified'])->group(function (): void {
+    Route::put('/settings/email', [ChangeEmailController::class, 'store'])->name('settings.email')->middleware('throttle:6,1');
+    Route::get('/settings/email/{user}', [ChangeEmailController::class, 'confirm'])->name('settings.email.confirm')->whereNumber('user')->middleware('signed');
+    Route::post('/settings/push', [PushSubscriptionController::class, 'store'])->name('settings.push');
+    Route::delete('/settings/push', [PushSubscriptionController::class, 'destroy']);
     Route::put('/settings/goal', [WeeklyGoalController::class, 'update'])->name('settings.goal');
 
     Route::post('/settings/apps', [ConnectedAppController::class, 'approve'])->name('connected-apps.approve');
@@ -174,6 +197,10 @@ Route::post('/diary/{diary}/like', [DiaryController::class, 'like'])
 
 Route::post('/diary/{diary}/comment', [DiaryController::class, 'comment'])
     ->name('diary.comment')
+    ->middleware('auth');
+
+Route::delete('/comments/{comment}', [DiaryController::class, 'deleteComment'])
+    ->name('comment.destroy')
     ->middleware('auth');
 
 // Export

@@ -26,7 +26,7 @@ beforeEach(() => {
     mock.method(console, 'error', () => {});
     // Without a toast region, toast() reports through console.info.
     mock.method(console, 'info', (message) => messages.push(message));
-    globalThis.window = { axios: { post: mock.fn() } };
+    globalThis.window = {};
     globalThis.document = {
         addEventListener: (type, fn) => (listener = fn),
         getElementById: () => region,
@@ -44,7 +44,7 @@ function likeButton() {
 test('a like shows before the server answers, then takes the saved count', async () => {
     initLikes();
     const { button, count, click } = likeButton();
-    window.axios.post.mock.mockImplementation(async () => ({ data: { liked: true, likes_count: 9 } }));
+    globalThis.fetch = mock.fn(async () => Response.json({ liked: true, likes_count: 9 }));
 
     const saved = click();
     assert.equal(button.getAttribute('aria-pressed'), 'true');
@@ -57,7 +57,7 @@ test('a like shows before the server answers, then takes the saved count', async
 test('a failed like is undone and says so', async () => {
     initLikes();
     const { button, count, click } = likeButton();
-    window.axios.post.mock.mockImplementation(async () => Promise.reject(new Error('offline')));
+    globalThis.fetch = mock.fn(async () => Promise.reject(new Error('offline')));
 
     await click();
 
@@ -69,42 +69,57 @@ test('a failed like is undone and says so', async () => {
 test('a double click sends one request', async () => {
     initLikes();
     const { click } = likeButton();
-    window.axios.post.mock.mockImplementation(async () => ({ data: { liked: true, likes_count: 5 } }));
+    globalThis.fetch = mock.fn(async () => Response.json({ liked: true, likes_count: 5 }));
 
     await Promise.all([click(), click()]);
 
-    assert.equal(window.axios.post.mock.callCount(), 1);
+    assert.equal(fetch.mock.callCount(), 1);
 });
 
-function followButtons() {
+function followButtons({ accepted = false } = {}) {
     const follow = element({ 'data-follow': '' });
-    const unfollow = element({ 'data-unfollow': '' });
-    unfollow.hidden = true;
+    const label = { textContent: accepted ? 'Following' : 'Requested' };
+    const unfollow = element({ 'data-unfollow': '' }, { '[data-follow-label]': label });
+    follow.hidden = accepted;
+    unfollow.hidden = !accepted;
     const wrapper = element({}, { '[data-follow]': follow, '[data-unfollow]': unfollow });
-    wrapper.dataset = { followUrl: '/follow/sam' };
+    wrapper.dataset = { followUrl: '/follow/sam', ...(accepted && { accepted: '' }) };
     follow.closest = unfollow.closest = () => wrapper;
-    return { follow, unfollow, click: (button) => listener({ target: { closest: () => button } }) };
+    return { follow, unfollow, label, click: (button) => listener({ target: { closest: () => button } }) };
 }
 
-test('following swaps the button, keeps focus and updates the count both ways', async () => {
+test('asking to follow swaps the button and keeps focus, without counting as a follower yet', async () => {
     initFollow();
     const { follow, unfollow, click } = followButtons();
-    window.axios.post.mock.mockImplementation(async () => ({}));
+    globalThis.fetch = mock.fn(async () => new Response(null, { status: 204 }));
 
     await click(follow);
     assert.deepEqual([follow.hidden, unfollow.hidden], [true, false]);
     assert.equal(unfollow.focus.mock.callCount(), 1);
-    assert.equal(followers.textContent, '1,001');
+    assert.equal(followers.textContent, ' 1,000 ');
 
     await click(unfollow);
     assert.deepEqual([follow.hidden, unfollow.hidden], [false, true]);
-    assert.equal(followers.textContent, '1,000');
+    assert.equal(followers.textContent, ' 1,000 ');
+});
+
+test('unfollowing lowers the count, and following again is a new request', async () => {
+    initFollow();
+    const { follow, unfollow, label, click } = followButtons({ accepted: true });
+    globalThis.fetch = mock.fn(async () => new Response(null, { status: 204 }));
+
+    await click(unfollow);
+    assert.equal(followers.textContent, '999');
+
+    await click(follow);
+    assert.equal(label.textContent, 'Requested');
+    assert.equal(followers.textContent, '999');
 });
 
 test('a failed follow leaves the button and count alone and says so', async () => {
     initFollow();
     const { follow, click } = followButtons();
-    window.axios.post.mock.mockImplementation(async () => Promise.reject(new Error('offline')));
+    globalThis.fetch = mock.fn(async () => Promise.reject(new Error('offline')));
 
     await click(follow);
 

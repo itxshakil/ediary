@@ -15,6 +15,12 @@ final class SettingTest extends TestCase
     use RefreshDatabase;
 
     #[Test]
+    public function the_full_data_link_says_it_downloads(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/settings')->assertDontSee('Email me a copy')->assertSee('Download all my data');
+    }
+
+    #[Test]
     public function a_verified_user_can_access_settings_page(): void
     {
         $user = User::factory()->create([

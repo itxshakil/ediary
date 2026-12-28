@@ -29,10 +29,10 @@ enum Privacy: string
     public function label(): string
     {
         return match ($this) {
-            self::Private => 'Private (Only Me)',
-            self::Followers => 'Followers Only',
+            self::Private => 'Private',
+            self::Followers => 'Followers',
             self::Public => 'Public',
-            self::Unlisted => 'Unlisted (Link Only)',
+            self::Unlisted => 'Link only',
         };
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Support\Timezone;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -18,8 +19,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Passkeys\Contracts\PasskeyUser;
+use Laravel\Passkeys\PasskeyAuthenticatable;
 use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
+use NotificationChannels\WebPush\HasPushSubscriptions;
 use Override;
 
 /**
@@ -37,13 +41,15 @@ use Override;
 #[Hidden([
     'password', 'remember_token',
 ])]
-final class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
+final class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable, PasskeyUser
 {
     use HasApiTokens;
 
     /** @use HasFactory<UserFactory> */
     use HasFactory;
+    use HasPushSubscriptions;
     use Notifiable;
+    use PasskeyAuthenticatable;
 
     protected $with = ['profile'];
 
@@ -71,7 +77,7 @@ final class User extends Authenticatable implements MustVerifyEmail, OAuthentica
      */
     public function following(): BelongsToMany
     {
-        return $this->belongsToMany(Profile::class);
+        return $this->belongsToMany(Profile::class)->wherePivotNotNull('accepted_at');
     }
 
     public function likes(): HasMany
@@ -104,6 +110,25 @@ final class User extends Authenticatable implements MustVerifyEmail, OAuthentica
     public function localTimezone(): string
     {
         return $this->timezone ?? config('app.user_timezone');
+    }
+
+    /**
+     * Follows the writer when they travel or move: reminders should land in their evening.
+     */
+    public function followTimezone(mixed $fromBrowser): void
+    {
+        $timezone = Timezone::fromBrowser($fromBrowser);
+        if ($timezone !== null) {
+            $this->update(['timezone' => $timezone]);
+        }
+    }
+
+    /**
+     * What a password manager shows next to the passkey.
+     */
+    public function getPasskeyDisplayName(): string
+    {
+        return $this->profile->name ?? $this->username;
     }
 
     /**

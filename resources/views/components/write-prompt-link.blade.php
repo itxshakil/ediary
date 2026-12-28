@@ -11,5 +11,5 @@
     rel="nofollow"
     {{ $attributes->class(['text-primary-600 dark:text-primary-400 shrink-0 text-sm font-semibold whitespace-nowrap hover:underline']) }}
 >
-    Write about this<span class="sr-only">: {{ $prompt }}</span> &rarr;
+    Write about this<span class="sr-only">: {{ $prompt }}</span>
 </a>

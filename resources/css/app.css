@@ -1,5 +1,21 @@
 @import 'tailwindcss';
 
+/*
+  Dark follows the device unless a theme was chosen (includes/theme.blade.php), so it also works
+  without JS. light-dark() colours follow color-scheme, set on :root below.
+*/
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme='light']), :root:not([data-theme='light']) *) {
+      @slot;
+    }
+  }
+
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+}
+
 @theme {
   --flex-feature: 1 1 320px;
 
@@ -204,7 +220,7 @@ label:has(+ .field:user-invalid, + .field[aria-invalid='true']) {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  min-height: 2.25rem;
+  min-height: 2.75rem;
   padding-inline: 0.875rem;
   border: 1px solid transparent;
   border-radius: 9999px;
@@ -230,7 +246,7 @@ label:has(+ .field:user-invalid, + .field[aria-invalid='true']) {
     transition-duration: 80ms;
   }
 
-  &:is([aria-pressed='true'], :has(:checked)) {
+  &:is([aria-pressed='true'], [data-set], :has(:checked)) {
     border-color: color-mix(in oklab, var(--color-primary-500) 45%, transparent);
     background-color: color-mix(in oklab, var(--color-primary-500) 14%, transparent);
     color: light-dark(var(--color-primary-700), var(--color-primary-300));
@@ -270,6 +286,18 @@ label:has(+ .field:user-invalid, + .field[aria-invalid='true']) {
   looks the same as it did with Tailwind CSS v3.
 */
 @layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
   /* One visible keyboard focus style; components can still override it with utilities. */
   :focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -307,6 +335,7 @@ label:has(+ .field:user-invalid, + .field[aria-invalid='true']) {
     font-size: 1rem;
     padding-bottom: 0.5rem;
     line-height: 1.5rem;
+    min-height: 7.5rem;
     background-color: transparent;
     background-size: 100% 1.5rem;
     /* Rule from where the text starts and scroll with it, so each line sits under its text. */
@@ -351,7 +380,7 @@ label:has(+ .field:user-invalid, + .field[aria-invalid='true']) {
     top: 4rem;
     right: max(1rem, (100vw - 80rem) / 2);
     margin: 0;
-    width: 12rem;
+    width: 15rem;
     padding: 0;
     overflow: hidden;
     border: 1px solid light-dark(var(--color-border), var(--color-border-dark));
@@ -389,8 +418,11 @@ label:has(+ .field:user-invalid, + .field[aria-invalid='true']) {
 
     & > a,
     & button {
-        display: block;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
         width: 100%;
+        min-height: 2.75rem;
         padding: 0.5rem 1rem;
         font-size: 0.875rem;
         line-height: 1.25rem;
@@ -457,22 +489,6 @@ textarea.auto-grow {
     resize: none;
 }
 
-/* ── PWA banner: @starting-style entrance ── */
-#pwa-banner {
-    transition: opacity 0.5s ease, translate 0.5s ease;
-    opacity: 0;
-    translate: 0 100%;
-
-    &.pwa-visible {
-        opacity: 1;
-        translate: 0 0;
-        @starting-style {
-            opacity: 0;
-            translate: 0 100%;
-        }
-    }
-}
-
 /* ── Liquid heart: rises inside the outline when its button is pressed ── */
 .like-heart {
     width: 1.25rem;
@@ -529,6 +545,21 @@ textarea.auto-grow {
     }
 }
 
+/* One pulse says the hold was long enough. */
+.hold-confirm.is-confirmed {
+    animation: confirmed 350ms ease-out;
+}
+
+@keyframes confirmed {
+    from {
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-red-600) 60%, transparent);
+    }
+
+    to {
+        box-shadow: 0 0 0 0.875rem transparent;
+    }
+}
+
 .confirm-dialog {
     width: min(24rem, 100vw - 2rem);
     margin: auto;
@@ -578,6 +609,11 @@ textarea.auto-grow {
 /* Chips slide to their new places when a tag is added or removed. */
 .tag-list > .chip-tag {
     view-transition-name: match-element;
+}
+
+/* Browsers without :has() always show the switch. */
+form:has(input[name='privacy'][value='private']:checked) .comments-switch {
+    display: none;
 }
 
 /* ── Mood and privacy pickers: styled like the app where the browser allows it ── */
@@ -703,7 +739,6 @@ textarea.auto-grow {
 
 /* ── Diary card ── */
 .diary-card {
-    --mood-accent: transparent;
     container-type: inline-size;
     position: relative;
     overflow: hidden;
@@ -716,16 +751,6 @@ textarea.auto-grow {
     /* Long lists only lay out the cards on screen. */
     content-visibility: auto;
     contain-intrinsic-size: auto 11rem;
-
-    /* Mood accent along the leading edge. */
-    &::before {
-        content: '';
-        position: absolute;
-        inset-block: 0;
-        inset-inline-start: 0;
-        width: 3px;
-        background: var(--mood-accent);
-    }
 
     &:hover {
         translate: 0 -1px;
@@ -740,11 +765,6 @@ textarea.auto-grow {
     gap: 1.25rem;
     padding: 1.25rem 1.5rem 1.25rem 1.25rem;
 }
-
-.diary-card--positive { --mood-accent: var(--color-emerald-400); }
-.diary-card--balanced { --mood-accent: var(--color-sky-400); }
-.diary-card--neutral  { --mood-accent: var(--color-gray-300); }
-.diary-card--negative { --mood-accent: var(--color-amber-400); }
 
 .diary-card-date {
     display: flex;
@@ -769,8 +789,6 @@ textarea.auto-grow {
     margin-top: 0.25rem;
     font-size: 0.6875rem;
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: light-dark(var(--color-primary-600), var(--color-primary-400));
 }
 
@@ -792,9 +810,10 @@ textarea.auto-grow {
     margin-bottom: 0.375rem;
 }
 
-.diary-card-when {
-    font-size: 0.8125rem;
-    color: light-dark(var(--color-gray-500), var(--color-gray-400));
+.diary-card-header:not(:has(.diary-card-owner)) {
+    /* Only the mood and privacy: they share the title's line instead of taking one. */
+    float: inline-end;
+    margin: 0 0 0.25rem 1rem;
 }
 
 .diary-card-badges {
@@ -808,20 +827,29 @@ textarea.auto-grow {
 .diary-card-privacy {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
-    min-height: 1.625rem;
-    padding-inline: 0.5rem;
-    border-radius: 9999px;
-    font-size: 0.75rem;
-    font-weight: 500;
+    gap: 0.375rem;
+    min-height: 2rem;
+    font-size: 0.8125rem;
     white-space: nowrap;
     color: light-dark(var(--color-gray-600), var(--color-gray-300));
-    background: light-dark(var(--color-gray-100), rgb(255 255 255 / 0.06));
-    text-decoration: none;
+}
+
+/* Small to look at, 44px to touch. */
+a.diary-card-mood,
+a.chip-tag {
+    position: relative;
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 50% -0.1875rem auto;
+        height: 2.75rem;
+        translate: 0 -50%;
+    }
 }
 
 a.diary-card-mood:hover {
-    background: light-dark(var(--color-gray-200), rgb(255 255 255 / 0.12));
+    text-decoration: underline;
 }
 
 .diary-card-title {
@@ -944,20 +972,16 @@ a.diary-card-mood:hover {
 }
 
 .diary-card-reading {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     color: light-dark(var(--color-gray-500), var(--color-gray-400));
 }
 
-.diary-card-share-link {
+/* The writer's own actions, together at the end of the row. */
+.diary-card-actions {
+    display: flex;
+    gap: 0.25rem;
     margin-inline-start: auto;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: light-dark(var(--color-primary-600), var(--color-primary-400));
-    text-decoration: none;
-
-    &:hover {
-        text-decoration: underline;
-    }
+    margin-block: -0.375rem;
 }
 
 .diary-card-owner {
@@ -1001,6 +1025,7 @@ a.diary-card-mood:hover {
     }
 
     .diary-card-date {
+        align-self: center;
         grid-column: 1;
         grid-row: 1;
         flex-direction: row;
@@ -1017,10 +1042,6 @@ a.diary-card-mood:hover {
         margin: 0;
     }
 
-    .diary-card-when {
-        display: none;
-    }
-
     .diary-card-date-day {
         font-size: 1rem;
     }
@@ -1029,10 +1050,6 @@ a.diary-card-mood:hover {
     .diary-card-date-weekday {
         margin: 0;
         font-size: 0.75rem;
-    }
-
-    .diary-card-privacy-label {
-        display: none;
     }
 
     .diary-card-title,
@@ -1045,8 +1062,11 @@ a.diary-card-mood:hover {
 @view-transition {
     navigation: auto;
 }
-::view-transition-group(*) {
-    animation-duration: 0.25s;
+/* Short, because browsers ignore taps until it ends. */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+    animation-duration: 0.18s;
     animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -1062,31 +1082,354 @@ a.diary-card-mood:hover {
 
 /* The moving pill is painted over the bar, so blend it to keep the labels readable. */
 ::view-transition-group(nav-pill) {
-    animation-duration: 350ms;
+    animation-duration: 220ms;
     animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.1);
     mix-blend-mode: multiply;
+}
 
-    @media (prefers-color-scheme: dark) {
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light'])::view-transition-group(nav-pill) {
         mix-blend-mode: screen;
     }
 }
 
-/* ── Scroll reveal: fade sections up as they enter the viewport ── */
-@keyframes reveal {
-    from {
+:root[data-theme='dark']::view-transition-group(nav-pill) {
+    mix-blend-mode: screen;
+}
+
+/* The page underneath changes with a slight blur, so filters and pages feel like one surface refocusing. */
+main {
+    view-transition-name: main;
+}
+
+::view-transition-group(main) {
+    animation: none;
+}
+
+::view-transition-old(main) {
+    animation-name: blur-out;
+}
+
+::view-transition-new(main) {
+    animation-name: blur-in;
+}
+
+@keyframes blur-out {
+    to {
         opacity: 0;
-        translate: 0 1.5rem;
+        filter: blur(4px);
     }
 }
 
-@supports (animation-timeline: view()) {
-    .reveal {
-        animation-name: reveal;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: view();
-        animation-range: entry 0% cover 25%;
+@keyframes blur-in {
+    from {
+        opacity: 0;
+        filter: blur(4px);
     }
+}
+
+/* A card grows into its entry and back (page-transitions.js names the card). */
+.composer[data-entry-form='edit'],
+.entry-page .diary-card {
+    view-transition-name: entry;
+}
+
+::view-transition-group(entry) {
+    animation-duration: 260ms;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-old(entry),
+::view-transition-new(entry) {
+    height: 100%;
+    overflow: clip;
+    object-fit: cover;
+    object-position: top;
+}
+
+/* ── Theme wipe: the new colours spread out from the switch (theme.js) ── */
+:root[data-wipe] {
+    & * {
+        view-transition-name: none !important;
+    }
+
+    &::view-transition-old(root) {
+        animation: none;
+    }
+
+    &::view-transition-new(root) {
+        animation: theme-wipe 420ms cubic-bezier(0.4, 0, 0.2, 1);
+        mix-blend-mode: normal;
+    }
+}
+
+@keyframes theme-wipe {
+    from {
+        clip-path: circle(0 at var(--wipe-x) var(--wipe-y));
+    }
+
+    to {
+        clip-path: circle(var(--wipe-r) at var(--wipe-x) var(--wipe-y));
+    }
+}
+
+/* ── Scroll reveal: a soft-edged mask uncovers a block as it scrolls in ── */
+@property --uncovered {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 130%;
+}
+
+@keyframes uncover {
+    from {
+        --uncovered: 0%;
+    }
+
+    to {
+        --uncovered: 130%;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+        .reveal {
+            mask-image: linear-gradient(to bottom, #000 calc(var(--uncovered) - 30%), transparent var(--uncovered));
+            animation-name: uncover;
+            animation-timing-function: linear;
+            animation-fill-mode: both;
+            animation-timeline: view();
+            animation-range: entry 10% cover 30%;
+        }
+    }
+}
+
+/* ── Rolling numbers (motion.js) ── */
+.odometer-digit {
+    position: relative;
+    display: inline-block;
+    overflow: clip;
+    vertical-align: bottom;
+
+    & > * {
+        display: inline-block;
+    }
+}
+
+.odometer-old {
+    position: absolute;
+    inset: 0;
+}
+
+/* ── Swipe actions on phones: scroll snapping, so the card tracks the finger and rubber-bands at its end ── */
+.swipe-actions {
+    display: none;
+}
+
+@media (width < 40rem) and (pointer: coarse) and (scripting: enabled) {
+    .swipe {
+        display: grid;
+        grid-template-columns: 100% max-content;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        /* A scroller clips at its edge, which would shave the card's border. */
+        padding-block: 2px;
+        scroll-timeline: --swipe inline;
+
+        & > .diary-card {
+            scroll-snap-align: start;
+        }
+    }
+
+    .swipe-actions {
+        display: flex;
+        gap: 0.5rem;
+        padding-inline-start: 0.5rem;
+        scroll-snap-align: end;
+
+        & > * {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+            width: 5rem;
+            border-radius: var(--radius-2xl);
+            background: light-dark(var(--color-gray-100), var(--color-gray-700));
+            font-size: 0.8125rem;
+            font-weight: 500;
+        }
+
+        & > button {
+            background: var(--color-red-600);
+            color: white;
+        }
+    }
+
+    /* The card lifts off the page while it is dragged. */
+    @supports (animation-timeline: --swipe) {
+        .swipe > .diary-card {
+            animation: lift linear both;
+            animation-timeline: --swipe;
+        }
+
+        .swipe-actions > * {
+            animation: arrive linear both;
+            animation-timeline: --swipe;
+        }
+    }
+}
+
+@keyframes lift {
+    to {
+        scale: 0.98;
+        box-shadow: 0 10px 24px rgb(0 0 0 / 0.16);
+    }
+}
+
+@keyframes arrive {
+    from {
+        opacity: 0;
+        scale: 0.8;
+    }
+}
+
+/* ── On this day: the memory in the middle stands in front of its neighbours ── */
+.depth-carousel {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 88%;
+    gap: 0.75rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    padding-bottom: 0.75rem;
+
+    & > * {
+        scroll-snap-align: center;
+    }
+
+    @supports (animation-timeline: view(inline)) {
+        & > * {
+            animation: depth linear both;
+            animation-timeline: view(inline);
+        }
+    }
+}
+
+@keyframes depth {
+    0%,
+    100% {
+        scale: 0.86;
+        opacity: 0.6;
+    }
+
+    40%,
+    60% {
+        scale: 1;
+        opacity: 1;
+    }
+}
+
+/* ── App pictures on the home page: side by side, or swiped through on a phone ── */
+.phone-shots {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(min(70%, 16rem), 1fr);
+    gap: 1.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    & li {
+        scroll-snap-align: center;
+    }
+
+    & img {
+        width: 100%;
+        height: auto;
+        border: 1px solid light-dark(var(--color-gray-200), var(--color-gray-700));
+        border-radius: 1.75rem;
+        corner-shape: squircle;
+    }
+}
+
+/* ── People who commented: a tight pile that fans out ── */
+.avatar-fan {
+    display: flex;
+
+    & li {
+        margin-inline-start: -0.875rem;
+        transition: margin 250ms var(--ease-spring);
+    }
+
+    & a {
+        display: block;
+        border-radius: 9999px;
+    }
+
+    & img {
+        width: 2.25rem;
+        height: 2.25rem;
+        border: 2px solid light-dark(var(--color-white), var(--color-gray-900));
+        border-radius: 9999px;
+        object-fit: cover;
+    }
+
+    /* Nothing to point with on a touch screen, so it starts out spread. */
+    @media (hover: none) {
+        & li {
+            margin-inline-start: 0.25rem;
+        }
+    }
+
+    &:is(:hover, :focus-within) li {
+        margin-inline-start: 0.25rem;
+    }
+}
+
+/* ── Writing takes the stage: everything else on the Journal steps back ── */
+[data-dim] {
+    transition: opacity 250ms ease;
+}
+
+main:has(.composer[data-open] :is(textarea, input):focus) [data-dim]:not(:hover, :focus-within) {
+    opacity: 0.4;
+}
+
+/* ── The weekly goal, the moment it is reached: the week's days hop, each at its own time ── */
+[data-goal-reached] .goal-days > li {
+    --wait: calc(sibling-index() * 60ms);
+    animation: hop 620ms var(--ease-spring) both;
+    animation-delay: calc(var(--day, 0) * 60ms);
+
+    @supports (animation-delay: calc(sibling-index() * 1ms)) {
+        animation-delay: var(--wait);
+    }
+
+    @supports (rotate: random(1deg, 2deg)) {
+        --lean: random(element-shared, -14deg, 14deg);
+        animation-delay: random(0ms, 420ms);
+    }
+}
+
+@keyframes hop {
+    40% {
+        translate: 0 -0.625rem;
+        rotate: var(--lean, 6deg);
+    }
+}
+
+/* Rounder than round where the browser can draw it. */
+.composer,
+.diary-card,
+.sheet,
+.toast,
+.confirm-dialog {
+    corner-shape: squircle;
 }
 
 /* ── Blog card (frosted glass, Apple-like) ── */
@@ -1150,10 +1493,7 @@ a.diary-card-mood:hover {
 
 .blog-card-author-label {
     font-size: 0.7rem;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: #9ca3af;
+    color: light-dark(var(--color-gray-500), var(--color-gray-400));
 }
 
 .blog-card-author-name {
@@ -1191,9 +1531,7 @@ a.blog-card-author-name:hover { color: var(--color-primary-600); }
     padding: 0.2rem 0.65rem;
     border-radius: 9999px;
     font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-weight: 600;
     width: fit-content;
 }
 .blog-badge-blue  { background: light-dark(color-mix(in oklab, var(--color-primary-500) 10%, transparent), color-mix(in oklab, var(--color-primary-500) 18%, transparent)); color: light-dark(var(--color-primary-600), var(--color-primary-300)); }
@@ -1205,15 +1543,6 @@ a.blog-card-author-name:hover { color: var(--color-primary-600); }
     padding: 3rem 3rem 2.5rem;
     border-bottom: 1px solid light-dark(rgba(0,0,0,0.06), rgba(255,255,255,0.07));
     position: relative;
-
-    &::before {
-        content: '';
-        position: absolute;
-        top: 0; left: 0; right: 0;
-        height: 3px;
-        background: linear-gradient(90deg, var(--color-primary-500), #8b5cf6, #ec4899);
-        border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
-    }
 
     @media (max-width: 767px) {
         padding: 2rem 1.5rem 1.75rem;
@@ -1248,7 +1577,7 @@ a.blog-card-author-name:hover { color: var(--color-primary-600); }
         @apply space-y-3 mb-6 list-decimal list-inside text-lg text-gray-700 dark:text-gray-300;
     }
     .blog-content blockquote {
-        @apply my-6 rounded-r-xl border-l-4 border-primary-300 bg-primary-50/60 px-5 py-4 text-lg leading-relaxed text-gray-700 italic dark:border-primary-700 dark:bg-gray-800 dark:text-gray-300;
+        @apply my-6 rounded-xl bg-primary-50/60 px-5 py-4 text-lg leading-relaxed text-gray-700 dark:bg-gray-800 dark:text-gray-300;
     }
     /* Journal prompt pages: one prompt per row with its "Write about this" link, no bullets. */
     .blog-content ul.prompt-list {
@@ -1344,7 +1673,7 @@ a.blog-card-author-name:hover { color: var(--color-primary-600); }
         border-radius: 9999px;
         background: var(--color-primary-600);
         color: var(--color-white);
-        box-shadow: 0 6px 16px color-mix(in oklab, var(--color-primary-600) 40%, transparent);
+        box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
     }
 
     .tab-bar-label {
@@ -1381,39 +1710,60 @@ html {
     inset-inline: 0;
     bottom: calc(var(--overlay-bottom) + 1.5rem + env(safe-area-inset-bottom));
     z-index: 60;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-    padding-inline: 1rem;
+    display: grid;
+    justify-items: center;
+    width: min(100% - 2rem, 24rem);
+    margin-inline: auto;
     pointer-events: none;
+
+    /* The gaps belong to the pile too, so moving between toasts doesn't close it. */
+    &[data-spread] {
+        pointer-events: auto;
+    }
 }
 
 .toast {
     pointer-events: auto;
+    grid-area: 1 / 1;
+    align-self: end;
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
-    width: min(100%, 24rem);
+    width: 100%;
     padding: 0.75rem 0.75rem 0.75rem 0.875rem;
-    border: 1px solid light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.1));
+    border: 1px solid light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1));
     border-radius: var(--radius-2xl);
-    background: light-dark(rgb(255 255 255 / 0.92), rgb(31 41 55 / 0.92));
-    backdrop-filter: blur(16px) saturate(180%);
-    box-shadow: 0 12px 32px rgb(0 0 0 / 0.14);
+    background: light-dark(var(--color-white), var(--color-gray-800));
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
     color: light-dark(var(--color-gray-900), var(--color-gray-100));
-    opacity: 1;
-    translate: 0 0;
-    transition: opacity 0.2s ease, translate 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    transform-origin: bottom;
+    translate: 0 calc(-1 * var(--offset, 0px));
+    scale: calc(1 - var(--depth, 0) * 0.05);
+    transition:
+        opacity 200ms ease,
+        translate 300ms cubic-bezier(0.2, 0.9, 0.3, 1.1),
+        scale 300ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
 
     @starting-style {
         opacity: 0;
-        translate: 0 0.75rem;
+        translate: 0 1rem;
     }
 
     &.toast--leaving {
         opacity: 0;
-        translate: 0 0.5rem;
+        pointer-events: none;
+    }
+}
+
+/* The tick draws itself: saved, copied, deleted. */
+.toast [data-icon='success'] path {
+    stroke-dasharray: 1;
+    animation: draw 320ms 120ms ease-out both;
+}
+
+@keyframes draw {
+    from {
+        stroke-dashoffset: 1;
     }
 }
 
@@ -1465,14 +1815,391 @@ html {
     display: grid;
     flex-shrink: 0;
     place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -0.5rem;
     border-radius: 9999px;
-    color: light-dark(var(--color-gray-400), var(--color-gray-500));
+    color: light-dark(var(--color-gray-500), var(--color-gray-400));
 
     &:hover {
         color: light-dark(var(--color-gray-700), var(--color-gray-200));
         background: light-dark(var(--color-gray-100), var(--color-gray-700));
+    }
+}
+
+/* ── Writing ── */
+.composer {
+    border: 1px solid light-dark(var(--color-gray-200), var(--color-gray-700));
+    border-radius: var(--radius-2xl);
+    background: light-dark(var(--color-white), var(--color-gray-800));
+    padding: 1rem 1.25rem;
+    box-shadow: var(--shadow-card);
+
+    &:focus-within {
+        border-color: light-dark(var(--color-primary-300), var(--color-primary-600));
+    }
+}
+
+/* The compact one is a single line until it is used; without JS it is always open. */
+@media (scripting: enabled) {
+    .composer[data-composer='compact']:not([data-open]) {
+        .composer-more {
+            display: none;
+        }
+
+        .composer-text {
+            min-height: 0;
+            background-image: none;
+            padding-block: 0.25rem;
+        }
+    }
+}
+
+/* Opens in place: the one line becomes the form. */
+@supports (interpolate-size: allow-keywords) {
+    .composer[data-composer='compact'] {
+        interpolate-size: allow-keywords;
+
+        .composer-more {
+            overflow-y: clip;
+            overflow-clip-margin: 0.25rem;
+            transition: height 220ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 220ms ease;
+
+            @starting-style {
+                height: 0;
+                opacity: 0;
+            }
+        }
+
+        .composer-text {
+            transition: min-height 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+    }
+}
+
+.composer-title,
+.composer-text {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    color: inherit;
+
+    &:focus-visible {
+        box-shadow: none;
+    }
+
+    &::placeholder {
+        color: light-dark(var(--color-gray-500), var(--color-gray-400));
+    }
+}
+
+.composer-title {
+    min-height: 2.75rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+/* Stays in reach while a long entry scrolls, above the tab bar or an on-screen keyboard. */
+.composer-bar {
+    position: sticky;
+    bottom: max(var(--overlay-bottom), var(--keyboard, 0px));
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-inline: -1.25rem;
+    margin-block: 0.75rem -1rem;
+    padding: 0.75rem 1.25rem;
+    border-radius: 0 0 var(--radius-2xl) var(--radius-2xl);
+    background: inherit;
+}
+
+.composer-tools {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.composer-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-inline-start: auto;
+}
+
+/* Grey chips would vanish into the dark form. */
+.composer .chip,
+.sheet .chip {
+    background-color: light-dark(var(--color-gray-100), var(--color-gray-700));
+
+    &:is([data-set], [aria-pressed='true']) {
+        background-color: color-mix(in oklab, var(--color-primary-500) 18%, transparent);
+    }
+}
+
+@media (width < 40rem) {
+    .composer-actions {
+        width: 100%;
+
+        & > :last-child {
+            flex: 1;
+        }
+    }
+}
+
+/* While someone types on a phone, the tab bar gives its space to the text. */
+@media (width < 40rem) {
+    body:has(.composer :is(textarea, input[type='text']):focus) {
+        --overlay-bottom: 0px;
+
+        .tab-bar {
+            display: none;
+        }
+    }
+}
+
+/* ── Sheets: small popovers beside their button, from the bottom edge on phones ── */
+.sheet {
+    position: fixed;
+    inset: auto;
+    width: min(22rem, 100vw - 2rem);
+    margin: 0;
+    padding: 1.25rem;
+    border: 1px solid light-dark(var(--color-border), var(--color-border-dark));
+    border-radius: var(--radius-2xl);
+    background: light-dark(var(--color-white), var(--color-gray-800));
+    color: light-dark(var(--color-gray-900), var(--color-gray-100));
+    box-shadow: 0 8px 32px rgb(0 0 0 / 0.16);
+    text-align: start;
+    white-space: normal;
+    opacity: 0;
+    translate: 0 0.5rem;
+    transition:
+        opacity 150ms ease,
+        translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        display 200ms allow-discrete,
+        overlay 200ms allow-discrete;
+
+    &:popover-open {
+        opacity: 1;
+        translate: 0 0;
+
+        @starting-style {
+            opacity: 0;
+            translate: 0 0.5rem;
+        }
+    }
+
+    @supports (position-area: block-start) {
+        margin-block: 0.5rem;
+        position-area: block-start span-inline-end;
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    }
+
+    @supports not (position-area: block-start) {
+        inset: 0;
+        margin: auto;
+        height: fit-content;
+    }
+
+    @media (width < 40rem) {
+        position-area: none;
+        inset: auto 0 var(--keyboard, 0px);
+        width: 100%;
+        max-height: 80dvh;
+        margin: 0;
+        padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+        overflow-y: auto;
+        border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+
+        &::backdrop {
+            background: rgb(0 0 0 / 0.3);
+        }
+    }
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0.375rem 0.5rem;
+    border-radius: var(--radius-xl);
+    cursor: pointer;
+
+    &:hover {
+        background: light-dark(var(--color-gray-100), var(--color-gray-700));
+    }
+}
+
+.mood-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 4.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-xl);
+    font-size: 0.8125rem;
+    cursor: pointer;
+
+    &:hover {
+        background: light-dark(var(--color-gray-100), var(--color-gray-700));
+    }
+
+    &:has(:checked) {
+        border-color: var(--color-primary-500);
+        background: color-mix(in oklab, var(--color-primary-500) 14%, transparent);
+    }
+
+    &:has(:focus-visible) {
+        outline: 2px solid var(--color-primary-500);
+        outline-offset: 2px;
+    }
+}
+
+.tip-button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 9999px;
+    color: light-dark(var(--color-gray-500), var(--color-gray-400));
+
+    &:hover {
+        background: light-dark(var(--color-gray-100), var(--color-gray-700));
+    }
+}
+
+/* ── One choice out of a few, side by side ── */
+.segmented {
+    display: inline-flex;
+    padding: 0.25rem;
+    border-radius: 9999px;
+    background: light-dark(var(--color-gray-100), rgb(255 255 255 / 0.08));
+    color: light-dark(var(--color-gray-700), var(--color-gray-200));
+
+    & label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        min-height: 2.75rem;
+        padding-inline: 0.875rem;
+        border-radius: 9999px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+
+        &:has(:checked) {
+            background: light-dark(var(--color-white), var(--color-gray-600));
+            box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+        }
+
+        &:has(:focus-visible) {
+            outline: 2px solid var(--color-primary-500);
+        }
+    }
+}
+
+/* ── Settings: a summary per line that opens its form ── */
+.settings-row {
+    interpolate-size: allow-keywords;
+
+    &::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition: block-size 250ms ease, content-visibility 250ms allow-discrete;
+    }
+
+    &[open]::details-content {
+        block-size: auto;
+        overflow: visible;
+    }
+
+    & > summary {
+        display: flex;
+        align-items: center;
+        gap: 0.875rem;
+        min-height: 3.75rem;
+        padding-inline: 1.25rem;
+        cursor: pointer;
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &:hover {
+            background: light-dark(var(--color-gray-50), rgb(255 255 255 / 0.04));
+        }
+
+        &:focus-visible {
+            outline-offset: -2px;
+        }
+    }
+
+    &[open] > summary .settings-chevron {
+        rotate: 180deg;
+    }
+}
+
+.settings-link {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 3.75rem;
+    padding-inline: 1.25rem;
+
+    &:hover {
+        background: light-dark(var(--color-gray-50), rgb(255 255 255 / 0.04));
+    }
+
+    &:focus-visible {
+        outline-offset: -2px;
+    }
+}
+
+.settings-chevron {
+    transition: rotate 200ms ease;
+}
+
+/* ── A year of writing: a column per week, opening at this one ── */
+.heatmap {
+    display: flex;
+    /* Reversed so a narrow screen starts scrolled to today. */
+    flex-direction: row-reverse;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+}
+
+.heatmap-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: 1rem repeat(7, 0.75rem);
+    grid-auto-columns: 0.75rem;
+    gap: 3px;
+    /* Starts at the left when the whole year fits. */
+    margin-inline-end: auto;
+}
+
+.heatmap-day {
+    border-radius: 2px;
+    background: light-dark(var(--color-gray-100), var(--color-gray-700));
+
+    &[data-level='1'] {
+        background: color-mix(in oklab, var(--color-primary-500) 35%, light-dark(white, var(--color-gray-800)));
+    }
+
+    &[data-level='2'] {
+        background: color-mix(in oklab, var(--color-primary-500) 65%, light-dark(white, var(--color-gray-800)));
+    }
+
+    &[data-level='3'] {
+        background: light-dark(var(--color-primary-700), var(--color-primary-300));
     }
 }
 
@@ -1492,7 +2219,10 @@ html {
         animation: none !important;
     }
 
-    .reveal {
+    /* These follow the finger, not the clock, so a duration can't stop them. */
+    .swipe > .diary-card,
+    .swipe-actions > *,
+    .depth-carousel > * {
         animation: none;
     }
 

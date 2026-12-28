@@ -69,4 +69,41 @@ final class SyncTest extends TestCase
     {
         $this->postJson(route('diary.sync'), ['entry' => 'Hello'])->assertUnauthorized();
     }
+
+    #[Test]
+    public function the_same_offline_entry_sent_twice_is_saved_once(): void
+    {
+        $user = User::factory()->create();
+        $entry = ['entry' => 'On the train', 'tags' => 'travel', 'created_at' => '2026-10-17T08:30:00.000Z'];
+
+        // The page can go away after the server saved the entry but before the browser forgot it.
+        $this->actingAs($user)->postJson(route('diary.sync'), $entry)->assertCreated();
+        $this->postJson(route('diary.sync'), $entry)->assertCreated();
+        $this->assertSame(1, $user->diaries()->count());
+
+        $this->postJson(route('diary.sync'), ['entry' => 'Another thought'] + $entry)->assertCreated();
+        $this->assertSame(2, $user->diaries()->count());
+    }
+
+    #[Test]
+    public function an_entry_is_only_accepted_for_the_person_who_wrote_it(): void
+    {
+        [$writer, $other] = User::factory()->count(2)->create();
+
+        // On a shared device the background sync can run while someone else is signed in.
+        $this->actingAs($other)->postJson(route('diary.sync'), ['entry' => 'Private', 'owner' => (string) $writer->id])->assertConflict();
+        $this->assertSame(0, $other->diaries()->count());
+
+        $this->actingAs($writer)->postJson(route('diary.sync'), ['entry' => 'Private', 'owner' => (string) $writer->id])->assertCreated();
+        $this->assertSame(1, $writer->diaries()->count());
+    }
+
+    #[Test]
+    public function waiting_entries_have_a_place_on_the_pages_people_open(): void
+    {
+        $user = User::factory()->create();
+        foreach (['/home', '/diaries', '/offline'] as $page) {
+            $this->actingAs($user)->get($page)->assertSeeHtml('data-waiting-entries');
+        }
+    }
 }

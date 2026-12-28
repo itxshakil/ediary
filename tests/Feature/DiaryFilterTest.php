@@ -78,22 +78,8 @@ final class DiaryFilterTest extends TestCase
         $this->actingAs($user)
             ->get(route('diary.stats'))
             ->assertOk()
-            ->assertSee('Total entries')
+            ->assertSee('1 entry')
             ->assertSee('#study');
-    }
-
-    #[Test]
-    public function stats_show_whole_days_since_the_first_entry(): void
-    {
-        $this->travelTo(now()->setTime(12, 30));
-        $user = User::factory()->create();
-        Diary::factory()->create(['user_id' => $user->id])->forceFill(['created_at' => now()->subDays(12)->setTime(9, 15)])->save();
-
-        $this->actingAs($user)
-            ->get(route('diary.stats'))
-            ->assertOk()
-            ->assertSee('12 days since your first entry')
-            ->assertDontSee('-12 days');
     }
 
     #[Test]
@@ -106,9 +92,7 @@ final class DiaryFilterTest extends TestCase
         $response = $this->actingAs($user)->get('/diaries')->assertOk();
 
         $this->assertSame(1, mb_substr_count($response->getContent(), '<details class="diary-card-details">'));
-        $response->assertSee('3 words')
-            ->assertSeeHtml('<span class="diary-card-privacy-label">Private</span>')
-            ->assertSeeHtml('href="' . route('diary.mood', 'happy') . '"');
+        $response->assertSeeHtml('href="' . route('diary.mood', 'happy') . '"');
     }
 
     #[Test]

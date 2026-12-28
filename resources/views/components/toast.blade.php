@@ -3,7 +3,7 @@
 <div class="toast" data-toast data-toast-type="{{ $type }}" role="{{ $type === 'error' ? 'alert' : 'status' }}">
     <span class="toast__icon" aria-hidden="true">
         <svg data-icon="success" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            <path stroke-linecap="round" stroke-linejoin="round" pathLength="1" d="M5 13l4 4L19 7" />
         </svg>
         <svg data-icon="error" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v5m0 3h.01" />

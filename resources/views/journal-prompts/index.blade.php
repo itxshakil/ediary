@@ -5,9 +5,6 @@
 @section('content')
     <div class="container mx-auto max-w-7xl px-4 py-12">
         <div class="mb-16 text-center">
-            <p class="text-primary-500 dark:text-primary-400 mb-3 text-xs font-semibold tracking-widest uppercase">
-                Journal prompts
-            </p>
             <h1 class="mb-5 text-4xl leading-tight font-extrabold text-gray-900 md:text-5xl lg:text-6xl dark:text-white">
                 Journal prompts for when you don't know what to write
             </h1>

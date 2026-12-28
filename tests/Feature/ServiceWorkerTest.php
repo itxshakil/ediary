@@ -88,16 +88,44 @@ final class ServiceWorkerTest extends TestCase
         }
     }
 
+    /**
+     * Browsers quietly ignore an icon or screenshot whose real size isn't the one it claims.
+     */
     #[Test]
-    public function daily_reminders_come_from_periodic_sync_only(): void
+    public function every_manifest_image_is_the_size_it_claims(): void
+    {
+        $manifest = $this->manifest();
+
+        foreach ([...$manifest['icons'], ...$manifest['screenshots'], ...array_merge(...array_column($manifest['shortcuts'], 'icons'))] as $image) {
+            $size = getimagesize(public_path($image['src']));
+            $this->assertIsArray($size, $image['src']);
+            $this->assertSame($image['sizes'], "{$size[0]}x{$size[1]}", $image['src']);
+        }
+    }
+
+    #[Test]
+    public function the_app_can_be_installed_well_on_phones_tablets_and_computers(): void
+    {
+        $manifest = $this->manifest();
+
+        $this->assertArrayNotHasKey('orientation', $manifest, 'Tablets are used sideways too');
+        $this->assertEqualsCanonicalizing(['any', 'maskable', 'monochrome'], array_values(array_unique(array_column($manifest['icons'], 'purpose'))));
+        $this->assertEqualsCanonicalizing(['narrow', 'wide'], array_values(array_unique(array_column($manifest['screenshots'], 'form_factor'))));
+        foreach ($manifest['screenshots'] as $screenshot) {
+            $this->assertNotEmpty($screenshot['label']);
+        }
+    }
+
+    #[Test]
+    public function reminders_come_from_push_only(): void
     {
         $worker = (string) file_get_contents(public_path('service-worker.js'));
         $pwa = (string) file_get_contents(resource_path('js/modules/pwa.js'));
 
-        $this->assertStringContainsString("addEventListener('periodicsync'", $worker);
-        // One-shot syncs fire straight away, which showed a "reminder" to someone already writing.
-        $this->assertStringNotContainsString("sync.register('daily-reminder')", $worker . $pwa);
-        $this->assertStringNotContainsString('new Notification(', $pwa);
+        $this->assertStringContainsString("addEventListener('push'", $worker);
+        // The device can't know whether someone already wrote today, so it no longer decides by itself.
+        $this->assertStringNotContainsString('periodicsync', $worker);
+        $this->assertStringNotContainsString('periodicSync.register', $pwa);
     }
 
     #[Test]
@@ -107,5 +135,13 @@ final class ServiceWorkerTest extends TestCase
 
         $this->assertStringContainsString('cache.match(request, { ignoreSearch: true })', $worker);
         $this->assertStringContainsString('fresh.ok && !fresh.redirected', $worker);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function manifest(): array
+    {
+        return json_decode((string) file_get_contents(public_path('manifest.webmanifest')), associative: true, flags: JSON_THROW_ON_ERROR);
     }
 }

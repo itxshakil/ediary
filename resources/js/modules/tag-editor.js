@@ -6,7 +6,8 @@ export function transitionWithin(element, update) {
     }
 
     // A quick second change skips the first animation; the DOM update itself always happens.
-    element.startViewTransition(update).finished.catch((error) => console.debug('Tag animation skipped:', error));
+    const { ready, finished } = element.startViewTransition(update);
+    Promise.all([ready, finished]).catch((error) => console.debug('Tag animation skipped:', error));
 }
 
 const REMOVE_ICON =
@@ -18,9 +19,14 @@ function setupTagEditor(editor) {
     const list = editor.querySelector('[data-tag-list]');
     const input = editor.querySelector('[data-tag-input]');
     const field = editor.querySelector('[data-tag-field]');
+    const saved = field.value;
     const chips = new Map();
+    let loaded = false;
 
-    const sync = () => (field.value = [...chips.keys()].join(','));
+    const sync = () => {
+        field.value = [...chips.keys()].join(', ');
+        field.dispatchEvent(new Event('change', { bubbles: true }));
+    };
 
     const remove = (tag) => {
         const chip = chips.get(tag);
@@ -54,20 +60,34 @@ function setupTagEditor(editor) {
         const chip = createChip(tag);
         chips.set(tag, chip);
         sync();
-        transitionWithin(list, () => list.append(chip));
+        // The tags an entry already has are simply there.
+        if (loaded) {
+            transitionWithin(list, () => list.append(chip));
+        } else {
+            list.append(chip);
+        }
     };
 
     input.addEventListener('keydown', (event) => {
-        if (event.key !== 'Enter') return;
+        if (event.key !== 'Enter' && event.key !== ',') return;
         event.preventDefault();
         add(input.value);
     });
+    // A tag typed but not entered still counts.
+    input.addEventListener('blur', () => add(input.value));
     editor.querySelectorAll('[data-tag]').forEach((button) => button.addEventListener('click', () => add(button.dataset.tag)));
     form.addEventListener('entry-form:reset', () => {
         chips.clear();
         list.replaceChildren();
         sync();
     });
+
+    // The plain field works without this script; from here on the chips fill it.
+    field.type = 'hidden';
+    editor.querySelector('[data-tag-ui]').hidden = false;
+    editor.querySelector('[data-tag-label]').htmlFor = input.id;
+    saved.split(',').forEach(add);
+    loaded = true;
 }
 
 export function initTagEditors() {

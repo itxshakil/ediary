@@ -1,67 +1,20 @@
 @extends('layouts.app')
 @section('title', 'Confirm your Password')
 @section('content')
-    <div class="container mx-auto flex justify-center px-3 md:px-6">
-        <div class="my-6 flex w-full lg:w-11/12 xl:w-3/4">
-            <div class="bg-primary-700 hidden h-auto w-full rounded-l-lg bg-cover lg:block lg:w-1/2">
-                <div class="flex h-full flex-col items-center justify-center text-gray-200">
-                    <div class="feature mb-1 p-4">
-                        <h3 class="flex-center mb-2 flex text-xl">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mr-1" stroke-linecap="round" stroke-linejoin="round" class="feather feather-home">
-                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                                <polyline points="9 22 9 12 15 12 15 22"></polyline>
-                            </svg
-                            >Installable
-                        </h3>
-                        <p class="w-96">
-                            For easy access, you can add Ediary to your Home Screen. So you can use it as native apps.
-                        </p>
-                    </div>
-                </div>
-            </div>
-            <div class="w-full rounded-xl bg-gray-200 p-2 md:p-5 lg:w-1/2 lg:rounded-l-none dark:bg-gray-800">
-                <h1 class="pt-4 pb-2 text-center text-2xl text-gray-900 md:pb-4 dark:text-white">
-                    {{ __('Confirm Password') }}
-                </h1>
-                <div class="mb-4 rounded-md bg-white px-4 pt-6 pb-2 md:px-8">
-                    <p>{{ __('Please confirm your password before continuing.') }}</p>
-
-                    <form method="POST" action="{{ route('password.confirm') }}">
-                        @csrf
-
-                        <div class="mb-4">
-                            <div class="flex items-baseline justify-between">
-                                <label class="text-sm font-semibold text-gray-700 dark:text-gray-200" for="password">
-                                    {{ __('Password') }}
-                                </label>
-                                @if (Route::has('password.request'))
-                                    <a
-                                        class="text-primary-700 mr-2 mb-2 block text-xs font-semibold"
-                                        href="{{ route('password.request') }}"
-                                    >
-                                        {{ __('Forgot Your Password?') }}
-                                    </a>
-                                @endif
-                            </div>
-                            <input
-                                class="field mb-3"
-                                @error('password') aria-invalid="true" @enderror
-                                id="password"
-                                type="password"
-                                name="password"
-                                placeholder="******************"
-                            />
-                            @error('password')
-                                <p class="text-xs text-red-500 italic" role="alert">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <div class="mb-4 text-center">
-                            <x-button size="sm" type="submit" class="w-full"> {{ __('Confirm Password') }} </x-button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
+    <x-auth-card title="Confirm your password">
+        <form method="POST" action="{{ route('password.confirm') }}" class="space-y-5" data-busy-submit>
+            @csrf
+            <x-form.password autofocus />
+            <x-button size="lg" type="submit" class="w-full">Continue</x-button>
+        </form>
+        @if (auth()->user()->hasPasskeysEnabled())
+            <x-button size="lg" variant="secondary" class="mt-3 w-full" data-passkey-confirm hidden>
+                <x-icon name="key" /> Use a passkey
+            </x-button>
+        @endif
+        <a
+            href="{{ route('password.request') }}"
+            class="mt-4 inline-flex min-h-11 items-center font-medium text-primary-600 hover:underline dark:text-primary-400"
+        >Forgot password?</a>
+    </x-auth-card>
 @endsection

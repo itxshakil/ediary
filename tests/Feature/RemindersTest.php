@@ -174,7 +174,7 @@ final class RemindersTest extends TestCase
     {
         $user = $this->writer(lastWroteDaysAgo: 1);
 
-        $this->actingAs($user)->get('/settings')->assertSee('Email reminders')->assertSee('Asia/Kolkata');
+        $this->actingAs($user)->get('/settings')->assertSee('Reminders')->assertSee('Asia/Kolkata');
 
         $this->actingAs($user)
             ->put(route('settings.reminders'), ['timezone' => 'Europe/Berlin'])

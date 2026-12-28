@@ -1,4 +1,3 @@
-import './bootstrap';
 import { initRelativeDates } from './modules/relative-dates';
 import { initFloatingShare } from './modules/share';
 import { initPwaExperience } from './modules/pwa';
@@ -21,7 +20,20 @@ import { initHoldConfirm } from './modules/hold-confirm';
 import { initMagnetic } from './modules/magnetic';
 import { initLookBack } from './modules/look-back';
 import { initTagEditors } from './modules/tag-editor';
+import { initOfflinePage } from './modules/offline-page';
+import { rememberWriter } from './modules/writer';
+import { initEntryDeletion, initRemovals } from './modules/removal';
+import { initPageTransitions, initStreak } from './modules/page-transitions';
+import { initPasskeys } from './modules/passkey';
+import { initPushSwitch } from './modules/push';
+import { initTheme } from './modules/theme';
+import { initEntryOptions } from './modules/entry-options';
+import { initComposers } from './modules/composer';
+import { initWaitingEntries } from './modules/waiting-entries';
+import { initAccountDeleted } from './modules/account-deleted';
 
+initTheme();
+initPageTransitions();
 initToasts();
 initClickTracking();
 initPasswordToggles();
@@ -32,6 +44,8 @@ initBusyForms();
 initPwaExperience();
 
 document.addEventListener('DOMContentLoaded', () => {
+    rememberWriter();
+    initOfflinePage();
     initRelativeDates();
     initFloatingShare();
     initDictation();
@@ -45,6 +59,15 @@ document.addEventListener('DOMContentLoaded', () => {
     initHoldConfirm();
     initMagnetic();
     initTagEditors();
+    initRemovals();
+    initEntryDeletion();
+    initStreak();
+    initEntryOptions();
+    initComposers();
     initLookBack();
+    initPushSwitch();
+    initPasskeys();
+    initWaitingEntries();
+    initAccountDeleted();
     initOfflineSync();
 });

@@ -10,7 +10,10 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use League\OAuth2\Server\Exception\OAuthServerException;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -41,6 +44,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->dontReportDuplicates()
             // An expired or unknown token on /mcp is routine: the app just signs in again.
             ->dontReport(OAuthServerException::class)
+            // Someone asked for an email and it couldn't be sent: say so where they asked.
+            ->render(fn (TransportExceptionInterface $exception, Request $request): ?RedirectResponse => $request->expectsJson() ? null : back()
+                ->withInput($request->except(['password', 'password_confirmation', 'current-password']))
+                ->with('error', "We couldn't send the email. Please try again in a few minutes."))
             ->report(function (Throwable $throwable): void {
                 if (app()->isProduction() || app()->environment('staging')) {
                     app(ErrorReporter::class)->report($throwable);

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Http\Responses\LoggedInWithPasskey;
 use App\Support\ClientNetwork;
+use App\User;
 use Carbon\CarbonInterval;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\JsonResponse;
@@ -15,6 +17,8 @@ use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Passkeys\Contracts\PasskeyLoginResponse;
+use Laravel\Passkeys\Passkeys;
 use Laravel\Passport\Passport;
 use Override;
 
@@ -33,6 +37,9 @@ final class AppServiceProvider extends ServiceProvider
 
         // Read when Passport registers its routes, so it can't wait for boot().
         Passport::$deviceCodeGrantEnabled = false;
+
+        Passkeys::useUserModel(User::class);
+        $this->app->singleton(PasskeyLoginResponse::class, LoggedInWithPasskey::class);
     }
 
     /**
@@ -58,7 +65,7 @@ final class AppServiceProvider extends ServiceProvider
      */
     private function limitPublicForms(): void
     {
-        $forms = ['login' => [30, 'login'], 'register' => [10, 'email'], 'password-reset' => [10, 'email'], 'contact' => [5, 'message']];
+        $forms = ['login' => [30, 'login'], 'register' => [10, 'email'], 'password-reset' => [10, 'email'], 'contact' => [5, 'message'], 'passkeys' => [60, 'credential']];
 
         foreach ($forms as $name => [$perMinute, $field]) {
             RateLimiter::for($name, fn (Request $request): Limit => Limit::perMinute($perMinute)

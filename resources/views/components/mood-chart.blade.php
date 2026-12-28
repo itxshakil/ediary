@@ -1,34 +1,45 @@
+{{-- The last seven days: a square per day with a mood, joined only to its direct neighbours. --}}
 @props(['moodData' => []])
 
-@if (count($moodData) > 0)
-    <div class="shadow-card rounded-2xl border border-gray-200/70 bg-white/90 p-5 dark:border-gray-700/60 dark:bg-gray-800/70">
-        <h3 class="mb-4 text-sm font-semibold text-gray-700 dark:text-gray-300">Mood This Week</h3>
+@php
+    // One column of 100 per day; a score from -2 to 2 sits between 20 and 140.
+    $marks = collect($moodData)->map(fn (array $day, int $i): ?array => $day['score'] === null ? null : ['x' => $i * 100 + 50, 'y' => 80 - $day['score'] * 30]);
+@endphp
 
-        <div class="flex items-end justify-between gap-1">
-            @foreach ($moodData as $day)
-                @php
-                    $score = $day['score'] ?? 0;
-                    $heightMap = [2 => 'h-12', 1 => 'h-9', 0 => 'h-6', -1 => 'h-4', -2 => 'h-2'];
-                    $colorMap = [
-                        2 => 'bg-green-400 dark:bg-green-500',
-                        1 => 'bg-teal-400 dark:bg-teal-500',
-                        0 => 'bg-gray-300 dark:bg-gray-600',
-                        -1 => 'bg-orange-400 dark:bg-orange-500',
-                        -2 => 'bg-red-400 dark:bg-red-500',
-                    ];
-                    $barHeight = $heightMap[$score] ?? 'h-6';
-                    $barColor = $colorMap[$score] ?? 'bg-gray-300 dark:bg-gray-600';
-                @endphp
-                <div class="flex flex-1 flex-col items-center gap-1">
-                    <span class="text-lg leading-none" title="{{ $day['label'] ?? '' }}">
-                        {{ $day['emoji'] ?? '😐' }}
-                    </span>
-                    <div class="w-full rounded-full {{ $barColor }} {{ $barHeight }} transition-all duration-300"></div>
-                    <span class="text-[10px] font-medium text-gray-400 dark:text-gray-500">
-                        {{ $day['day'] ?? '' }}
-                    </span>
-                </div>
+@if ($marks->filter()->isNotEmpty())
+    <figure {{ $attributes }}>
+        <svg viewBox="0 0 700 160" class="w-full" aria-hidden="true">
+            <line x1="0" x2="700" y1="80" y2="80" class="stroke-gray-200 dark:stroke-gray-700" stroke-width="1.5" />
+            @foreach ($marks as $i => $mark)
+                @if ($mark && ($next = $marks->get($i + 1)))
+                    <line
+                        x1="{{ $mark['x'] }}"
+                        y1="{{ $mark['y'] }}"
+                        x2="{{ $next['x'] }}"
+                        y2="{{ $next['y'] }}"
+                        class="stroke-primary-600 dark:stroke-primary-400"
+                        stroke-width="3"
+                    />
+                @endif
             @endforeach
-        </div>
-    </div>
+            @foreach ($marks->filter() as $i => $mark)
+                <rect
+                    data-mood-mark
+                    x="{{ $mark['x'] - 8 }}"
+                    y="{{ $mark['y'] - 8 }}"
+                    width="16"
+                    height="16"
+                    class="fill-primary-600 dark:fill-primary-400"
+                />
+            @endforeach
+        </svg>
+        <ol class="grid grid-cols-7 text-center text-sm text-gray-600 dark:text-gray-300">
+            @foreach ($moodData as $day)
+                <li title="{{ $day['label'] ?? 'No mood' }}">
+                    <span class="block h-7 text-xl leading-7" aria-hidden="true">{{ $day['emoji'] }}</span>
+                    {{ $day['day'] }}<span class="sr-only">: {{ $day['label'] ?? 'no mood' }}</span>
+                </li>
+            @endforeach
+        </ol>
+    </figure>
 @endif

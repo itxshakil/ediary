@@ -3,9 +3,8 @@
 @section('title', 'Page expired')
 @section('tone', 'warning')
 @section('code', '419')
-@section('eyebrow', 'Page expired')
-@section('heading', 'Your session took a nap')
-@section('description', "This page had been open too long and its security token expired. Go back and try submitting again — your entry usually isn't lost.")
+@section('heading', 'This page expired')
+@section('description', 'It was open for too long. Go back and try again.')
 
 @section('actions')
     <a

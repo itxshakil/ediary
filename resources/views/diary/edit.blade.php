@@ -2,31 +2,13 @@
 @section('title', 'Edit entry')
 @section('robots', 'noindex, nofollow')
 @section('content')
-    <div class="container mx-auto max-w-2xl px-4 py-8">
+    <div class="container mx-auto max-w-3xl px-4 py-6 sm:py-8">
         <x-page-header
             title="Edit entry"
             :subtitle="'Written ' . $entry->writtenAt(auth()->user()->localTimezone())->format('j M Y')"
         />
 
-        <x-card>
-            <form
-                method="POST"
-                action="{{ route('diary.update', $entry) }}"
-                data-entry-form="edit"
-                data-warn-unsaved
-                data-busy-submit
-            >
-                @csrf
-                @method('PUT')
-
-                @include('diary._fields', ['entry' => $entry])
-
-                <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                    <x-button variant="secondary" size="lg" href="{{ route('home') }}">Cancel</x-button>
-                    <x-button size="lg" type="submit">Save changes</x-button>
-                </div>
-            </form>
-        </x-card>
+        <x-entry-form kind="edit" :entry="$entry" :return-to="$returnTo" />
 
         {{-- Without JS: open the panel, then confirm. hold-confirm.js swaps this for the hold button below. --}}
         <details data-hold-fallback class="mt-6 rounded-2xl border border-red-200 p-4 dark:border-red-900/60">
@@ -39,6 +21,7 @@
             <form id="delete-entry" method="POST" action="{{ route('diary.destroy', $entry) }}" class="mt-4">
                 @csrf
                 @method('DELETE')
+                <input type="hidden" name="return_to" value="{{ $returnTo }}" />
                 <x-button variant="danger" type="submit">Yes, delete this entry</x-button>
             </form>
         </details>

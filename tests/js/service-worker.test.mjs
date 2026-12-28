@@ -8,29 +8,80 @@ const source = readFileSync(new URL('../../public/service-worker.js', import.met
 
 let pages;
 let fetchListener;
+let online;
+let syncListener;
+let windows;
+let waiting;
+let sent;
+let answer;
+let handlers;
+let shown;
+let badges;
 
 beforeEach(() => {
     pages = new Map();
+    online = true;
+    windows = [];
+    waiting = new Map();
+    sent = [];
+    answer = 201;
+    handlers = {};
+    shown = [];
+    badges = [];
     const pageCache = {
         put: async (request, response) => pages.set(new URL(request.url ?? request, 'https://ediary.test').pathname, response),
         match: async (request) => pages.get(new URL(request.url ?? request, 'https://ediary.test').pathname),
     };
     const self = {
         location: { origin: 'https://ediary.test' },
-        addEventListener: (type, listener) => type === 'fetch' && (fetchListener = listener),
+        addEventListener: (type, listener) => {
+            handlers[type] = listener;
+            if (type === 'fetch') fetchListener = listener;
+            if (type === 'sync') syncListener = listener;
+        },
+        clients: { matchAll: async () => windows, openWindow: async (url) => windows.push({ url, opened: true }) },
+        registration: { showNotification: async (title, options) => shown.push({ title, ...options }) },
+        navigator: { setAppBadge: async (count) => badges.push(count), clearAppBadge: async () => badges.push(0) },
     };
 
     vm.runInNewContext(source, {
         self,
         importScripts: () => {},
+        queueMicrotask,
         console,
         URL,
         Headers,
         Response,
-        caches: { open: async () => pageCache, match: async () => undefined },
-        fetch: async () => new Response('<p>page</p>', { status: 200 }),
+        caches: { open: async () => pageCache, match: async (path) => (path === '/offline' ? new Response('offline form') : undefined) },
+        indexedDB: fakeIndexedDB(),
+        fetch: async (url, options) => {
+            if (!online) throw new TypeError('Failed to fetch');
+            if (url === '/diary/sync') {
+                sent.push(JSON.parse(options.body));
+                return new Response('{}', { status: answer });
+            }
+            return new Response('<p>page</p>', { status: 200 });
+        },
     });
 });
+
+/** Just enough of IndexedDB for the worker: open, getAll and delete over a Map. */
+function fakeIndexedDB() {
+    const request = (result) => {
+        const pending = { result };
+        queueMicrotask(() => pending.onsuccess?.());
+        return pending;
+    };
+    const store = { getAll: () => request([...waiting.values()]), delete: (id) => request(waiting.delete(id)) };
+    const db = { objectStoreNames: { contains: () => true }, transaction: () => ({ objectStore: () => store }), close: () => {} };
+    return { open: () => request(db) };
+}
+
+async function backgroundSync() {
+    let done;
+    syncListener({ tag: 'sync-diary-entries', waitUntil: (promise) => (done = promise) });
+    await done;
+}
 
 async function visit(path) {
     let responded;
@@ -38,7 +89,7 @@ async function visit(path) {
         request: { method: 'GET', mode: 'navigate', url: `https://ediary.test${path}` },
         respondWith: (promise) => (responded = promise),
     });
-    await responded;
+    return responded;
 }
 
 test('signed-in pages are never cached', async () => {
@@ -47,6 +98,14 @@ test('signed-in pages are never cached', async () => {
     }
 
     assert.deepEqual([...pages.keys()], []);
+});
+
+test('without a connection, pages that are not kept show the offline form', async () => {
+    online = false;
+
+    for (const path of ['/home?utm_source=homescreen', '/diaries/create']) {
+        assert.equal(await (await visit(path)).text(), 'offline form');
+    }
 });
 
 test('public pages are kept for offline use', async () => {
@@ -69,4 +128,69 @@ test('text shared from another app stays on the device and opens the entry form'
     assert.equal(response.status, 303);
     assert.equal(response.headers.get('location'), 'https://ediary.test/diaries/create?shared=1');
     assert.deepEqual(await pages.get('/share').json(), { title: '', text: 'Shared words', url: '' });
+});
+
+test('with the app closed, the worker sends waiting entries itself', async () => {
+    waiting.set(1, { id: 1, owner: '7', entry: 'On a plane' });
+    waiting.set(2, { id: 2, entry: 'From before entries had an owner' });
+
+    await backgroundSync();
+
+    assert.deepEqual(sent, [{ owner: '7', entry: 'On a plane' }]);
+    assert.deepEqual([...waiting.keys()], [2]);
+});
+
+test('a refused entry stays for the app to explain, and a lost connection is retried', async () => {
+    waiting.set(1, { id: 1, owner: '7', entry: 'Someone else is signed in' });
+    answer = 409;
+    await backgroundSync();
+    assert.deepEqual([...waiting.keys()], [1]);
+
+    online = false;
+    await assert.rejects(backgroundSync());
+    assert.deepEqual([...waiting.keys()], [1]);
+});
+
+test('with the app open, the page sends them so it can show the result', async () => {
+    const messages = [];
+    windows = [{ postMessage: ({ type }) => messages.push(type) }];
+    waiting.set(1, { id: 1, owner: '7', entry: 'Hi' });
+
+    await backgroundSync();
+
+    assert.deepEqual(messages, ['SYNC_REQUIRED']);
+    assert.deepEqual(sent, []);
+});
+
+async function dispatch(type, event) {
+    let done;
+    handlers[type]({ ...event, waitUntil: (promise) => (done = promise) });
+    await done;
+}
+
+test('a pushed reminder is shown as it was sent', async () => {
+    await dispatch('push', { data: { json: () => ({ title: 'Keep going', body: 'What made you smile?', tag: 'reminder', data: { url: '/diaries/create' } }) } });
+
+    assert.deepEqual(shown, [{ title: 'Keep going', body: 'What made you smile?', tag: 'reminder', data: { url: '/diaries/create' } }]);
+});
+
+test('opening a reminder uses the window that is already there', async () => {
+    const visited = [];
+    const notification = { close: () => {}, data: { url: '/diaries/create' } };
+    windows = [{ url: 'https://ediary.test/home', focus: async () => visited.push('focus'), navigate: async (url) => visited.push(url) }];
+    await dispatch('notificationclick', { notification });
+    assert.deepEqual(visited, ['focus', '/diaries/create']);
+
+    windows = [];
+    await dispatch('notificationclick', { notification });
+    assert.equal(windows[0].url, '/diaries/create');
+});
+
+test('the app icon counts what is still waiting after a background sync', async () => {
+    waiting.set(1, { id: 1, owner: '7', entry: 'Sent' });
+    waiting.set(2, { id: 2, owner: '7', entry: 'Refused before', refused: true });
+
+    await backgroundSync();
+
+    assert.deepEqual(badges, [1]);
 });

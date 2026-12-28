@@ -32,6 +32,6 @@ final class WritersOwnDaysTest extends TestCase
         $this->assertSame(1, $stats['time_distribution']['night']);
         $this->assertSame(0, $stats['time_distribution']['evening']);
 
-        $this->actingAs($user)->get('/diary/stats')->assertOk()->assertSee('Oct 20, 2026: 1 entry');
+        $this->actingAs($user)->get('/diary/stats')->assertOk()->assertSee('20 Oct 2026: 1 entry');
     }
 }

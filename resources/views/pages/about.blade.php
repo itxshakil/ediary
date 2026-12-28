@@ -18,8 +18,8 @@
                     few truly private spaces left.
                 </p>
                 <p class="mb-6 leading-relaxed">
-                    We wanted to bring that classic experience into the digital world—making it accessible from anywhere
-                    while ensuring it remains as private as a locked book under your bed.
+                    We wanted to bring that classic experience into the digital world, making it accessible from
+                    anywhere while ensuring it remains as private as a locked book under your bed.
                 </p>
 
                 <div class="my-16 grid gap-12 md:grid-cols-2">
@@ -30,7 +30,7 @@
                             private by default. Read how it works on our
                             <a
                                 href="{{ url('/security') }}"
-                                class="text-primary-600 dark:text-primary-400 hover:underline"
+                                class="text-primary-600 hover:underline dark:text-primary-400"
                                 >security page</a
                             >.
                         </p>

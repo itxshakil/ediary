@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Diary;
 use App\User;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -35,6 +36,23 @@ final class SearchTest extends TestCase
 
         $this->get('/search?q=Jonathan')->assertOk()->assertSee('johndoe');
         $this->get('/search?q=hidden-address')->assertOk()->assertDontSee('johndoe');
+    }
+
+    #[Test]
+    public function results_name_the_search_and_count_only_public_entries(): void
+    {
+        $user = User::factory()->create(['username' => 'johndoe']);
+        Diary::factory()->create(['user_id' => $user->id, 'privacy' => 'public']);
+        Diary::factory()->count(2)->create(['user_id' => $user->id, 'privacy' => 'private']);
+
+        $this->get('/search?q=john')->assertSeeTextInOrder(['Found', '1', 'person matching “john”', '1', 'public entry'])
+            ->assertDontSeeText('class=');
+    }
+
+    #[Test]
+    public function the_404_page_only_promises_people(): void
+    {
+        $this->get('/no-such-page')->assertNotFound()->assertSeeHtml('placeholder="Search people…"');
     }
 
     #[Test]

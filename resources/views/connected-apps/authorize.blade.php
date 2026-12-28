@@ -32,7 +32,7 @@
                             type="checkbox"
                             name="can_read"
                             value="1"
-                            class="text-primary-600 focus:ring-primary-500/60 mt-1 size-4 shrink-0 rounded"
+                            class="mt-1 size-4 shrink-0 rounded text-primary-600 focus:ring-primary-500/60"
                         />
                         <span class="text-sm text-gray-600 dark:text-gray-300">
                             <span class="block font-medium text-gray-900 dark:text-white">Also let it read my diary</span>

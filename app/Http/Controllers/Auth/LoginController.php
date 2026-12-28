@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Support\Analytics;
 use App\Support\ClientNetwork;
-use App\Support\Timezone;
+use App\Support\ReturnPath;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -25,8 +25,13 @@ final class LoginController extends Controller
         $this->middleware('guest')->except('logout');
     }
 
-    public function showLoginForm(): Factory|View
+    public function showLoginForm(Request $request): Factory|View
     {
+        $next = ReturnPath::afterSignIn($request->query('next'));
+        if ($next !== null) {
+            $request->session()->put('url.intended', url($next));
+        }
+
         return view('auth.login');
     }
 
@@ -61,12 +66,7 @@ final class LoginController extends Controller
         RateLimiter::clear($attempts);
         $request->session()->regenerate();
 
-        // Follow the writer when they travel or move: reminders should land in their evening.
-        $timezone = Timezone::fromBrowser($request->input('timezone'));
-        if ($timezone !== null) {
-            $request->user()->update(['timezone' => $timezone]);
-        }
-
+        $request->user()->followTimezone($request->input('timezone'));
         $analytics->track('login', ['method' => 'password']);
 
         return redirect()->intended('/home');

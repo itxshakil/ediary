@@ -6,10 +6,10 @@
 @section('description', 'Find people who share their diary entries on Ediary.')
 
 @section('content')
-    <div class="min-h-screen bg-linear-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
+    <div>
         <div class="container mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
             <div class="mb-8">
-                <h1 class="mb-4 text-3xl font-bold text-gray-900 dark:text-white">Search Results</h1>
+                <h1 class="mb-4 text-3xl font-bold text-gray-900 dark:text-white">Find people</h1>
 
                 <form action="{{ route('search') }}" method="GET" class="relative">
                     <div class="relative">
@@ -17,10 +17,11 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
                         <input
-                            type="text"
+                            type="search"
+                            aria-label="Name or username"
                             name="q"
                             value="{{ request('q') }}"
-                            placeholder="Search for users..."
+                            placeholder="Name or username"
                             class="field pr-4 pl-12"
                             autofocus
                         />
@@ -32,9 +33,7 @@
                         @if ($users->total() > 0)
                             Found
                             <span class="font-semibold text-gray-900 dark:text-white">{{ number_format($users->total()) }}</span>
-                            {{ $users->total() === 1 ? 'user' : 'users' }} matching "
-                             class="font-medium">{{ request('q') }}</span
-                            >"
+                            {{ Str::plural('person', $users->total()) }} matching “{{ request('q') }}”
                         @endif
                     </p>
                 @endif
@@ -44,23 +43,11 @@
                 @forelse ($users as $user)
                     <x-profile-search-caard :user="$user" />
                 @empty
-                    <div class="rounded-xl border border-gray-200 py-16 text-center dark:border-gray-700">
-                        <div class="mb-6 inline-flex h-20 w-20 items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700">
-                            <svg class="h-10 w-10 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                            </svg>
-                        </div>
-                        <h3 class="mb-2 text-xl font-semibold text-gray-900 dark:text-white">No Users Found</h3>
-                        <p class="mx-auto max-w-md text-gray-600 dark:text-gray-400">
-                            We couldn't find any users matching your search. Try different keywords or browse all users.
-                        </p>
-                        <x-button size="lg" href="{{ route('search') }}" class="mt-6">
-                            Explore Users
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                            </svg>
-                        </x-button>
-                    </div>
+                    <x-empty-state title="Nobody found" body="Try another name or username.">
+                        <x-slot:icon>
+                            <x-icon name="people" />
+                        </x-slot:icon>
+                    </x-empty-state>
                 @endforelse
             </div>
 

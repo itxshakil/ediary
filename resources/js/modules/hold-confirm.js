@@ -25,6 +25,7 @@ export function setupHoldConfirm(button) {
         timer = setTimeout(() => {
             timer = null;
             ignoreClick = true;
+            button.classList.add('is-confirmed');
             status.textContent = 'Deleting…';
             form.requestSubmit();
         }, HOLD_MS);
@@ -75,7 +76,7 @@ export function setupHoldConfirm(button) {
 
     // Back can restore the page with the button still full.
     window.addEventListener('pageshow', () => {
-        button.classList.remove('is-holding');
+        button.classList.remove('is-holding', 'is-confirmed');
         status.textContent = '';
     });
 }

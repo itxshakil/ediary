@@ -39,7 +39,7 @@ const asText = (entries) =>
     entries.map(({ date, title, entry }) => [date, title, entry].filter(Boolean).join('\n')).join('\n\n');
 
 async function lookBack(section) {
-    const button = section.querySelector('button');
+    const button = section.querySelector('[data-look-back-start]');
     const status = section.querySelector('[role="status"]');
     const list = section.querySelector('ul');
     let summarizer;
@@ -99,6 +99,6 @@ export async function initLookBack() {
         return;
     }
 
-    section.querySelector('button').addEventListener('click', () => lookBack(section));
+    section.querySelector('[data-look-back-start]').addEventListener('click', () => lookBack(section));
     section.hidden = false;
 }

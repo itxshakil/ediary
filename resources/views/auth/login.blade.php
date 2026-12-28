@@ -42,152 +42,47 @@
 @endpush
 
 @section('content')
-    <div class="from-primary-600 via-primary-700 flex min-h-screen items-center justify-center bg-gradient-to-br to-indigo-800 px-4 py-12">
-        <div class="w-full max-w-6xl">
-            <div class="flex flex-col overflow-hidden rounded-3xl shadow-2xl lg:flex-row">
-                <!-- Left Side - Image/Branding -->
-                @include('auth.partials.left-branding')
-
-                <!-- Right Side - Login Form -->
-                <div class="w-full bg-white p-8 md:p-12 lg:w-1/2 dark:bg-gray-800">
-                    <!-- Mobile Logo -->
-                    <div class="mb-8 text-center lg:hidden">
-                        <div class="bg-primary-100 dark:bg-primary-900 mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl">
-                            <svg class="text-primary-600 dark:text-primary-400 h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                            </svg>
-                        </div>
-                    </div>
-
-                    <!-- Form Header -->
-                    <div class="mb-8">
-                        <h1 class="mb-2 text-3xl font-bold text-gray-900 dark:text-white">Welcome Back!</h1>
-                        <p class="text-gray-600 dark:text-gray-400">Continue your journaling journey</p>
-                    </div>
-
-                    <!-- Login Form Component -->
-                    <form method="POST" action="{{ route('login') }}" class="space-y-6">
-                        @csrf
-                        <input type="hidden" name="timezone" data-timezone />
-
-                        {{-- Email or username --}}
-                        <div>
-                            <label for="login" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                                Email or username
-                            </label>
-                            <input
-                                id="login"
-                                type="text"
-                                name="login"
-                                value="{{ old('login') }}"
-                                required
-                                autofocus
-                                autocomplete="username"
-                                autocapitalize="none"
-                                spellcheck="false"
-                                class="field mt-2"
-                            />
-                            @error('login')
-                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        {{-- Password --}}
-                        <div>
-                            <label for="password" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                                Password
-                            </label>
-                            <div class="relative mt-2">
-                                <input
-                                    id="password"
-                                    type="password"
-                                    name="password"
-                                    required
-                                    autocomplete="current-password"
-                                    class="field pr-12"
-                                />
-                                <x-form.password-toggle for="password" />
-                            </div>
-                            @error('password')
-                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        {{-- Remember Me --}}
-                        <div class="flex items-center justify-between">
-                            <label class="inline-flex items-center">
-                                <input
-                                    type="checkbox"
-                                    name="remember"
-                                    class="text-primary-600 focus:ring-primary-500 h-4 w-4 rounded border-gray-300"
-                                />
-                                <span class="ml-2 text-sm text-gray-700 dark:text-gray-300"> Remember Me </span>
-                            </label>
-
-                            @if (Route::has('password.request'))
-                                <a
-                                    href="{{ route('password.request') }}"
-                                    class="text-primary-600 dark:text-primary-400 text-sm hover:underline"
-                                >
-                                    Forgot Password?
-                                </a>
-                            @endif
-                        </div>
-
-                        {{-- Submit Button --}}
-                        <div>
-                            <x-button size="lg" type="submit" class="w-full"> Log In </x-button>
-                        </div>
-                    </form>
-
-                    <!-- Divider -->
-                    <div class="relative my-8">
-                        <div class="absolute inset-0 flex items-center">
-                            <div class="w-full border-t border-gray-300 dark:border-gray-600"></div>
-                        </div>
-                        <div class="relative flex justify-center text-sm">
-                            <span class="bg-white px-4 text-gray-500 dark:bg-gray-800 dark:text-gray-400">
-                                New to Ediary?
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Additional Links -->
-                    <div class="space-y-4">
-                        <x-button variant="secondary" size="lg" href="{{ route('register') }}" class="w-full">
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-                            </svg>
-                            Create a Free Account
-                        </x-button>
-
-                        @if (Route::has('password.request'))
-                            <div class="text-center">
-                                <a
-                                    href="{{ route('password.request') }}"
-                                    class="hover:text-primary-600 dark:hover:text-primary-400 inline-flex items-center gap-1 text-sm text-gray-600 transition-colors dark:text-gray-400"
-                                >
-                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                    </svg>
-                                    Need help accessing your account?
-                                </a>
-                            </div>
-                        @endif
-                    </div>
-
-                    <!-- Trust Badge for Mobile -->
-                    <div class="bg-primary-50 dark:bg-primary-900/20 mt-8 rounded-xl p-4 text-center lg:hidden">
-                        <div class="mb-2 flex items-center justify-center gap-2">
-                            <svg class="text-primary-600 dark:text-primary-400 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                            </svg>
-                            <span class="text-lg font-bold text-gray-900 dark:text-white">Private by default</span>
-                        </div>
-                        <p class="text-sm text-gray-600 dark:text-gray-400">Encrypted at rest. Works offline.</p>
-                    </div>
-                </div>
+    <x-auth-card title="Log in" data-passkey-area>
+        <form method="POST" action="{{ route('login') }}" class="space-y-5" data-busy-submit>
+            @csrf
+            <input type="hidden" name="timezone" data-timezone />
+            <div>
+                <x-form.label for="login">Email or username</x-form.label>
+                <input
+                    id="login"
+                    type="text"
+                    name="login"
+                    value="{{ old('login') }}"
+                    required
+                    autofocus
+                    autocomplete="username webauthn"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    class="min-h-12 field"
+                    @error('login') aria-invalid="true" @enderror
+                />
+                <x-form.error name="login" />
             </div>
-        </div>
-    </div>
+            <x-form.password />
+            <div class="flex items-center justify-between gap-4 text-sm">
+                <label class="flex min-h-11 cursor-pointer items-center gap-2">
+                    <input type="checkbox" name="remember" class="size-5 rounded" />
+                    Stay logged in
+                </label>
+                <a
+                    href="{{ route('password.request') }}"
+                    class="flex min-h-11 items-center font-medium text-primary-600 hover:underline dark:text-primary-400"
+                >Forgot password?</a>
+            </div>
+            <x-button size="lg" type="submit" class="w-full">Log in</x-button>
+        </form>
+        <x-button size="lg" variant="secondary" class="mt-3 w-full" data-passkey-login hidden>
+            <x-icon name="key" /> Log in with a passkey
+        </x-button>
+        <p class="mt-6 text-center text-gray-600 dark:text-gray-300">
+            New here?
+            <a href="{{ route('register') }}" class="font-medium text-primary-600 hover:underline dark:text-primary-400"
+                >Create an account</a>
+        </p>
+    </x-auth-card>
 @endsection

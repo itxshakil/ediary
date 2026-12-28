@@ -22,15 +22,19 @@ final readonly class HomeController
         $user = $request->user();
         $streak = $this->diaryAnalyticsService->streak($user);
 
+        $week = $this->diaryAnalyticsService->week($user);
+        $today = $user->localDay();
+
         return view('home', [
             'entries' => $user->diaries()->latest()->with('tags')->paginate(8),
             'streak' => $streak['current'],
-            'longestStreak' => $streak['longest'],
             'todayWritten' => $streak['todayWritten'],
-            'week' => $this->diaryAnalyticsService->week($user),
-            'canLookBack' => $this->lookBackService->hasEnoughToSumUp($user),
+            'week' => $week,
+            // Only right after the entry that did it: the first one on the day the goal is met.
+            'goalReached' => $request->session()->get('entry_saved') === 'new'
+                && $week['written'] === $week['goal']
+                && $user->diaries()->writtenBetween($today, $today)->count() === 1,
             'memories' => $this->lookBackService->onThisDay($user),
-            'moodData' => $this->diaryAnalyticsService->moodData($user),
         ]);
     }
 }

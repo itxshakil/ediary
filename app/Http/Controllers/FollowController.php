@@ -12,7 +12,10 @@ final class FollowController
 {
     public function store(Request $request, User $user): Response
     {
-        $user->profile->follower()->toggle($request->user()->id);
+        abort_if($user->is($request->user()), Response::HTTP_FORBIDDEN);
+
+        // Asks to follow, or takes back the request or the follow.
+        $user->profile->followLinks()->toggle($request->user()->id);
 
         return response()->noContent();
     }

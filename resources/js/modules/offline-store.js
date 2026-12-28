@@ -1,61 +1,38 @@
-import { toast } from './toast';
+import { toast } from './toast.js';
+import { currentWriter } from './writer.js';
 
 const DB_NAME = 'DiaryOfflineDB';
 const DB_VERSION = 2;
 const STORE = 'pendingEntries';
 
-const signedInUser = () => document.body.dataset.signedIn;
-
 /**
  * Entries written without a connection, kept in IndexedDB until they reach the server.
- * Each record is { id, owner, title, entry, mood, tags, privacy, created_at } with tags as a comma-separated
+ * Each record is { id, owner, title, entry, mood, tags, privacy, allow_comments, created_at, error, refused } with tags as a comma-separated
  * string. On a shared device only its owner sees or syncs an entry; records from before `owner` belong to anyone.
  */
-class OfflineStore {
-    constructor() {
-        this.db = null;
+export class OfflineStore {
+    constructor(open = openDatabase) {
         this.isSyncing = false;
-        this.ready = this.open();
-    }
-
-    open() {
-        return new Promise((resolve, reject) => {
-            const request = indexedDB.open(DB_NAME, DB_VERSION);
-
-            request.onerror = () => reject(request.error);
-            request.onsuccess = () => {
-                this.db = request.result;
-                resolve(this.db);
-            };
-            request.onupgradeneeded = (event) => {
-                const db = request.result;
-                const store = db.objectStoreNames.contains(STORE)
-                    ? request.transaction.objectStore(STORE)
-                    : db.createObjectStore(STORE, { keyPath: 'id', autoIncrement: true });
-
-                if (event.oldVersion === 1) {
-                    migrateFromV1(store);
-                }
-            };
-        });
+        this.ready = open();
     }
 
     async run(mode, operation) {
-        await this.ready;
+        const db = await this.ready;
 
         return new Promise((resolve, reject) => {
-            const request = operation(this.db.transaction(STORE, mode).objectStore(STORE));
+            const request = operation(db.transaction(STORE, mode).objectStore(STORE));
             request.onsuccess = () => resolve(request.result);
             request.onerror = () => reject(request.error);
         });
     }
 
     async save(fields) {
-        const id = await this.run('readwrite', (store) => store.add({ ...fields, owner: signedInUser(), created_at: new Date().toISOString() }));
+        const id = await this.run('readwrite', (store) => store.add({ ...fields, owner: currentWriter(), created_at: new Date().toISOString() }));
 
         toast({ type: 'info', title: 'Entry saved offline', message: 'It will sync when you are back online.' });
-        this.updateBadge();
+        announceChange();
         requestPersistentStorage();
+        requestBackgroundSync();
 
         return id;
     }
@@ -63,66 +40,126 @@ class OfflineStore {
     async pending() {
         const entries = await this.run('readonly', (store) => store.getAll());
 
-        return entries.filter(({ owner }) => owner === undefined || owner === signedInUser());
+        return entries.filter(({ owner }) => owner === undefined || owner === currentWriter());
     }
 
-    async updateBadge() {
-        const badge = document.getElementById('offline-badge');
-        if (!badge) return;
-
-        const pending = (await this.pending()).length;
-        badge.textContent = `${pending} pending`;
-        badge.classList.toggle('hidden', pending === 0);
+    async remove(id) {
+        await this.run('readwrite', (store) => store.delete(id));
+        announceChange();
     }
 
-    async sync() {
+    /** Drops what one person still had waiting on this device, after they deleted their account. */
+    async forget(owner) {
+        const entries = await this.run('readonly', (store) => store.getAll());
+        await Promise.all(entries.filter((entry) => entry.owner === owner).map(({ id }) => this.remove(id)));
+    }
+
+    /** An entry the server refused would be refused again, so that waits until the writer asks. */
+    async sync({ retryRefused = false } = {}) {
         if (!navigator.onLine || this.isSyncing) return;
 
         this.isSyncing = true;
 
         try {
-            const entries = await this.pending();
+            const entries = (await this.pending()).filter(({ refused }) => retryRefused || !refused);
             if (entries.length === 0) return;
 
             const csrf = document.querySelector('meta[name="csrf-token"]').content;
-            const results = await Promise.allSettled(
-                entries.map(async ({ id, owner, ...fields }) => {
-                    const response = await fetch('/diary/sync', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
-                        body: JSON.stringify(fields),
-                    });
+            const errors = await Promise.all(entries.map((entry) => this.send(entry, csrf)));
 
-                    if (!response.ok) {
-                        throw new Error(`Sync of entry ${id} failed with ${response.status}`);
-                    }
-
-                    await this.run('readwrite', (store) => store.delete(id));
-                }),
-            );
-
-            const failed = results.filter((result) => result.status === 'rejected');
-            failed.forEach((result) => console.error(result.reason));
-            const synced = results.length - failed.length;
-
-            await this.updateBadge();
+            const failed = errors.filter(Boolean).length;
+            const synced = errors.length - failed;
+            announceChange();
 
             if (synced > 0) {
                 toast({
-                    type: failed.length > 0 ? 'warning' : 'success',
+                    type: failed > 0 ? 'warning' : 'success',
                     title: 'Sync complete',
-                    message: `${synced} ${synced === 1 ? 'entry' : 'entries'} synced${failed.length > 0 ? `, ${failed.length} failed` : ''}.`,
+                    message: `${synced} ${synced === 1 ? 'entry' : 'entries'} synced${failed > 0 ? `, ${failed} failed` : ''}.`,
                 });
                 setTimeout(() => window.location.reload(), 2000);
             } else {
-                toast({ type: 'error', title: 'Sync failed', message: 'Your entries are still saved on this device. Will retry later.' });
+                toast({ type: 'error', title: 'Sync failed', message: errors[0] });
             }
         } catch (error) {
             console.error('Sync failed:', error);
-            toast({ type: 'error', title: 'Sync failed', message: 'Will retry later.' });
+            toast({ type: 'error', title: 'Sync failed', message: 'Your entries are still on this device.' });
         } finally {
             this.isSyncing = false;
         }
+    }
+
+    /** Sends one entry and forgets it; a refused one stays with the reason, which is also returned. */
+    async send(entry, csrf) {
+        let error;
+        let refused = false;
+        try {
+            const response = await sendEntry(entry, csrf);
+            if (response.ok) {
+                await this.run('readwrite', (store) => store.delete(entry.id));
+                return null;
+            }
+            refused = response.status === 422;
+            error = await failureMessage(response);
+        } catch (cause) {
+            console.error(`Sync of entry ${entry.id} failed:`, cause);
+            error = "The connection dropped. It's still on this device.";
+        }
+
+        await this.run('readwrite', (store) => store.put({ ...entry, error, refused }));
+        return error;
+    }
+}
+
+/** `id`, `error` and `refused` only mean something on this device. */
+export function sendEntry({ id, error, refused, ...fields }, csrf) {
+    return fetch('/diary/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
+        body: JSON.stringify(fields),
+    });
+}
+
+/** Why the server refused an entry, in words the writer can act on. */
+export async function failureMessage(response) {
+    if (response.status === 401 || response.status === 419) return 'Log in again, then sync.';
+    if (response.status === 422) {
+        const { errors = {} } = await response.json();
+        return Object.values(errors)[0]?.[0] ?? 'This entry could not be saved.';
+    }
+
+    return "It couldn't be saved. Please try again later.";
+}
+
+/** Tells the waiting list (waiting-entries.js) to look again. */
+const announceChange = () => document.dispatchEvent(new CustomEvent('waiting-entries:change'));
+
+function openDatabase() {
+    return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => resolve(request.result);
+        request.onupgradeneeded = (event) => {
+            const db = request.result;
+            const store = db.objectStoreNames.contains(STORE)
+                ? request.transaction.objectStore(STORE)
+                : db.createObjectStore(STORE, { keyPath: 'id', autoIncrement: true });
+
+            if (event.oldVersion === 1) {
+                migrateFromV1(store);
+            }
+        };
+    });
+}
+
+// Lets the browser send waiting entries once there is a connection, even after the app is closed.
+async function requestBackgroundSync() {
+    try {
+        const registration = await navigator.serviceWorker?.ready;
+        await registration?.sync?.register('sync-diary-entries');
+    } catch (error) {
+        console.warn('Background sync is not available:', error);
     }
 }
 
@@ -158,7 +195,8 @@ async function requestPersistentStorage() {
     }
 }
 
-export const offlineStore = new OfflineStore();
+// Without IndexedDB (tests, very old browsers) the store reports the problem when it is first used.
+export const offlineStore = new OfflineStore('indexedDB' in globalThis ? openDatabase : () => Promise.resolve(null));
 
 function showConnectionBanner(online) {
     const banner = document.getElementById('connection-status');
@@ -187,6 +225,5 @@ export function initOfflineSync() {
         }
     });
 
-    offlineStore.updateBadge();
     offlineStore.sync();
 }

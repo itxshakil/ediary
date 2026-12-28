@@ -4,32 +4,44 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="robots" content="noindex" />
+        <meta name="color-scheme" content="light dark" />
+        <meta name="theme-color" content="#ffffff" data-default="#ffffff" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#101828" data-default="#101828" media="(prefers-color-scheme: dark)" />
+        <script>
+            (() => {
+                try {
+                    const theme = localStorage.getItem('theme');
+                    if (theme !== 'light' && theme !== 'dark') return;
+                    document.documentElement.dataset.theme = theme;
+                    document.querySelector('meta[name="color-scheme"]').content = theme;
+                    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+                        meta.content = theme === 'dark' ? '#101828' : '#ffffff';
+                    });
+                } catch {
+                    // Storage is blocked, so the device's setting applies.
+                }
+            })();
+        </script>
         <title>You're offline | Ediary</title>
-        <link rel="icon" href="/icons/old/icons-48.png" />
+        <link rel="icon" href="/icons/favicon-32x32.png" />
         <style>
             :root {
                 color-scheme: light dark;
-                --bg: #f9fafb;
-                --card: #ffffff;
-                --text: #111827;
-                --muted: #4b5563;
-                --border: #e5e7eb;
-                --accent: #2563eb;
-                --accent-hover: #1d4ed8;
+                --bg: light-dark(#f9fafb, #111827);
+                --card: light-dark(#ffffff, #1f2937);
+                --text: light-dark(#111827, #f9fafb);
+                --muted: light-dark(#4b5563, #9ca3af);
+                --border: light-dark(#e5e7eb, #374151);
+                --accent: light-dark(#2563eb, #3b82f6);
+                --accent-hover: light-dark(#1d4ed8, #60a5fa);
             }
 
-            @media (prefers-color-scheme: dark) {
-                :root {
-                    --bg: #111827;
-                    --card: #1f2937;
-                    --text: #f9fafb;
-                    --muted: #9ca3af;
-                    --border: #374151;
-                    --accent: #3b82f6;
-                    --accent-hover: #60a5fa;
-                }
+            :root[data-theme='light'] {
+                color-scheme: light;
             }
-
+            :root[data-theme='dark'] {
+                color-scheme: dark;
+            }
             * {
                 box-sizing: border-box;
             }

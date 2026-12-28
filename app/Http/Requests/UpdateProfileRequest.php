@@ -19,8 +19,8 @@ final class UpdateProfileRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'min:5'],
-            'bio' => ['required', 'string', 'min:12'],
+            'name' => ['required', 'string', 'max:255'],
+            'bio' => ['nullable', 'string', 'max:1000'],
         ];
     }
 }
