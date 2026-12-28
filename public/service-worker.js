@@ -236,11 +236,21 @@ self.addEventListener('notificationclick', event => {
 });
 
 async function openPage(url) {
+    // A hard refresh leaves a window without a worker, and a worker can only navigate windows it controls.
+    await self.clients.claim();
     const [open] = await self.clients.matchAll({ type: 'window' });
-    if (!open) return self.clients.openWindow(url);
+
+    if (!open) {
+        try {
+            await self.clients.openWindow(url);
+        } catch (error) {
+            console.warn('The browser refused to open a window for the reminder:', error);
+        }
+        return;
+    }
 
     await open.focus();
-    return open.navigate(url);
+    await open.navigate(url);
 }
 
 async function renewSubscription({ oldSubscription, newSubscription }) {

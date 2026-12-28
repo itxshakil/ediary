@@ -17,6 +17,8 @@ let answer;
 let handlers;
 let shown;
 let badges;
+let popupsBlocked;
+let warnings;
 
 beforeEach(() => {
     pages = new Map();
@@ -28,6 +30,8 @@ beforeEach(() => {
     handlers = {};
     shown = [];
     badges = [];
+    popupsBlocked = false;
+    warnings = [];
     const pageCache = {
         put: async (request, response) => pages.set(new URL(request.url ?? request, 'https://ediary.test').pathname, response),
         match: async (request) => pages.get(new URL(request.url ?? request, 'https://ediary.test').pathname),
@@ -39,7 +43,15 @@ beforeEach(() => {
             if (type === 'fetch') fetchListener = listener;
             if (type === 'sync') syncListener = listener;
         },
-        clients: { matchAll: async () => windows, openWindow: async (url) => windows.push({ url, opened: true }) },
+        clients: {
+            // Like the browser: a window without a worker (after a hard refresh) is left out until it is claimed.
+            matchAll: async () => windows.filter(({ uncontrolled }) => !uncontrolled),
+            claim: async () => windows.forEach((client) => (client.uncontrolled = false)),
+            openWindow: async (url) => {
+                if (popupsBlocked) throw new Error('Not allowed to open a window.');
+                windows.push({ url, opened: true });
+            },
+        },
         registration: { showNotification: async (title, options) => shown.push({ title, ...options }) },
         navigator: { setAppBadge: async (count) => badges.push(count), clearAppBadge: async () => badges.push(0) },
     };
@@ -48,7 +60,7 @@ beforeEach(() => {
         self,
         importScripts: () => {},
         queueMicrotask,
-        console,
+        console: { ...console, warn: (...args) => warnings.push(args) },
         URL,
         Headers,
         Response,
@@ -184,6 +196,24 @@ test('opening a reminder uses the window that is already there', async () => {
     windows = [];
     await dispatch('notificationclick', { notification });
     assert.equal(windows[0].url, '/diaries/create');
+});
+
+test('opening a reminder uses a window that was hard refreshed', async () => {
+    const visited = [];
+    windows = [{ uncontrolled: true, focus: async () => visited.push('focus'), navigate: async (url) => visited.push(url) }];
+
+    await dispatch('notificationclick', { notification: { close: () => {}, data: { url: '/diaries/create' } } });
+
+    assert.deepEqual(visited, ['focus', '/diaries/create']);
+    assert.equal(windows.length, 1);
+});
+
+test('a browser that refuses to open a window is logged, not thrown', async () => {
+    popupsBlocked = true;
+
+    await dispatch('notificationclick', { notification: { close: () => {}, data: { url: '/diaries/create' } } });
+
+    assert.equal(warnings.length, 1);
 });
 
 test('the app icon counts what is still waiting after a background sync', async () => {
