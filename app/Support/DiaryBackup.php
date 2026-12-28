@@ -25,8 +25,6 @@ final readonly class DiaryBackup
 
     private const int LONGEST_TITLE = 255;
 
-    private const int LONGEST_TAG = 191;
-
     /** The entry form goes back to 1900, which can still be 1899 in UTC. */
     private const string EARLIEST = '1899-12-31';
 
@@ -100,7 +98,7 @@ final readonly class DiaryBackup
      */
     private static function tags(mixed $tags): ?array
     {
-        if (! is_array($tags) || ! array_all($tags, static fn (mixed $tag): bool => is_string($tag) && mb_strlen($tag) <= self::LONGEST_TAG)) {
+        if (! is_array($tags) || ! array_all($tags, static fn (mixed $tag): bool => is_string($tag) && mb_strlen($tag) <= TagList::LONGEST_TAG)) {
             return null;
         }
 

@@ -6,6 +6,9 @@ namespace App\Support;
 
 final class TagList
 {
+    /** What the tags table holds. */
+    public const int LONGEST_TAG = 191;
+
     /**
      * Tag names from the comma-separated text the entry forms send, written one way ("Morning Run"
      * becomes "morning-run", as in tag-editor.js) so the same tag isn't stored twice.
