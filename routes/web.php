@@ -157,6 +157,7 @@ Route::post('/share', fn () => redirect()->route('diary.create')->with('error', 
 Route::middleware('signed')->group(function (): void {
     Route::get('/reminders/unsubscribe/{user}', [ReminderController::class, 'confirmUnsubscribe'])->name('reminders.unsubscribe');
     Route::post('/reminders/unsubscribe/{user}', [ReminderController::class, 'unsubscribe']);
+    Route::post('/reminders/later/{user}', [ReminderController::class, 'later'])->name('reminders.later')->middleware('throttle:10,1');
 });
 Route::put('/username', [UsernameController::class, 'update'])->middleware('verified');
 

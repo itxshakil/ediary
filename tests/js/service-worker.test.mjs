@@ -19,6 +19,8 @@ let shown;
 let badges;
 let popupsBlocked;
 let warnings;
+let asked;
+let laterAnswer;
 
 beforeEach(() => {
     pages = new Map();
@@ -32,6 +34,7 @@ beforeEach(() => {
     badges = [];
     popupsBlocked = false;
     warnings = [];
+    asked = [];
     const pageCache = {
         put: async (request, response) => pages.set(new URL(request.url ?? request, 'https://ediary.test').pathname, response),
         match: async (request) => pages.get(new URL(request.url ?? request, 'https://ediary.test').pathname),
@@ -68,6 +71,10 @@ beforeEach(() => {
         indexedDB: fakeIndexedDB(),
         fetch: async (url, options) => {
             if (!online) throw new TypeError('Failed to fetch');
+            if (String(url).includes('/reminders/later/')) {
+                asked.push(`${options.method} ${url}`);
+                return new Response(null, { status: laterAnswer });
+            }
             if (url === '/diary/sync') {
                 sent.push(JSON.parse(options.body));
                 return new Response('{}', { status: answer });
@@ -214,6 +221,38 @@ test('a browser that refuses to open a window is logged, not thrown', async () =
     await dispatch('notificationclick', { notification: { close: () => {}, data: { url: '/diaries/create' } } });
 
     assert.equal(warnings.length, 1);
+});
+
+/** A tap on "Remind me later", and what the server says to it. */
+async function tapLater(status) {
+    laterAnswer = status;
+    const data = { url: '/diaries/create', later: 'https://ediary.test/reminders/later/7?signature=x' };
+    const notification = { close: () => {}, title: 'Keep going', body: 'What made you smile?', tag: 'reminder', actions: [{ action: 'later', title: 'Remind me later' }], data };
+    await dispatch('notificationclick', { action: 'later', notification });
+}
+
+test('remind me later asks the server and opens nothing', async () => {
+    await tapLater(204);
+
+    assert.deepEqual(asked, ['POST https://ediary.test/reminders/later/7?signature=x']);
+    assert.deepEqual([windows, shown], [[], []]);
+});
+
+test('remind me later without a connection brings the notification back', async () => {
+    online = false;
+    await tapLater(204);
+
+    assert.equal(shown[0].title, 'Keep going');
+    assert.match(shown[0].body, /offline/);
+    assert.equal(shown[0].actions.length, 1);
+});
+
+test('remind me later says so when it is too late for today', async () => {
+    await tapLater(409);
+
+    assert.match(shown[0].title, /too late/i);
+    assert.equal(shown[0].actions, undefined);
+    assert.deepEqual({ ...shown[0].data }, { url: '/diaries/create' });
 });
 
 test('the app icon counts what is still waiting after a background sync', async () => {
