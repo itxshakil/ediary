@@ -120,7 +120,10 @@
         required
         @unless ($compact) autofocus @endunless
     >{{ $old('entry', $entry?->entry) }}</textarea>
-    <x-form.error name="entry" />
+    {{-- Above the buttons, which cover the end of the form. --}}
+    @foreach (['entry', 'mood', 'tags', 'privacy', 'written_on'] as $field)
+        <x-form.error :name="$field" />
+    @endforeach
 
     <div class="composer-more composer-bar">
         {{-- One question after a pause (nudges.js). It lies over the text's margin, so nothing moves. --}}
@@ -205,10 +208,6 @@
             You're offline. This is saved on your device and added when you're back.
         </p>
     </div>
-
-    @foreach (['mood', 'tags', 'privacy', 'written_on'] as $field)
-        <x-form.error :name="$field" />
-    @endforeach
 
     @unless ($editing)
         <div id="clear-draft" popover role="dialog" aria-labelledby="clear-draft-title" class="confirm-dialog">

@@ -38,7 +38,12 @@ function dayAgo(days) {
     return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
 }
 
-const shortDate = (day) => new Date(`${day}T12:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+/** With the year when it isn't this one, so a mistyped year shows. */
+function shortDate(day) {
+    const date = new Date(`${day}T12:00`);
+    const year = date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric';
+    return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year });
+}
 
 function setupDay(form) {
     const field = form.elements.namedItem('written_on');

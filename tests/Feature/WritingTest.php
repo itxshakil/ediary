@@ -71,7 +71,7 @@ final class WritingTest extends TestCase
         $this->postJson(route('diary.sync'), ['entry' => 'Long ago', 'created_at' => '1969-12-31T10:00:00Z'])->assertJsonValidationErrors('created_at');
         $this->assertSame(0, $this->user->diaries()->count());
 
-        $this->post('/diaries', ['entry' => 'The first day', 'written_on' => '1970-01-02'])->assertSessionHasNoErrors();
+        $this->post('/diaries', ['entry' => 'The first day', 'written_on' => '1970-01-02'])->assertSessionHasNoErrors()->assertSessionHas('success', 'Saved under 2 January 1970.');
         $this->assertSame('1970-01-02', $this->user->diaries()->sole()->writtenAt('Asia/Kolkata')->toDateString());
     }
 

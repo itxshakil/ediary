@@ -81,7 +81,7 @@ final class DiaryController extends Controller
             $day = $diary->writtenAt($request->user()->localTimezone());
 
             return redirect()->route('home')
-                ->with('success', $day->isSameDay($request->user()->localDay()) ? 'Entry saved.' : "Saved under {$day->format('j F')}.")
+                ->with('success', $day->isSameDay($request->user()->localDay()) ? 'Entry saved.' : "Saved under {$day->format($day->isSameYear($request->user()->localDay()) ? 'j F' : 'j F Y')}.")
                 ->with('entry_saved', 'new');
 
         } catch (Throwable $throwable) {
