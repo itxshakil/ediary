@@ -54,6 +54,23 @@
     </div>
 
     <div class="composer-more">
+        @unless ($editing)
+            <p
+                data-draft-back
+                hidden
+                class="flex items-center justify-between gap-3 text-sm text-gray-600 dark:text-gray-300"
+            >
+                Your draft is back
+                <button
+                    type="button"
+                    data-draft-clear
+                    popovertarget="clear-draft"
+                    class="min-h-11 cursor-pointer font-medium text-primary-600 dark:text-primary-400"
+                >
+                    Start over
+                </button>
+            </p>
+        @endunless
         <div class="flex items-center gap-3">
             <label for="title" class="sr-only">Title</label>
             <input
@@ -66,17 +83,16 @@
                 class="composer-title min-w-0 flex-1"
             />
             @unless ($editing)
-                {{-- entry-form.js says here that the text is safe, or that it came back. --}}
-                <span data-draft-status role="status" class="shrink-0 text-xs text-gray-500 dark:text-gray-400"></span>
-                <button
-                    type="button"
-                    data-draft-clear
+                {{-- entry-form.js shows it once the text is kept. A tick is enough where the title needs the room. --}}
+                <span
+                    data-draft-status
                     hidden
-                    popovertarget="clear-draft"
-                    class="min-h-11 shrink-0 cursor-pointer text-sm font-medium text-primary-600 dark:text-primary-400"
+                    class="flex shrink-0 items-center gap-1 text-xs text-gray-500 dark:text-gray-400"
+                    title="Saved on this device"
                 >
-                    Start over
-                </button>
+                    <x-icon name="check" class="size-4" />
+                    <span role="status" class="max-sm:sr-only"></span>
+                </span>
             @endunless
             <x-button variant="ghost" size="icon" data-focus-toggle aria-label="Focus mode" title="Focus mode"
                 ><x-icon name="expand"

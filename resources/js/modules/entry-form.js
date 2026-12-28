@@ -176,31 +176,29 @@ const SETTLED = 600;
 
 /** Says quietly that the text is safe, and offers a clean page when an earlier draft came back. */
 function setupDraftNote(form, clear) {
-    const status = form.querySelector('[data-draft-status]');
-    const button = form.querySelector('[data-draft-clear]');
+    const saved = form.querySelector('[data-draft-status]');
+    const back = form.querySelector('[data-draft-back]');
     let timer = null;
-    let cameBack = false;
 
     form.querySelector('[data-draft-delete]')?.addEventListener('click', () => {
         document.getElementById('clear-draft').hidePopover();
         clearDraft();
         clear();
-        status.textContent = '';
-        button.hidden = true;
         form.elements.namedItem('entry').focus();
+    });
+    form.addEventListener('entry-form:reset', () => {
+        clearTimeout(timer);
+        saved.hidden = true;
+        back.hidden = true;
     });
 
     return {
-        restored: () => {
-            cameBack = true;
-            status.textContent = 'Your draft is back';
-            button.hidden = false;
-        },
+        restored: () => (back.hidden = false),
         changed: () => {
             clearTimeout(timer);
             timer = setTimeout(() => {
-                if (cameBack) cameBack = false;
-                else if (hasDraft()) status.textContent = 'Saved on this device';
+                saved.hidden = !hasDraft();
+                saved.querySelector('[role="status"]').textContent = hasDraft() ? 'Saved on this device' : '';
             }, SETTLED);
         },
     };

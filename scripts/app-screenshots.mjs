@@ -53,8 +53,10 @@ try {
     for (const { name, page, view, before, scheme = 'light' } of SHOTS) {
         await send('Emulation.setDeviceMetricsOverride', view);
         await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
+        // The draft from the picture before must not come back in this one.
+        await evaluate('localStorage.clear()');
         await open(`${BASE}${page}`);
-        await evaluate(`localStorage.clear(); document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(QUIET)} }))`);
+        await evaluate(`document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(QUIET)} }))`);
         if (before) await evaluate(before);
         await sleep(300);
 
