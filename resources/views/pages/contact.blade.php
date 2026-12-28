@@ -45,6 +45,7 @@
     <x-auth-card title="Contact us">
         <form method="POST" action="{{ route('contact.send') }}" class="space-y-5" data-busy-submit>
             @csrf
+            <x-form.spam-trap />
             <div>
                 <x-form.label for="name">Name</x-form.label>
                 <x-form.input id="name" name="name" autocomplete="name" required class="min-h-12" />

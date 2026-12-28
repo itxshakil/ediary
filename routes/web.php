@@ -32,6 +32,7 @@ use App\Http\Controllers\SyncController;
 use App\Http\Controllers\UserDataController;
 use App\Http\Controllers\UsernameController;
 use App\Http\Controllers\WeeklyGoalController;
+use App\Http\Middleware\SpamTrap;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -55,7 +56,7 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:login');
 
     Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
-    Route::post('/register', [RegisterController::class, 'register'])->middleware('throttle:register');
+    Route::post('/register', [RegisterController::class, 'register'])->middleware(['throttle:register', SpamTrap::class]);
 
     Route::get('/password/reset', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
     Route::post('/password/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email')->middleware('throttle:password-reset');
@@ -80,7 +81,7 @@ Route::get('/password/change', [ChangePasswordController::class, 'showForm'])->m
 Route::post('/password/change', [ChangePasswordController::class, 'change'])->name('password.change')->middleware('auth');
 
 Route::get('/home', HomeController::class)->name('home')->middleware('auth');
-Route::post('/contact', [PageController::class, 'send'])->name('contact.send')->middleware('throttle:contact');
+Route::post('/contact', [PageController::class, 'send'])->name('contact.send')->middleware(['throttle:contact', SpamTrap::class]);
 
 Route::get('/search', [SearchController::class, 'show'])->name('search');
 

@@ -63,6 +63,7 @@
                 <form method="POST" action="{{ route('register') }}" class="mt-6 space-y-5" data-busy-submit>
                     @csrf
                     <input type="hidden" name="timezone" data-timezone />
+                    <x-form.spam-trap />
                     <x-form.email />
                     <x-form.password autocomplete="new-password" />
                     <div class="magnetic" data-magnetic>

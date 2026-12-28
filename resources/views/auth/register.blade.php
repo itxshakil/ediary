@@ -53,6 +53,7 @@
         <form method="POST" action="{{ route('register') }}" class="space-y-5" data-busy-submit>
             @csrf
             <input type="hidden" name="timezone" data-timezone />
+            <x-form.spam-trap />
             <x-form.email autofocus />
             <x-form.password autocomplete="new-password" />
             <x-button size="lg" type="submit" class="w-full">Create account</x-button>
