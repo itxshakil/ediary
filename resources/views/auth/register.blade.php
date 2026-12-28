@@ -59,7 +59,7 @@
         </form>
         <p class="mt-6 text-center text-gray-600 dark:text-gray-300">
             Already have an account?
-            <a href="{{ route('login') }}" class="text-primary-600 dark:text-primary-400 font-medium hover:underline"
+            <a href="{{ route('login') }}" class="font-medium text-primary-600 hover:underline dark:text-primary-400"
                 >Log in</a>
         </p>
     </x-auth-card>

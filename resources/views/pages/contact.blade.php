@@ -58,7 +58,7 @@
                     name="message"
                     rows="6"
                     required
-                    class="field auto-grow"
+                    class="auto-grow field"
                 >{{ old('message') }}</textarea>
                 <x-form.error name="message" />
             </div>

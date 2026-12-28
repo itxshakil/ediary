@@ -71,7 +71,7 @@
                     </p>
                     <a
                         href="/faq"
-                        class="text-primary-600 dark:text-primary-400 flex items-center gap-1 text-sm font-semibold hover:underline"
+                        class="flex items-center gap-1 text-sm font-semibold text-primary-600 hover:underline dark:text-primary-400"
                     >
                         View FAQ
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
@@ -86,7 +86,7 @@
                     </p>
                     <a
                         href="/about"
-                        class="text-primary-600 dark:text-primary-400 flex items-center gap-1 text-sm font-semibold hover:underline"
+                        class="flex items-center gap-1 text-sm font-semibold text-primary-600 hover:underline dark:text-primary-400"
                     >
                         Read Our Story
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>

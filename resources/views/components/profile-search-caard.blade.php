@@ -19,7 +19,7 @@
                 <div class="flex flex-col items-start justify-between gap-4 md:flex-row">
                     <div class="flex-1">
                         <a href="{{ route('profile.show', $user->username) }}" class="group/name block">
-                            <h3 class="group-hover/name:text-primary-600 dark:group-hover/name:text-primary-400 text-lg font-semibold text-gray-900 transition-colors dark:text-white">
+                            <h3 class="text-lg font-semibold text-gray-900 transition-colors group-hover/name:text-primary-600 dark:text-white dark:group-hover/name:text-primary-400">
                                 {{ $user->profile->name }}
                             </h3>
                         </a>

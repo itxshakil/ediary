@@ -20,16 +20,16 @@
             Saving takes a free account. Already have one?
             <a
                 href="{{ route('login', ['next' => route('diary.create', absolute: false)]) }}"
-                class="text-primary-600 dark:text-primary-400 underline"
+                class="text-primary-600 underline dark:text-primary-400"
             >Log in</a>
         </p>
 
         <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
             Not sure what to write? See some
-            <a href="{{ url('blogs/diary-entry-examples') }}" class="text-primary-600 dark:text-primary-400 underline"
+            <a href="{{ url('blogs/diary-entry-examples') }}" class="text-primary-600 underline dark:text-primary-400"
                 >diary entry examples</a>
             or pick a
-            <a href="{{ url('journal-prompts') }}" class="text-primary-600 dark:text-primary-400 underline"
+            <a href="{{ url('journal-prompts') }}" class="text-primary-600 underline dark:text-primary-400"
                 >journal prompt</a
             >.
         </p>

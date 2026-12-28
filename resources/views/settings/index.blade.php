@@ -44,7 +44,7 @@
                                     title="5 to 25 letters, numbers, dashes or underscores"
                                     autocomplete="username"
                                     spellcheck="false"
-                                    class="field min-h-11"
+                                    class="min-h-11 field"
                                     @error('username') aria-invalid="true" @enderror
                                 />
                                 <x-form.error name="username" />
@@ -71,7 +71,7 @@
                                     value="{{ old('email') }}"
                                     required
                                     autocomplete="email"
-                                    class="field min-h-11"
+                                    class="min-h-11 field"
                                     @error('email') aria-invalid="true" @enderror
                                 />
                                 <x-form.error name="email" />
@@ -85,7 +85,7 @@
                                         name="password"
                                         required
                                         autocomplete="current-password"
-                                        class="field min-h-11 pr-12"
+                                        class="min-h-11 field pr-12"
                                         @error('password') aria-invalid="true" @enderror
                                     />
                                     <x-form.password-toggle for="email-password" />
@@ -136,7 +136,7 @@
                             @method('PUT')
                             <div class="flex-1">
                                 <label for="weekly_goal" class="sr-only">Days a week</label>
-                                <select id="weekly_goal" name="weekly_goal" class="field select-rich min-h-11">
+                                <select id="weekly_goal" name="weekly_goal" class="select-rich min-h-11 field">
                                     @foreach (range(1, 7) as $days)
                                         <option
                                             value="{{ $days }}"
@@ -195,7 +195,7 @@
                             </label>
                             <div>
                                 <x-form.label for="timezone">Timezone</x-form.label>
-                                <select id="timezone" name="timezone" class="field min-h-11">
+                                <select id="timezone" name="timezone" class="min-h-11 field">
                                     @foreach ($zones as $option)
                                         <option value="{{ $option }}" @selected($zone === $option)>
                                             {{ str_replace('_', ' ', $option) }}

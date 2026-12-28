@@ -82,7 +82,7 @@
                     required
                     maxlength="255"
                     autocomplete="off"
-                    class="field min-h-11"
+                    class="min-h-11 field"
                 />
             </div>
             <x-button type="submit"><x-icon name="key" /> Add a passkey</x-button>

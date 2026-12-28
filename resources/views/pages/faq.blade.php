@@ -84,7 +84,7 @@
                 </h1>
                 <p class="mx-auto max-w-2xl text-xl text-gray-600 dark:text-gray-400">
                     Everything you need to know about Ediary. Can't find the answer you're looking for?
-                    <a href="/contact" class="text-primary-600 dark:text-primary-400 hover:underline"
+                    <a href="/contact" class="text-primary-600 hover:underline dark:text-primary-400"
                         >Contact our support team</a
                     >.
                 </p>
@@ -114,7 +114,7 @@
                             Just sign up with your email address and a password.
                             <a
                                 href="/register"
-                                class="text-primary-600 dark:text-primary-400 font-semibold hover:underline"
+                                class="font-semibold text-primary-600 hover:underline dark:text-primary-400"
                             >Sign up here</a>
                             and start writing instantly. No complicated setup required.
                         </p>
@@ -129,7 +129,7 @@
                             Export your entries in
                             <a
                                 href="{{ url('/settings') }}"
-                                class="text-primary-600 dark:text-primary-400 font-semibold hover:underline"
+                                class="font-semibold text-primary-600 hover:underline dark:text-primary-400"
                             >Settings</a>
                             and print the file, or print any page from your browser.
                         </p>
@@ -144,7 +144,7 @@
                             All entries are private by default and visible only to you after you
                             <a
                                 href="/login"
-                                class="text-primary-600 dark:text-primary-400 font-semibold hover:underline"
+                                class="font-semibold text-primary-600 hover:underline dark:text-primary-400"
                                 >log in</a
                             >. We take your privacy seriously and ensure that your personal space remains truly yours.
                         </p>
@@ -161,7 +161,7 @@
                             your data, and our
                             <a
                                 href="{{ url('/security') }}"
-                                class="text-primary-600 dark:text-primary-400 hover:underline"
+                                class="text-primary-600 hover:underline dark:text-primary-400"
                             >security page</a>
                             explains exactly how it works.
                         </p>
@@ -189,13 +189,13 @@
                             Yes. Add the connector address from your
                             <a
                                 href="{{ url('/settings') }}"
-                                class="text-primary-600 dark:text-primary-400 hover:underline"
+                                class="text-primary-600 hover:underline dark:text-primary-400"
                             >settings</a>
                             to an AI app that supports custom connectors (MCP), and it can add private entries for you.
                             It can only read your diary if you allow that separately.
                             <a
                                 href="{{ url('/security') }}#connected-apps"
-                                class="text-primary-600 dark:text-primary-400 hover:underline"
+                                class="text-primary-600 hover:underline dark:text-primary-400"
                                 >What that means for your privacy</a
                             >.
                         </p>

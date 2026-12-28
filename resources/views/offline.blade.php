@@ -13,7 +13,7 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="accent-primary-500 font-sans antialiased dark:bg-gray-900 dark:text-white" data-offline-page>
+<body class="font-sans antialiased accent-primary-500 dark:bg-gray-900 dark:text-white" data-offline-page>
     <main class="container mx-auto max-w-2xl px-4 py-8">
         <x-page-header title="You're offline" subtitle="Write now. It's added when you're back.">
             <x-slot:actions>

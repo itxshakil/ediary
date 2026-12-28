@@ -71,7 +71,7 @@
                 <button
                     type="button"
                     popovertarget="account-menu"
-                    class="account-button press flex size-11 cursor-pointer overflow-hidden rounded-full ring-1 ring-black/5 dark:ring-white/10"
+                    class="account-button flex size-11 press cursor-pointer overflow-hidden rounded-full ring-1 ring-black/5 dark:ring-white/10"
                     aria-label="Account menu"
                 >
                     <img src="{{ $user->profile->image }}" alt="" class="h-full w-full object-cover" />

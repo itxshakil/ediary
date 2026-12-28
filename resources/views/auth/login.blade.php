@@ -58,7 +58,7 @@
                     autocomplete="username webauthn"
                     autocapitalize="none"
                     spellcheck="false"
-                    class="field min-h-12"
+                    class="min-h-12 field"
                     @error('login') aria-invalid="true" @enderror
                 />
                 <x-form.error name="login" />
@@ -71,7 +71,7 @@
                 </label>
                 <a
                     href="{{ route('password.request') }}"
-                    class="text-primary-600 dark:text-primary-400 flex min-h-11 items-center font-medium hover:underline"
+                    class="flex min-h-11 items-center font-medium text-primary-600 hover:underline dark:text-primary-400"
                 >Forgot password?</a>
             </div>
             <x-button size="lg" type="submit" class="w-full">Log in</x-button>
@@ -81,7 +81,7 @@
         </x-button>
         <p class="mt-6 text-center text-gray-600 dark:text-gray-300">
             New here?
-            <a href="{{ route('register') }}" class="text-primary-600 dark:text-primary-400 font-medium hover:underline"
+            <a href="{{ route('register') }}" class="font-medium text-primary-600 hover:underline dark:text-primary-400"
                 >Create an account</a>
         </p>
     </x-auth-card>

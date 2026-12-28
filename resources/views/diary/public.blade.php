@@ -71,12 +71,12 @@
             @else
                 @php($next = ['next' => route('diary.public', $entry, absolute: false)])
                 <p class="mb-6 text-sm text-gray-500 dark:text-gray-400">
-                    <a href="{{ route('login', $next) }}" class="text-primary-600 dark:text-primary-400 hover:underline"
+                    <a href="{{ route('login', $next) }}" class="text-primary-600 hover:underline dark:text-primary-400"
                         >Log in</a>
                     or
                     <a
                         href="{{ route('register', $next) }}"
-                        class="text-primary-600 dark:text-primary-400 hover:underline"
+                        class="text-primary-600 hover:underline dark:text-primary-400"
                     >create a free diary</a>
                     to comment.
                 </p>

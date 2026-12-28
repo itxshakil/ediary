@@ -83,7 +83,7 @@
 </head>
 
 <body
-    class="accent-primary-500 font-sans antialiased dark:bg-gray-900 dark:text-white"
+    class="font-sans antialiased accent-primary-500 dark:bg-gray-900 dark:text-white"
     @auth data-signed-in="{{ auth()->id() }}" @endauth
     @session('account_deleted') data-account-deleted="{{ $value }}" @endsession
     @session('entry_saved') data-entry-saved="{{ $value }}" @endsession
@@ -107,7 +107,7 @@
                 <a
                     href="{{ route('diary.create') }}"
                     data-track="floating_add_clicked"
-                    class="bg-primary-600 hover:bg-primary-700 flex h-14 w-14 transform items-center justify-center rounded-full text-white shadow-md transition-all hover:scale-105 active:scale-95"
+                    class="flex h-14 w-14 transform items-center justify-center rounded-full bg-primary-600 text-white shadow-md transition-all hover:scale-105 hover:bg-primary-700 active:scale-95"
                     title="Write an entry"
                     aria-label="Write an entry"
                 >

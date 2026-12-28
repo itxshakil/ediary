@@ -24,7 +24,7 @@
             value="{{ $text('q') }}"
             placeholder="Search your entries"
             enterkeyhint="search"
-            class="field min-h-12 pr-4 pl-12"
+            class="min-h-12 field pr-4 pl-12"
         />
     </div>
 
@@ -39,7 +39,7 @@
                 @foreach ($selects as $name => [$label, $options])
                     <div>
                         <x-form.label for="filter-{{ $name }}">{{ $label }}</x-form.label>
-                        <select id="filter-{{ $name }}" name="{{ $name }}" class="field select-rich min-h-11">
+                        <select id="filter-{{ $name }}" name="{{ $name }}" class="select-rich min-h-11 field">
                             @foreach ($options as $value => $option)
                                 <option value="{{ $value }}" @selected($text($name) === $value)>{{ $option }}</option>
                             @endforeach
@@ -57,7 +57,7 @@
                             type="date"
                             name="{{ $name }}"
                             value="{{ $text($name) }}"
-                            class="field min-h-11"
+                            class="min-h-11 field"
                         />
                     </div>
                 @endforeach

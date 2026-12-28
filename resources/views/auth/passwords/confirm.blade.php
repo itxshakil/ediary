@@ -14,7 +14,7 @@
         @endif
         <a
             href="{{ route('password.request') }}"
-            class="text-primary-600 dark:text-primary-400 mt-4 inline-flex min-h-11 items-center font-medium hover:underline"
+            class="mt-4 inline-flex min-h-11 items-center font-medium text-primary-600 hover:underline dark:text-primary-400"
         >Forgot password?</a>
     </x-auth-card>
 @endsection

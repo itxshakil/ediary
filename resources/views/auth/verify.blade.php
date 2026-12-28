@@ -57,7 +57,7 @@
             <x-button size="lg" type="submit" class="w-full">Send the link again</x-button>
         </form>
         <details class="mt-6" @if ($errors->hasAny('email', 'password')) open @endif>
-            <summary class="text-primary-600 dark:text-primary-400 flex min-h-11 cursor-pointer items-center font-medium">
+            <summary class="flex min-h-11 cursor-pointer items-center font-medium text-primary-600 dark:text-primary-400">
                 Wrong email address?
             </summary>
             <form method="POST" action="{{ route('verification.email') }}" class="mt-3 space-y-5" data-busy-submit>
@@ -70,7 +70,7 @@
         </details>
         <a
             href="{{ url('/contact') }}"
-            class="text-primary-600 dark:text-primary-400 mt-2 flex min-h-11 items-center font-medium hover:underline"
+            class="mt-2 flex min-h-11 items-center font-medium text-primary-600 hover:underline dark:text-primary-400"
         >Contact support</a>
     </x-auth-card>
 @endsection

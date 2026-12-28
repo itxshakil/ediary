@@ -7,7 +7,7 @@
         id="dictate-{{ $target }}"
         data-dictate-target="{{ $target }}"
         aria-pressed="false"
-        class="chip dictate-button"
+        class="dictate-button chip"
     >
         <x-icon name="mic" class="size-4" />
         <span data-dictate-label>Dictate</span>

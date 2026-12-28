@@ -2,7 +2,7 @@
 
 <div {{ $attributes->class(['rounded-2xl bg-gray-50 px-6 py-12 text-center dark:bg-gray-800/60']) }}>
     <div
-        class="bg-primary-50 text-primary-600 dark:bg-primary-900/30 dark:text-primary-400 mx-auto mb-4 grid size-12 place-items-center rounded-full"
+        class="mx-auto mb-4 grid size-12 place-items-center rounded-full bg-primary-50 text-primary-600 dark:bg-primary-900/30 dark:text-primary-400"
         aria-hidden="true"
     >
         @isset($icon)

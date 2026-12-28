@@ -46,7 +46,7 @@
                 <h1 class="text-4xl leading-tight font-bold sm:text-5xl lg:text-6xl">
                     A private online diary that works offline
                 </h1>
-                <p class="text-primary-100 mt-5 text-lg sm:text-xl">
+                <p class="mt-5 text-lg text-primary-100 sm:text-xl">
                     Unlimited entries, encrypted at rest and private by default. Free, with nothing but an email.
                 </p>
                 <a
@@ -71,7 +71,7 @@
                 </form>
                 <p class="mt-5 text-center text-gray-600 dark:text-gray-300">
                     Already have an account?
-                    <a href="{{ route('login') }}" class="text-primary-600 dark:text-primary-400 font-medium underline"
+                    <a href="{{ route('login') }}" class="font-medium text-primary-600 underline dark:text-primary-400"
                         >Log in</a>
                 </p>
             </div>
@@ -82,28 +82,28 @@
         <h2 class="text-3xl font-bold">What you get</h2>
         <div class="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             <div class="reveal">
-                <x-icon name="lock" class="text-primary-600 dark:text-primary-400 size-8" />
+                <x-icon name="lock" class="size-8 text-primary-600 dark:text-primary-400" />
                 <h3 class="mt-3 text-xl font-semibold">Private</h3>
                 <p class="mt-2 text-gray-600 dark:text-gray-300">
                     Entries are encrypted at rest with AES-256, and only you can read them unless you share one.
                 </p>
             </div>
             <div class="reveal">
-                <x-icon name="cloud" class="text-primary-600 dark:text-primary-400 size-8" />
+                <x-icon name="cloud" class="size-8 text-primary-600 dark:text-primary-400" />
                 <h3 class="mt-3 text-xl font-semibold">Offline</h3>
                 <p class="mt-2 text-gray-600 dark:text-gray-300">
                     Write without a connection. Your entries sync when you are back online.
                 </p>
             </div>
             <div class="reveal">
-                <x-icon name="phone" class="text-primary-600 dark:text-primary-400 size-8" />
+                <x-icon name="phone" class="size-8 text-primary-600 dark:text-primary-400" />
                 <h3 class="mt-3 text-xl font-semibold">On your home screen</h3>
                 <p class="mt-2 text-gray-600 dark:text-gray-300">
                     Install it on your phone or computer and it opens like any other app.
                 </p>
             </div>
             <div class="reveal">
-                <x-icon name="download" class="text-primary-600 dark:text-primary-400 size-8" />
+                <x-icon name="download" class="size-8 text-primary-600 dark:text-primary-400" />
                 <h3 class="mt-3 text-xl font-semibold">Yours to keep</h3>
                 <p class="mt-2 text-gray-600 dark:text-gray-300">
                     Export everything whenever you like. No ads, no data selling, and the code is open source.

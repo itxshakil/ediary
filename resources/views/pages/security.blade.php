@@ -31,7 +31,7 @@
                             Our code is public on
                             <a
                                 href="https://github.com/itxshakil/ediary"
-                                class="text-primary-600 dark:text-primary-400 hover:underline"
+                                class="text-primary-600 hover:underline dark:text-primary-400"
                                 rel="noopener"
                                 >GitHub</a
                             >, so anyone can check how it works.
@@ -128,11 +128,11 @@
                 <h2 class="mb-8 text-3xl font-bold text-gray-900 dark:text-white">Your Data, Your Control</h2>
                 <p class="mb-6 leading-relaxed">
                     You can export all of your entries at any time, or
-                    <a href="{{ url('/request-data') }}" class="text-primary-600 dark:text-primary-400 hover:underline"
+                    <a href="{{ url('/request-data') }}" class="text-primary-600 hover:underline dark:text-primary-400"
                         >download everything we hold about you</a
                     >. You can also delete your account in Settings, which removes all of it for good. If you find a
                     security issue, please
-                    <a href="{{ url('/contact') }}" class="text-primary-600 dark:text-primary-400 hover:underline"
+                    <a href="{{ url('/contact') }}" class="text-primary-600 hover:underline dark:text-primary-400"
                         >contact us</a>
                     and we will respond quickly.
                 </p>
