@@ -119,7 +119,7 @@ final class AuthTest extends TestCase
     #[Test]
     public function guests_see_sign_up_on_every_screen_size(): void
     {
-        preg_match('#<a[^>]*href="' . preg_quote(route('register'), '#') . '"[^>]*>\s*Sign up#', (string) $this->get('/about')->getContent(), $signUp);
+        preg_match('#<a[^>]*href="' . preg_quote(route('register'), '#') . '"[^>]*>\s*(?:<span[^>]*>\s*)?Sign up#', (string) $this->get('/about')->getContent(), $signUp);
 
         $this->assertNotEmpty($signUp, 'The navbar should link to sign up.');
         $this->assertStringNotContainsString('hidden', $signUp[0]);

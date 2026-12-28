@@ -26,7 +26,9 @@
 @endphp
 
 @if ($href)
-    <a href="{{ $href }}" {{ $attributes->class($classes) }}>{{ $slot }}</a>
+    <a href="{{ $href }}" {{ $attributes->class($classes) }}>
+        <span class="inline-flex items-center gap-2">{{ $slot }}</span>
+    </a>
 @else
     <button type="{{ $type }}" @disabled($disabled) {{ $attributes->class($classes) }}>
         <span class="inline-flex items-center gap-2">{{ $slot }}</span>

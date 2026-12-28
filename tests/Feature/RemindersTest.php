@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Diary;
 use App\Enums\ReminderKind;
 use App\Mail\Reminder;
+use App\Support\Timezone;
 use App\User;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -242,7 +243,21 @@ final class RemindersTest extends TestCase
     {
         $user = $this->writer(lastWroteDaysAgo: 1, timezone: 'Asia/Calcutta');
 
-        $this->actingAs($user)->get('/settings')->assertSeeHtml('<option value="Asia/Calcutta" selected');
+        // Its current name, where the server doesn't know the old one any more.
+        $this->actingAs($user)->get('/settings')->assertSeeHtml('<option value="' . Timezone::usable('Asia/Calcutta') . '" selected');
+    }
+
+    #[Test]
+    public function an_account_with_a_timezone_the_server_dropped_still_works(): void
+    {
+        foreach (['VST' => 'Asia/Ho_Chi_Minh', 'Nowhere/Land' => config('app.user_timezone')] as $stored => $used) {
+            $user = $this->writer(lastWroteDaysAgo: 1, timezone: $stored);
+            $this->assertSame($used, $user->localTimezone());
+
+            foreach (['/home', '/settings', '/diary/stats'] as $page) {
+                $this->actingAs($user)->get($page)->assertOk();
+            }
+        }
     }
 
     #[Test]

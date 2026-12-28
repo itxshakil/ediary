@@ -64,6 +64,17 @@ final class SettingTest extends TestCase
     }
 
     #[Test]
+    public function an_export_is_named_after_the_writers_own_day(): void
+    {
+        $this->travelTo('2026-10-20 20:00');
+        $this->actingAs(User::factory()->create(['timezone' => 'Asia/Kolkata']));
+
+        foreach (['/settings', route('account.delete')] as $page) {
+            $this->get($page)->assertOk()->assertSeeHtml('data-save-as="ediary-2026-10-21.csv"')->assertSeeHtml('data-save-as="ediary-2026-10-21.json"');
+        }
+    }
+
+    #[Test]
     public function an_export_can_be_imported_from_settings(): void
     {
         $this->actingAs(User::factory()->create())->get('/settings')

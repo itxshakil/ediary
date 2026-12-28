@@ -116,7 +116,7 @@ final class User extends Authenticatable implements MustVerifyEmail, OAuthentica
      */
     public function localTimezone(): string
     {
-        return $this->timezone ?? config('app.user_timezone');
+        return Timezone::usable($this->timezone) ?? config('app.user_timezone');
     }
 
     /**

@@ -1,6 +1,9 @@
 @extends('layouts.app')
 @section('robots', 'noindex, nofollow')
 @section('title', 'Delete your account')
+@php
+    $today = auth()->user()->localDay()->toDateString();
+@endphp
 @section('content')
     <div class="container mx-auto max-w-xl px-4 py-8">
         <x-page-header title="Delete your account" subtitle="Everything goes for good, on every device." />
@@ -9,10 +12,16 @@
             <x-card>
                 <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Keep a copy first</h2>
                 <div class="mt-4 flex flex-wrap gap-3">
-                    <x-button variant="secondary" href="{{ route('diary.export', ['format' => 'csv']) }}"
-                        >Export as CSV</x-button>
-                    <x-button variant="secondary" href="{{ route('diary.export', ['format' => 'json']) }}"
-                        >Export as JSON</x-button>
+                    <x-button
+                        variant="secondary"
+                        href="{{ route('diary.export', ['format' => 'csv']) }}"
+                        data-save-as="ediary-{{ $today }}.csv"
+                    >Export as CSV</x-button>
+                    <x-button
+                        variant="secondary"
+                        href="{{ route('diary.export', ['format' => 'json']) }}"
+                        data-save-as="ediary-{{ $today }}.json"
+                    >Export as JSON</x-button>
                 </div>
             </x-card>
 

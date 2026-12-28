@@ -6,6 +6,7 @@ namespace App\Support;
 
 use DateTimeZone;
 use Exception;
+use IntlTimeZone;
 
 final class Timezone
 {
@@ -19,16 +20,23 @@ final class Timezone
     {
         return once(static fn (): array => array_values(array_filter(
             DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC),
-            static function (string $zone): bool {
-                try {
-                    new DateTimeZone($zone);
-
-                    return true;
-                } catch (Exception) {
-                    return false;
-                }
-            },
+            self::exists(...),
         )));
+    }
+
+    /**
+     * The zone under a name this server can use, or null when there is none. An account can hold an old
+     * name, such as Asia/Calcutta, that some Linux systems no longer have.
+     */
+    public static function usable(?string $zone): ?string
+    {
+        if ($zone === null || self::exists($zone)) {
+            return $zone;
+        }
+
+        $current = class_exists(IntlTimeZone::class) ? IntlTimeZone::getIanaID($zone) : false;
+
+        return is_string($current) && self::exists($current) ? $current : null;
     }
 
     /**
@@ -40,5 +48,16 @@ final class Timezone
         return is_string($value) && in_array($value, self::identifiers(), strict: true)
             ? $value
             : null;
+    }
+
+    private static function exists(string $zone): bool
+    {
+        try {
+            new DateTimeZone($zone);
+
+            return true;
+        } catch (Exception) {
+            return false;
+        }
     }
 }

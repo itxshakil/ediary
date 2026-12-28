@@ -7,6 +7,7 @@
     $zones = collect(DateTimeZone::listIdentifiers())->push($zone)->unique()->sort();
     $goal = fn (int $days): string => $days === 7 ? 'Every day' : $days . ' ' . Str::plural('day', $days) . ' a week';
     $remindAt = (int) old('reminder_hour', $user->reminderHour());
+    $today = $user->localDay()->toDateString();
     $clock = fn (int $hour): string => now()->setTime($hour, 0)->format('g a');
     $group = 'divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:divide-gray-700/60 dark:border-gray-700 dark:bg-gray-800';
 @endphp
@@ -236,11 +237,21 @@
                 <div class="{{ $group }}">
                     <x-settings-row icon="download" title="Export your entries">
                         <div class="flex flex-wrap gap-3">
-                            <x-button variant="secondary" href="{{ route('diary.export', ['format' => 'csv']) }}"
-                                >Export as CSV</x-button>
-                            <x-button variant="secondary" href="{{ route('diary.export', ['format' => 'json']) }}"
-                                >Export as JSON</x-button>
-                            <x-button variant="ghost" href="{{ url('/request-data') }}">Download all my data</x-button>
+                            <x-button
+                                variant="secondary"
+                                href="{{ route('diary.export', ['format' => 'csv']) }}"
+                                data-save-as="ediary-{{ $today }}.csv"
+                            >Export as CSV</x-button>
+                            <x-button
+                                variant="secondary"
+                                href="{{ route('diary.export', ['format' => 'json']) }}"
+                                data-save-as="ediary-{{ $today }}.json"
+                            >Export as JSON</x-button>
+                            <x-button
+                                variant="ghost"
+                                href="{{ url('/request-data') }}"
+                                data-save-as="ediary-account-{{ $today }}.json"
+                            >Download all my data</x-button>
                         </div>
                     </x-settings-row>
                     <x-settings-row icon="upload" title="Import entries" :open="$errors->has('backup')">
