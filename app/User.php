@@ -171,6 +171,7 @@ final class User extends Authenticatable implements MustVerifyEmail, OAuthentica
     {
         return [
             'email_verified_at' => 'datetime',
+            'unverified_warned_at' => 'datetime',
             'last_reminder_sent_at' => 'datetime',
             'reminders_enabled' => 'boolean',
             'weekly_goal' => 'integer',

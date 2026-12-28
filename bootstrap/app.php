@@ -39,6 +39,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withSchedule(function (Schedule $schedule): void {
         // Each run reaches the people for whom it is now the hour they chose, wherever they are.
         $schedule->command('diary:send-reminders')->everyThirtyMinutes();
+        $schedule->command('accounts:warn-unverified')->dailyAt('05:00');
         $schedule->command('passport:purge')->daily();
         $schedule->command('apps:prune')->daily();
         // Backups someone chose but never confirmed.
