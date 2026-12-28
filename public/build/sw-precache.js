@@ -1,7 +1,7 @@
 self.__EDIARY_BUILD = {
-    "version": "f587f1f2bd50",
+    "version": "76ff080a643e",
     "assets": [
-        "/build/assets/app-CpUui2kA.css",
+        "/build/assets/app-B7lDTboI.css",
         "/build/assets/app-hcR7UaNB.js"
     ]
 };
