@@ -1,5 +1,5 @@
-{{-- "Need an idea?" for an entry form. Behaviour lives in resources/js/modules/writing-prompt.js. --}}
-@props(['title' => 'title', 'entry' => 'entry'])
+{{-- An idea to write about, for the entry form. Behaviour lives in resources/js/modules/writing-prompt.js. --}}
+@props(['id', 'title' => 'title', 'entry' => 'entry'])
 
 @php
     $prompts = config('prompts.daily');
@@ -8,18 +8,21 @@
 @endphp
 
 <div
-    {{ $attributes->class(['flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-primary-50/70 px-4 py-3 text-sm dark:bg-primary-900/20']) }}
+    id="{{ $id }}"
+    popover
+    class="sheet"
     data-writing-prompt
     data-prompts='@json($prompts)'
     data-index="{{ $index }}"
     data-title-field="{{ $title }}"
     data-entry-field="{{ $entry }}"
 >
-    <span class="text-primary-700 dark:text-primary-300 font-semibold">Need an idea?</span>
-    <span class="min-w-0 flex-1 text-gray-700 dark:text-gray-200" data-prompt-text>{{ $prompts[$index] }}</span>
-    <span class="flex shrink-0 items-center gap-2">
-        <x-button size="sm" variant="secondary" type="button" data-prompt-use>Use this prompt</x-button>
-        <x-button size="sm" variant="ghost" type="button" data-prompt-next aria-label="Show another prompt"
-            >Another</x-button>
-    </span>
+    <p class="text-sm font-semibold">Need an idea?</p>
+    <p class="mt-2 min-h-12 text-gray-700 dark:text-gray-200" data-prompt-text aria-live="polite">
+        {{ $prompts[$index] }}
+    </p>
+    <div class="mt-3 flex gap-2">
+        <x-button size="sm" variant="secondary" data-prompt-use>Use this prompt</x-button>
+        <x-button size="sm" variant="ghost" data-prompt-next>Show another</x-button>
+    </div>
 </div>

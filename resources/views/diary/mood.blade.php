@@ -1,11 +1,8 @@
 @extends('layouts.app')
-@section('title', $mood->label() . ' Entries')
+@section('title', $mood->label() . ' entries')
 @section('content')
-    <div class="container mx-auto max-w-6xl px-4 py-8">
-        <x-page-header
-            :title="$mood->emoji() . ' ' . $mood->label()"
-            :subtitle="trans_choice('{1} 1 entry|[0,*] :count entries', $entries->total()) . ' where you felt ' . mb_strtolower($mood->label()) . ', newest first.'"
-        >
+    <div class="container mx-auto max-w-4xl px-4 py-6 sm:py-8">
+        <x-page-header :title="$mood->emoji() . ' ' . $mood->label()">
             <x-slot:actions>
                 <x-button variant="secondary" href="{{ url('/diaries') }}">All entries</x-button>
             </x-slot:actions>
@@ -15,10 +12,11 @@
             @forelse ($entries as $entry)
                 <x-diary-card :entry="$entry" />
             @empty
-                <x-empty-state
-                    :title="'No ' . mb_strtolower($mood->label()) . ' entries yet'"
-                    body="Pick a mood when you write an entry and you'll be able to look back on it here."
-                />
+                <x-empty-state :title="'No ' . mb_strtolower($mood->label()) . ' entries yet'">
+                    <x-slot:action>
+                        <x-button href="{{ route('diary.create') }}">Write an entry</x-button>
+                    </x-slot:action>
+                </x-empty-state>
             @endforelse
         </div>
 

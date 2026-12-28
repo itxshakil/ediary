@@ -90,21 +90,15 @@ final class DiaryAnalyticsService
     public function stats(User $user, EloquentCollection $entries): array
     {
         $timezone = $user->localTimezone();
-        $today = $user->localDay();
         $totalEntries = $entries->count();
         $totalWords = $entries->sum(fn ($entry): int => str_word_count((string) $entry->entry));
         $streak = $this->streak($user);
 
         return [
             'total_entries' => $totalEntries,
-            'entries_this_month' => $entries->where('created_at', '>=', $today->startOfMonth())->count(),
             'total_words' => $totalWords,
-            'avg_words_per_entry' => $totalEntries > 0 ? (int) round($totalWords / $totalEntries) : 0,
             'active_days' => count($this->heatmapData($entries, $timezone)),
-            'days_since_start' => $entries->isNotEmpty()
-                ? (int) $entries->sortBy('created_at')->first()->writtenAt($timezone)->startOfDay()->diffInDays($today)
-                : 0,
-            'longest_entry' => $entries->max(fn ($entry): int => str_word_count((string) $entry->entry)),
+            'longest_streak' => $streak['longest'],
             'mood_distribution' => $entries->whereNotNull('mood')
                 ->groupBy('mood')
                 ->map(fn (Collection $group): int => $group->count())

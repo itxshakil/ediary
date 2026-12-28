@@ -3,9 +3,8 @@
 @section('title', 'Something went wrong')
 @section('tone', 'danger')
 @section('code', '500')
-@section('eyebrow', "We've been notified")
-@section('heading', 'A page tore loose')
-@section('description', "Something broke on our end, not yours. It's already been logged, and we're on it.")
+@section('heading', 'Something went wrong')
+@section('description', 'This is on our side and has been reported. Please try again in a few minutes.')
 
 @section('actions')
     <a href="{{ url('/') }}" class="error-btn error-btn-primary">Go home</a>

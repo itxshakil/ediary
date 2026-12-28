@@ -18,9 +18,13 @@ function setupTagEditor(editor) {
     const list = editor.querySelector('[data-tag-list]');
     const input = editor.querySelector('[data-tag-input]');
     const field = editor.querySelector('[data-tag-field]');
+    const saved = field.value;
     const chips = new Map();
 
-    const sync = () => (field.value = [...chips.keys()].join(','));
+    const sync = () => {
+        field.value = [...chips.keys()].join(', ');
+        field.dispatchEvent(new Event('change', { bubbles: true }));
+    };
 
     const remove = (tag) => {
         const chip = chips.get(tag);
@@ -58,16 +62,24 @@ function setupTagEditor(editor) {
     };
 
     input.addEventListener('keydown', (event) => {
-        if (event.key !== 'Enter') return;
+        if (event.key !== 'Enter' && event.key !== ',') return;
         event.preventDefault();
         add(input.value);
     });
+    // A tag typed but not entered still counts.
+    input.addEventListener('blur', () => add(input.value));
     editor.querySelectorAll('[data-tag]').forEach((button) => button.addEventListener('click', () => add(button.dataset.tag)));
     form.addEventListener('entry-form:reset', () => {
         chips.clear();
         list.replaceChildren();
         sync();
     });
+
+    // The plain field works without this script; from here on the chips fill it.
+    field.type = 'hidden';
+    editor.querySelector('[data-tag-ui]').hidden = false;
+    editor.querySelector('[data-tag-label]').htmlFor = input.id;
+    saved.split(',').forEach(add);
 }
 
 export function initTagEditors() {

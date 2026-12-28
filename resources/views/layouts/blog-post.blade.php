@@ -72,9 +72,7 @@
 
                 @if ($author)
                     <aside class="mt-12 rounded-2xl border border-gray-100 bg-gray-50 p-6 dark:border-gray-700 dark:bg-gray-800/60">
-                        <p class="text-sm font-semibold tracking-wide text-gray-500 uppercase dark:text-gray-400">
-                            About the author
-                        </p>
+                        <p class="text-sm font-semibold text-gray-500 dark:text-gray-400">About the author</p>
                         <p class="mt-2 text-lg font-semibold text-gray-900 dark:text-white">
                             <a
                                 href="{{ $author['url'] }}"

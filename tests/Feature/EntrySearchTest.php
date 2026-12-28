@@ -50,8 +50,8 @@ final class EntrySearchTest extends TestCase
     {
         $this->entry('Anything');
 
-        $this->search([])->assertSeeHtml('<details class="search-filters" >');
-        $this->search(['mood' => 'happy'])->assertSeeHtml('<details class="search-filters" open>');
+        $this->search([])->assertSeeHtml('<details class="search-filters mt-2" >');
+        $this->search(['mood' => 'happy'])->assertSeeHtml('<details class="search-filters mt-2" open>');
     }
 
     #[Test]

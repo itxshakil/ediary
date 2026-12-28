@@ -34,22 +34,19 @@
 @section('description', mb_trim($profile->name . "'s profile on Ediary. " . $profile->bio))
 
 @section('content')
-    <div class="min-h-screen bg-linear-to-br from-gray-50/80 to-gray-100 dark:from-gray-900/80 dark:to-gray-800">
+    <div>
         <div class="container mx-auto px-4 py-8 sm:px-6 lg:px-8">
             <div class="mx-auto max-w-4xl">
                 <div class="shadow-card overflow-hidden rounded-2xl border border-gray-200/70 bg-white/90 dark:border-gray-700/60 dark:bg-gray-800/70">
-                    {{-- Cover --}}
-                    <div class="from-primary-500 h-32 bg-gradient-to-r via-purple-500 to-pink-500"></div>
-
                     <div class="p-6 sm:p-8">
                         <div class="flex flex-col gap-6 sm:flex-row">
                             {{-- Avatar --}}
-                            <div class="-mt-16 flex-shrink-0 sm:-mt-20">
+                            <div class="flex-shrink-0">
                                 <div
                                     class="relative w-fit"
                                     @can('update', $profile) data-avatar-url="{{ url('/api/users/' . $profile->user->username . '/avatar') }}" @endcan
                                 >
-                                    <div class="avatar-skeleton h-32 w-32 rounded-full border-4 border-white shadow-xl sm:h-40 sm:w-40 dark:border-gray-800">
+                                    <div class="avatar-skeleton size-28 rounded-full sm:size-32">
                                         <img
                                             src="{{ $profile->image }}"
                                             alt="Profile picture of {{ $profile->user->username }}"
@@ -58,7 +55,7 @@
                                     </div>
 
                                     @can('update', $profile)
-                                        <label class="press bg-primary-600 hover:bg-primary-700 has-focus-visible:outline-primary-500 absolute right-2 bottom-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full shadow-lg has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
+                                        <label class="press bg-primary-600 hover:bg-primary-700 has-focus-visible:outline-primary-500 absolute -right-1 -bottom-1 flex size-11 cursor-pointer items-center justify-center rounded-full has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
                                             <span class="sr-only">Change profile picture</span>
                                             <svg aria-hidden="true" class="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
@@ -86,7 +83,8 @@
                                                 </h1>
 
                                                 @can('update', $profile)
-                                                    <x-button data-profile-edit-button> Edit Profile </x-button>
+                                                    <x-button variant="secondary" data-profile-edit-button
+                                                        ><x-icon name="edit" class="size-4" /> Edit profile</x-button>
                                                 @endcan
                                             </div>
 
@@ -126,10 +124,10 @@
 
                                             <p
                                                 data-profile-bio
-                                                data-empty="No bio yet."
+                                                data-empty=""
                                                 class="mt-4 text-sm leading-relaxed text-gray-700 dark:text-gray-300"
                                             >
-                                                {{ $profile->bio ?: 'No bio yet.' }}
+                                                {{ $profile->bio }}
                                             </p>
                                         </div>
 

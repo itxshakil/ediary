@@ -68,7 +68,7 @@ final class WeeklyGoalTest extends TestCase
         $this->assertSame(5, $user->fresh()->weekly_goal);
 
         $this->actingAs($user)->put('/settings/goal', ['weekly_goal' => 8])->assertSessionHasErrors('weekly_goal');
-        $this->actingAs($user)->get('/home')->assertSee('0 of 5 days')->assertSee('5 more days to reach your weekly goal');
+        $this->actingAs($user)->get('/home')->assertSee('0 of 5 days');
     }
 
     /**

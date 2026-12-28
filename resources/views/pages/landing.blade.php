@@ -10,16 +10,16 @@
 
 @section('content')
     <div class="bg-white dark:bg-gray-900">
-        <x-page-hero :title="$page['title']" :subtitle="$page['subtitle']" :eyebrow="$page['eyebrow']">
+        <x-page-hero :title="$page['title']" :subtitle="$page['subtitle']">
             @auth
                 <a
                     href="{{ route('diary.create') }}"
-                    class="text-primary-700 hover:bg-primary-50 inline-block rounded-xl bg-white px-8 py-3 text-sm font-bold uppercase shadow-md transition"
+                    class="text-primary-700 hover:bg-primary-50 inline-block rounded-full bg-white px-8 py-3 font-semibold transition"
                 >Write an entry</a>
             @else
                 <a
                     href="{{ route('register') }}"
-                    class="text-primary-700 hover:bg-primary-50 inline-block rounded-xl bg-white px-8 py-3 text-sm font-bold uppercase shadow-md transition"
+                    class="text-primary-700 hover:bg-primary-50 inline-block rounded-full bg-white px-8 py-3 font-semibold transition"
                 >{{ $page['cta'] }}</a>
                 <p class="text-primary-200 mt-4 text-sm">Free. Just an email, no name or phone number.</p>
             @endauth

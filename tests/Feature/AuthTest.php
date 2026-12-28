@@ -143,9 +143,9 @@ final class AuthTest extends TestCase
         $author = User::factory()->create(['username' => 'shared-author']);
         $diary = Diary::factory()->create(['user_id' => $author->id, 'privacy' => Privacy::Public]);
 
-        $this->get(route('diary.public', $diary))->assertSee('create a free diary')->assertSee('Start writing for free');
-        $this->get('/user/shared-author')->assertSee('Start writing for free');
-        $this->actingAs($author)->get(route('diary.public', $diary))->assertDontSee('Start writing for free');
+        $this->get(route('diary.public', $diary))->assertSee('create a free diary')->assertSee('Create account');
+        $this->get('/user/shared-author')->assertSee('Create account');
+        $this->actingAs($author)->get(route('diary.public', $diary))->assertDontSee('Create account');
     }
 
     #[Test]

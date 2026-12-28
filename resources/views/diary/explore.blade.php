@@ -2,11 +2,8 @@
 @section('title', 'Explore Public Diary Entries')
 @section('description', 'Read diary entries that Ediary writers have chosen to share publicly. Every entry is private by default, so these were shared on purpose.')
 @section('content')
-    <div class="container mx-auto max-w-6xl px-4 py-8">
-        <x-page-header
-            title="Explore"
-            subtitle="Entries people have chosen to share. Everything is private by default."
-        />
+    <div class="container mx-auto max-w-4xl px-4 py-6 sm:py-8">
+        <x-page-header title="Explore" subtitle="Entries people chose to share" />
 
         <div class="space-y-4">
             @forelse ($entries as $entry)

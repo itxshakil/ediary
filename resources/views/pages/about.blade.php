@@ -18,8 +18,8 @@
                     few truly private spaces left.
                 </p>
                 <p class="mb-6 leading-relaxed">
-                    We wanted to bring that classic experience into the digital world—making it accessible from anywhere
-                    while ensuring it remains as private as a locked book under your bed.
+                    We wanted to bring that classic experience into the digital world, making it accessible from
+                    anywhere while ensuring it remains as private as a locked book under your bed.
                 </p>
 
                 <div class="my-16 grid gap-12 md:grid-cols-2">

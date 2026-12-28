@@ -25,12 +25,9 @@ final readonly class HomeController
         return view('home', [
             'entries' => $user->diaries()->latest()->with('tags')->paginate(8),
             'streak' => $streak['current'],
-            'longestStreak' => $streak['longest'],
             'todayWritten' => $streak['todayWritten'],
             'week' => $this->diaryAnalyticsService->week($user),
-            'canLookBack' => $this->lookBackService->hasEnoughToSumUp($user),
             'memories' => $this->lookBackService->onThisDay($user),
-            'moodData' => $this->diaryAnalyticsService->moodData($user),
         ]);
     }
 }

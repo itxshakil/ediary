@@ -82,7 +82,8 @@ final class StreakTest extends TestCase
         $this->writeOn($user, '2026-10-20 09:00');
         $this->writeOn($user, '2026-10-19 09:00');
 
-        $this->actingAs($user)->get('/home')->assertViewHas('streak', 2)->assertViewHas('longestStreak', 2);
+        $this->actingAs($user)->get('/home')->assertViewHas('streak', 2);
+        $this->get('/diary/stats')->assertSeeTextInOrder(['Your longest run is', '2 days']);
     }
 
     private function writer(string $timezone = 'UTC'): User

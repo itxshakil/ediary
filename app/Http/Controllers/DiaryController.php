@@ -164,13 +164,17 @@ final class DiaryController extends Controller
         ]);
     }
 
-    public function stats(Request $request, DiaryAnalyticsService $service): Factory|View
+    public function stats(Request $request, DiaryAnalyticsService $service, LookBackService $lookBack): Factory|View
     {
         $user = $request->user();
         $entries = $user->diaries()->with('tags')->get();
         $stats = $service->stats($user, $entries);
 
-        return view('diary.stats', ['stats' => $stats]);
+        return view('diary.stats', [
+            'stats' => $stats,
+            'moodData' => $service->moodData($user),
+            'canLookBack' => $lookBack->hasEnoughToSumUp($user),
+        ]);
     }
 
     /**

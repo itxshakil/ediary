@@ -7,7 +7,7 @@ import { currentWriter } from './writer';
 
 function autoResize(textarea) {
     textarea.style.height = 'auto';
-    textarea.style.height = `${Math.max(textarea.scrollHeight, 120)}px`;
+    textarea.style.height = `${textarea.scrollHeight}px`;
 }
 
 /**

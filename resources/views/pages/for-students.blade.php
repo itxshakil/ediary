@@ -50,19 +50,18 @@
         <x-page-hero
             title="A private study journal that works offline"
             subtitle="Log what you studied, reflect on your research, and get exam stress out of your head. Free, unlimited, and private by default."
-            eyebrow="For students & researchers"
         >
             @auth
                 <a
                     href="{{ url('/home') }}"
-                    class="text-primary-700 hover:bg-primary-50 inline-block rounded-xl bg-white px-8 py-3 text-sm font-bold uppercase shadow-md transition"
+                    class="text-primary-700 hover:bg-primary-50 inline-block rounded-full bg-white px-8 py-3 font-semibold transition"
                 >
                     Start writing
                 </a>
             @else
                 <a
                     href="{{ route('register') }}"
-                    class="text-primary-700 hover:bg-primary-50 inline-block rounded-xl bg-white px-8 py-3 text-sm font-bold uppercase shadow-md transition"
+                    class="text-primary-700 hover:bg-primary-50 inline-block rounded-full bg-white px-8 py-3 font-semibold transition"
                 >
                     Create your free journal
                 </a>

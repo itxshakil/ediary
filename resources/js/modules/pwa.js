@@ -2,19 +2,10 @@ import { track } from './analytics.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 
-const COPY = {
-    A: {
-        title: 'Install Ediary 📓',
-        body: 'Write offline, faster access, private.',
-        cta: 'Install App',
-        icon: '/icons/android-icon-192x192.png',
-    },
-    B: {
-        title: 'Make Ediary your daily habit ✨',
-        body: 'Install it for one-tap writing, even offline.',
-        cta: 'Add to Home Screen',
-        icon: '/icons/android-icon-192x192.png',
-    },
+/** What the prompt says for each kind of offer; installing is what the page says by default. */
+const OFFERS = {
+    ios: { body: 'Tap Share, then Add to Home Screen.', action: '' },
+    reminder: { title: 'Get an evening reminder', body: 'A notification on this device.', action: 'Turn on' },
 };
 
 let deferredPrompt = null;
@@ -33,27 +24,6 @@ export function bannerFor({ ios, standalone, canInstall, canRemind }) {
 
 const currentBanner = () =>
     bannerFor({ ios: isIOS(), standalone: isStandalone(), canInstall: deferredPrompt !== null, canRemind: canRemind() });
-
-function trackVisits() {
-    const today = new Date().toISOString().slice(0, 10);
-    const visits = JSON.parse(localStorage.getItem('pwa:visit_days') || '[]');
-
-    if (!visits.includes(today)) {
-        visits.push(today);
-        localStorage.setItem('pwa:visit_days', JSON.stringify(visits));
-    }
-}
-
-function getVariant() {
-    let variant = localStorage.getItem('pwa:variant');
-
-    if (!variant) {
-        variant = Math.random() < 0.5 ? 'A' : 'B';
-        localStorage.setItem('pwa:variant', variant);
-    }
-
-    return variant;
-}
 
 /**
  * Asks the browser to wake the worker about once a day for an evening reminder (see
@@ -80,96 +50,35 @@ async function registerDailyReminder() {
     }
 }
 
-function applyCopy(kind) {
-    const copy = COPY[getVariant()];
-    const title = document.getElementById('pwa-banner-title');
-    const body = document.getElementById('pwa-banner-body');
-    const cta = document.getElementById('pwa-banner-cta');
-    const icon = document.getElementById('pwa-banner-icon');
+const promptElement = () => document.querySelector('[data-install-prompt]');
 
-    if (!title || !body || !cta || !icon) {
-        return;
-    }
-
-    if (kind === 'reminder') {
-        title.textContent = 'Get an evening reminder';
-        body.textContent = 'A notification on this device to write about your day.';
-        cta.textContent = 'Turn on reminders';
-        icon.src = copy.icon;
-
-        return;
-    }
-
-    if (kind === 'ios') {
-        title.textContent = 'Add Ediary to Home Screen';
-        body.textContent = 'Tap the Share icon → Add to Home Screen for quick access & reminders.';
-        cta.textContent = 'How to Add';
-        icon.src = '/icons/apple-icon-180x180.png';
-
-        return;
-    }
-
-    title.textContent = copy.title;
-    body.textContent = copy.body;
-    cta.textContent = copy.cta;
-    icon.src = copy.icon;
-}
-
-function hideBanner() {
-    const banner = document.getElementById('pwa-banner');
-
-    if (!banner) {
-        return;
-    }
-
-    banner.classList.remove('pwa-visible');
-    banner.addEventListener('transitionend', () => banner.classList.add('hidden'), { once: true });
-}
-
-function maybeShowBanner() {
+/** The row in Settings is there whenever installing is possible; the prompt on the Journal is shown once. */
+function showOffers() {
     const kind = currentBanner();
-    if (kind === null) {
-        return;
-    }
-    const stay = localStorage.getItem('pwa:stay_10s');
-    const visits = JSON.parse(localStorage.getItem('pwa:visit_days') || '[]');
-    const entries = Number(localStorage.getItem('pwa:entry_count') || 0);
-    const dismissed = Number(localStorage.getItem('pwa:banner_dismissed') || 0);
-    // Someone who has saved an entry is the likeliest to want the app; otherwise wait for a return visit.
-    const interested = entries >= 1 || (stay && visits.length >= 2);
+    const row = document.querySelector('[data-install-row]');
+    if (row) row.hidden = kind !== 'install';
 
-    if (!interested || now() - dismissed <= 7 * DAY) {
-        return;
-    }
+    const prompt = promptElement();
+    if (!prompt) return;
 
-    const banner = document.getElementById('pwa-banner');
-
-    if (!banner) {
+    // Someone who has saved an entry is the likeliest to want the app.
+    const interested = Number(localStorage.getItem('pwa:entry_count') || 0) >= 1;
+    const dismissed = localStorage.getItem('pwa:banner_dismissed') !== null;
+    if (kind === null || !interested || dismissed) {
+        prompt.hidden = true;
         return;
     }
 
-    // Toasts sit in the same spot (e.g. "Entry saved"); wait for them to go instead of covering them.
-    const toasts = document.getElementById('toasts');
-    if (toasts?.childElementCount) {
-        const observer = new MutationObserver(() => {
-            if (toasts.childElementCount === 0) {
-                observer.disconnect();
-                maybeShowBanner();
-            }
-        });
-        observer.observe(toasts, { childList: true });
-
-        return;
+    const offer = OFFERS[kind];
+    if (offer) {
+        if (offer.title) prompt.querySelector('[data-install-title]').textContent = offer.title;
+        prompt.querySelector('[data-install-body]').textContent = offer.body;
+        const action = prompt.querySelector('[data-install-action]');
+        action.hidden = offer.action === '';
+        action.textContent = offer.action;
     }
-
-    if (!banner.classList.contains('hidden')) {
-        return;
-    }
-
-    applyCopy(kind);
-    banner.classList.remove('hidden');
-    requestAnimationFrame(() => banner.classList.add('pwa-visible'));
-    track('pwa_banner_shown', { variant: getVariant() });
+    if (prompt.hidden) track('pwa_banner_shown', { kind });
+    prompt.hidden = false;
 }
 
 async function showNotificationPrompt() {
@@ -206,66 +115,46 @@ function incrementEntryCount() {
     localStorage.setItem('pwa:entry_count', String(count));
 }
 
-function bindBannerActions() {
-    document.getElementById('pwa-banner-cta')?.addEventListener('click', async () => {
-        track('pwa_banner_clicked');
+async function act() {
+    track('pwa_banner_clicked');
 
-        if (deferredPrompt) {
-            deferredPrompt.prompt();
-            const { outcome } = await deferredPrompt.userChoice;
-
-            if (outcome === 'accepted') {
-                track('pwa_install_accepted');
-            } else {
-                track('pwa_install_rejected');
-            }
-
-            deferredPrompt = null;
-            hideBanner();
-
-            return;
-        }
-
-        if (currentBanner() === 'ios') {
-            window.toast?.({ type: 'info', title: 'Install Ediary', message: 'Tap the Share icon, then Add to Home Screen.' });
-
-            return;
-        }
-
+    if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        track(outcome === 'accepted' ? 'pwa_install_accepted' : 'pwa_install_rejected');
+        // The browser's prompt works only once.
+        deferredPrompt = null;
+    } else {
         await showNotificationPrompt();
-        hideBanner();
-    });
+    }
 
-    document.getElementById('pwa-banner-dismiss')?.addEventListener('click', () => {
-        localStorage.setItem('pwa:banner_dismissed', String(now()));
-        track('pwa_banner_dismissed');
-        hideBanner();
-    });
+    showOffers();
 }
 
 export function initPwaExperience() {
-    trackVisits();
     registerDailyReminder();
 
     window.addEventListener('beforeinstallprompt', (event) => {
         event.preventDefault();
         deferredPrompt = event;
-        maybeShowBanner();
+        showOffers();
     });
-
     window.addEventListener('appinstalled', () => {
         deferredPrompt = null;
-        hideBanner();
+        showOffers();
     });
 
-    setTimeout(() => {
-        localStorage.setItem('pwa:stay_10s', '1');
-        maybeShowBanner();
-    }, 10000);
+    document.addEventListener('click', ({ target }) => {
+        if (target.closest('[data-install-action]')) act();
+        if (target.closest('[data-install-dismiss]')) {
+            localStorage.setItem('pwa:banner_dismissed', String(now()));
+            track('pwa_banner_dismissed');
+            showOffers();
+        }
+    });
 
     // New entries only: the edit form is data-entry-form="edit".
     document.querySelectorAll('form[data-entry-form=""]').forEach((form) => form.addEventListener('submit', incrementEntryCount));
 
-    bindBannerActions();
-    maybeShowBanner();
+    showOffers();
 }

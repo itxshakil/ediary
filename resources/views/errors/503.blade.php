@@ -3,9 +3,8 @@
 @section('title', 'Down for maintenance')
 @section('tone', 'neutral')
 @section('code', '503')
-@section('eyebrow', 'Maintenance')
 @section('heading', "We're tidying up")
-@section('description', 'Ediary is briefly offline for scheduled maintenance. This usually takes a few minutes — try refreshing shortly.')
+@section('description', 'This usually takes a few minutes. Please try again shortly.')
 
 @section('head')
     <meta http-equiv="refresh" content="60" />

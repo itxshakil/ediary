@@ -44,10 +44,10 @@ final class LookBackTest extends TestCase
         $user = User::factory()->create();
         $this->write($user, 'One', 1);
         $this->write($user, 'Two', 2);
-        $this->actingAs($user)->get('/home')->assertDontSeeHtml('data-look-back');
+        $this->actingAs($user)->get('/diary/stats')->assertDontSeeHtml('data-look-back');
 
         $this->write($user, 'Three', 3);
-        $this->actingAs($user)->get('/home')->assertSeeHtml('data-look-back');
+        $this->actingAs($user)->get('/diary/stats')->assertSeeHtml('data-look-back');
     }
 
     private function write(User $user, string $title, int $daysAgo): void

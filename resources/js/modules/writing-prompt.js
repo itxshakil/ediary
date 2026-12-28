@@ -2,7 +2,7 @@ import { track } from './analytics.js';
 
 /**
  * [data-writing-prompt]: "Use this prompt" puts the prompt in the title (unless one is written)
- * and moves to the entry; "Another" cycles through the list.
+ * and moves to the entry; "Show another" cycles through the list.
  */
 export function initWritingPrompts() {
     document.querySelectorAll('[data-writing-prompt]').forEach((box) => {
@@ -24,6 +24,7 @@ export function initWritingPrompts() {
                 title.value = prompts[index];
                 title.dispatchEvent(new Event('input'));
             }
+            box.hidePopover?.();
             entry?.focus();
             track('writing_prompt_used');
         });

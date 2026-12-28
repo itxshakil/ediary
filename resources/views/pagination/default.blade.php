@@ -6,10 +6,10 @@
     <nav role="navigation" aria-label="Pagination" class="flex items-center justify-between gap-4">
         @if ($paginator->onFirstPage())
             <span class="{{ $pill }} cursor-not-allowed text-gray-400 dark:text-gray-600" aria-disabled="true"
-                >&larr; Previous</span>
+                ><x-icon name="arrow-right" class="size-4 rotate-180" /> Previous</span>
         @else
             <x-button variant="secondary" href="{{ $paginator->previousPageUrl() }}" rel="prev"
-                >&larr; Previous</x-button>
+                ><x-icon name="arrow-right" class="size-4 rotate-180" /> Previous</x-button>
         @endif
 
         <p class="text-sm text-gray-500 sm:hidden dark:text-gray-400">
@@ -44,10 +44,13 @@
         </ul>
 
         @if ($paginator->hasMorePages())
-            <x-button variant="secondary" href="{{ $paginator->nextPageUrl() }}" rel="next">Next &rarr;</x-button>
+            <x-button variant="secondary" href="{{ $paginator->nextPageUrl() }}" rel="next"
+                >Next <x-icon name="arrow-right" class="size-4"
+            /></x-button>
         @else
             <span class="{{ $pill }} cursor-not-allowed text-gray-400 dark:text-gray-600" aria-disabled="true"
-                >Next &rarr;</span>
+                >Next <x-icon name="arrow-right" class="size-4"
+            /></span>
         @endif
     </nav>
 @endif

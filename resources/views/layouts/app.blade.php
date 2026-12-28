@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
     {{-- Follow the phone's own text size setting. --}}
     <meta name="text-scale" content="scale" />
 
@@ -11,7 +11,7 @@
 
     <meta name="google-site-verification" content="oRXIYL6yenkxhE2G4UhEjBQarn6Sb3Z3jRtBdBCoAWA" />
 
-    <meta name="color-scheme" content="dark light" />
+    @include('includes.theme')
     <meta name="owner" content="Shakil Alam" />
     <meta name="author" content="Shakil Alam" />
 
@@ -39,9 +39,6 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Ediary" />
-
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#101828" media="(prefers-color-scheme: dark)" />
 
     @php
         // Section values are already escaped by Blade, so they are printed raw below.
@@ -120,7 +117,7 @@
                 <a
                     href="{{ route('diary.create') }}"
                     data-track="floating_add_clicked"
-                    class="bg-primary-600 hover:bg-primary-700 flex h-14 w-14 transform items-center justify-center rounded-full text-white shadow-lg transition-all hover:scale-110 active:scale-95"
+                    class="bg-primary-600 hover:bg-primary-700 flex h-14 w-14 transform items-center justify-center rounded-full text-white shadow-md transition-all hover:scale-105 active:scale-95"
                     title="Write an entry"
                     aria-label="Write an entry"
                 >
@@ -130,51 +127,8 @@
                 </a>
             @endif
         @endauth
-
-        @if (Request::is('/'))
-            <button
-                id="floating-share-btn"
-                type="button"
-                data-share-app
-                aria-label="Share Ediary"
-                class="flex h-14 w-14 transform items-center justify-center rounded-full bg-green-600 text-white shadow-lg transition-all hover:scale-110 hover:bg-green-700 active:scale-95"
-                title="Share App"
-            >
-                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
-                </svg>
-            </button>
-        @endif
     </div>
     <div id="connection-status" class="hidden"></div>
-
-    <div
-        id="pwa-banner"
-        class="fixed right-4 bottom-[calc(var(--overlay-bottom)+1rem)] left-4 z-50 mx-auto hidden max-w-xl rounded-2xl border border-gray-200 bg-white p-4 shadow-xl dark:border-gray-700 dark:bg-gray-900"
-    >
-        <div class="flex items-start gap-4">
-            <img
-                id="pwa-banner-icon"
-                src="{{ asset('icons/android-icon-192x192.png') }}"
-                class="h-12 w-12 rounded-xl"
-            />
-            <div class="flex-1">
-                <h3 id="pwa-banner-title" class="font-semibold text-gray-900 dark:text-white">Install App</h3>
-                <p id="pwa-banner-body" class="mt-1 text-sm text-gray-600 dark:text-gray-300">
-                    Get faster access & offline support.
-                </p>
-                <div class="mt-3 flex gap-3">
-                    <x-button id="pwa-banner-cta"> Install </x-button>
-                    <button
-                        id="pwa-banner-dismiss"
-                        class="rounded-full px-3 py-2 text-sm whitespace-nowrap text-gray-500 transition hover:text-gray-700 dark:hover:text-gray-300"
-                    >
-                        Not now
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <script>
         if ('serviceWorker' in navigator) {

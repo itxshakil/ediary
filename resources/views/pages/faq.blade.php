@@ -34,7 +34,7 @@
                     "name": "How can I print my entries?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "To print your diary entries, request your data through the designated page. We will send all your entries to your email. You can unzip the file and print as needed."
+                        "text": "Export your entries from Settings and print the file, or print any page from your browser."
                     }
                 },
                 {
@@ -58,7 +58,7 @@
                     "name": "Why do I need to give my email address?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "Your email is used for password recovery and also to send you your diary data when requested."
+                        "text": "Your email is used to log in, to recover your password and to send the reminders you ask for."
                     }
                 },
                 {
@@ -95,11 +95,8 @@
             <div class="space-y-12">
                 <!-- FAQ: Q1 -->
                 <div class="group">
-                    <h3 class="mb-4 flex items-center gap-3 text-2xl font-bold text-gray-900 dark:text-white">
-                        <span class="bg-primary-100 text-primary-600 dark:bg-primary-900/30 dark:text-primary-400 flex h-8 w-8 items-center justify-center rounded-xl text-sm">01</span>
-                        What is Ediary?
-                    </h3>
-                    <div class="pl-11">
+                    <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">What is Ediary?</h3>
+                    <div>
                         <p class="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
                             Ediary is a <strong>free online diary platform</strong> that helps you document your life
                             easily. Write notes from your phone, tablet, or laptop and revisit them anytime to see how
@@ -111,11 +108,8 @@
 
                 <!-- FAQ: Q2 -->
                 <div class="group">
-                    <h3 class="mb-4 flex items-center gap-3 text-2xl font-bold text-gray-900 dark:text-white">
-                        <span class="bg-primary-100 text-primary-600 dark:bg-primary-900/30 dark:text-primary-400 flex h-8 w-8 items-center justify-center rounded-xl text-sm">02</span>
-                        How can I create a diary?
-                    </h3>
-                    <div class="pl-11">
+                    <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">How can I create a diary?</h3>
+                    <div>
                         <p class="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
                             Just sign up with your email address and a password.
                             <a
@@ -129,30 +123,23 @@
 
                 <!-- FAQ: Q3 -->
                 <div class="group">
-                    <h3 class="mb-4 flex items-center gap-3 text-2xl font-bold text-gray-900 dark:text-white">
-                        <span class="bg-primary-100 text-primary-600 dark:bg-primary-900/30 dark:text-primary-400 flex h-8 w-8 items-center justify-center rounded-xl text-sm">03</span>
-                        How can I print my entries?
-                    </h3>
-                    <div class="pl-11">
+                    <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">How can I print my entries?</h3>
+                    <div>
                         <p class="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
-                            Visit the
+                            Export your entries in
                             <a
-                                href="/request-data"
+                                href="{{ url('/settings') }}"
                                 class="text-primary-600 dark:text-primary-400 font-semibold hover:underline"
-                            >Request Data</a>
-                            page to receive all your entries via email. You can unzip the file and print any entry you
-                            like. You may also print directly from your browser using the system print dialog.
+                            >Settings</a>
+                            and print the file, or print any page from your browser.
                         </p>
                     </div>
                 </div>
 
                 <!-- FAQ: Q4 -->
                 <div class="group">
-                    <h3 class="mb-4 flex items-center gap-3 text-2xl font-bold text-gray-900 dark:text-white">
-                        <span class="bg-primary-100 text-primary-600 dark:bg-primary-900/30 dark:text-primary-400 flex h-8 w-8 items-center justify-center rounded-xl text-sm">04</span>
-                        Who can see my entries?
-                    </h3>
-                    <div class="pl-11">
+                    <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">Who can see my entries?</h3>
+                    <div>
                         <p class="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
                             All entries are private by default and visible only to you after you
                             <a
@@ -166,11 +153,8 @@
 
                 <!-- FAQ: Q5 -->
                 <div class="group">
-                    <h3 class="mb-4 flex items-center gap-3 text-2xl font-bold text-gray-900 dark:text-white">
-                        <span class="bg-primary-100 text-primary-600 dark:bg-primary-900/30 dark:text-primary-400 flex h-8 w-8 items-center justify-center rounded-xl text-sm">05</span>
-                        How does privacy work?
-                    </h3>
-                    <div class="pl-11">
+                    <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">How does privacy work?</h3>
+                    <div>
                         <p class="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
                             Privacy is our top priority. All your entries are stored
                             <strong>encrypted at rest</strong> with AES-256. Nothing is public by default, we never sell
@@ -186,25 +170,21 @@
 
                 <!-- FAQ: Q6 -->
                 <div class="group">
-                    <h3 class="mb-4 flex items-center gap-3 text-2xl font-bold text-gray-900 dark:text-white">
-                        <span class="bg-primary-100 text-primary-600 dark:bg-primary-900/30 dark:text-primary-400 flex h-8 w-8 items-center justify-center rounded-xl text-sm">06</span>
-                        Why am I asked for my email?
-                    </h3>
-                    <div class="pl-11">
+                    <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">Why am I asked for my email?</h3>
+                    <div>
                         <p class="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
-                            Your email is used strictly for account-related purposes: password recovery and sending your
-                            diary data when you request it. We value your inbox as much as your privacy.
+                            Your email is used to log in, to recover your password and to send the reminders you ask
+                            for.
                         </p>
                     </div>
                 </div>
 
                 <!-- FAQ: Q7 -->
                 <div class="group">
-                    <h3 class="mb-4 flex items-center gap-3 text-2xl font-bold text-gray-900 dark:text-white">
-                        <span class="bg-primary-100 text-primary-600 dark:bg-primary-900/30 dark:text-primary-400 flex h-8 w-8 items-center justify-center rounded-xl text-sm">07</span>
+                    <h3 class="mb-2 text-xl font-bold text-gray-900 dark:text-white">
                         Can I use Ediary with an AI app like Claude?
                     </h3>
-                    <div class="pl-11">
+                    <div>
                         <p class="text-lg leading-relaxed text-gray-700 dark:text-gray-300">
                             Yes. Add the connector address from your
                             <a

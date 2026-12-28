@@ -3,18 +3,8 @@
 @section('title', 'Access denied')
 @section('tone', 'warning')
 @section('code', '403')
-@section('eyebrow')
-    Access denied
-    <span class="info-wrap">
-        <button type="button" class="info-trigger" popovertarget="why-403" aria-label="Why am I seeing this?">?</button>
-        <div id="why-403" class="info-tooltip" popover role="tooltip">
-            You're signed in, but this page belongs to someone else or requires a permission your account doesn't have.
-            If that seems wrong, contact support.
-        </div>
-    </span>
-@endsection
-@section('heading', 'This page is kept private')
-@section('description', "You don't have permission to view this. If you think that's a mistake, sign in with a different account or reach out to support.")
+@section('heading', "You can't open this page")
+@section('description', 'It belongs to someone else, or needs an account that may see it.')
 
 @section('actions')
     <a href="{{ url('/') }}" class="error-btn error-btn-primary">Go home</a>
