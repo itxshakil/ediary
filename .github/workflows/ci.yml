@@ -51,7 +51,17 @@ jobs:
       - name: Build assets
         run: npm run build
 
-      - name: Security audit
-        run: |
-          composer audit --abandoned=ignore
-          npm audit --audit-level=high
+  # Fails only for a vulnerable version this pull request brings in. audit.yml watches the rest.
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-scopes: runtime, development
