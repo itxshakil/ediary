@@ -78,7 +78,11 @@ final class DiaryController extends Controller
                 ], 201);
             }
 
-            return redirect()->route('home')->with('success', 'Entry saved successfully!')->with('entry_saved', 'new');
+            $day = $diary->writtenAt($request->user()->localTimezone());
+
+            return redirect()->route('home')
+                ->with('success', $day->isSameDay($request->user()->localDay()) ? 'Entry saved.' : "Saved under {$day->format('j F')}.")
+                ->with('entry_saved', 'new');
 
         } catch (Throwable $throwable) {
             report($throwable);
@@ -100,6 +104,7 @@ final class DiaryController extends Controller
 
         return view('diary.edit', [
             'entry' => $diary->load('tags'),
+            'continue' => $request->boolean('continue'),
             'returnTo' => ReturnPath::afterEditing($request->old('return_to') ?? ReturnPath::fromUrl(url()->previous())),
         ]);
     }

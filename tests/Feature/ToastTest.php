@@ -20,7 +20,7 @@ final class ToastTest extends TestCase
 
         $this->followingRedirects()
             ->post('/diaries', ['entry' => 'A quiet day.'])->assertOk()->assertSeeHtml('id="toasts"')->assertSeeHtml('data-toast-type="success"')
-            ->assertSee('Entry saved successfully!');
+            ->assertSee('Entry saved.');
     }
 
     #[Test]

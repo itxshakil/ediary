@@ -24,4 +24,13 @@
         <x-button size="sm" variant="secondary" data-prompt-use>Use this prompt</x-button>
         <x-button size="sm" variant="ghost" data-prompt-next>Show another</x-button>
     </div>
+
+    <p class="mt-5 text-sm font-semibold">Or start with a shape</p>
+    <div class="chip-row mt-2">
+        @foreach (config('prompts.starters') as $label => $starter)
+            <button type="button" class="chip" data-starter="{{ $starter }}" data-starter-title="{{ $label }}">
+                {{ $label }}
+            </button>
+        @endforeach
+    </div>
 </div>

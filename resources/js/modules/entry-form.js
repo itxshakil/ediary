@@ -1,13 +1,35 @@
 import { track } from './analytics';
+import { followCaret } from './caret';
 import { clearDraft, hasDraft, readDraft, saveDraft, saveEdit, settleSaved, takeEdit } from './draft';
 import { offlineStore } from './offline-store';
 import { takeShared } from './share-target';
 import { toast } from './toast';
 import { currentWriter } from './writer';
 
+// Most browsers grow the field by themselves (field-sizing in app.css).
+const growsByItself = () => CSS.supports('field-sizing', 'content');
+
 function autoResize(textarea) {
+    if (growsByItself()) return;
+
+    // Measuring shrinks the page for a moment, which would throw the scroll position away.
+    const { scrollX, scrollY } = window;
     textarea.style.height = 'auto';
     textarea.style.height = `${textarea.scrollHeight}px`;
+    window.scrollTo(scrollX, scrollY);
+}
+
+/** What belongs to an entry besides its text. */
+const EXTRAS = ['mood', 'tags', 'privacy', 'written_on'];
+
+const valueOf = (form, name) => form.elements.namedItem(name)?.value ?? '';
+
+function fill(form, fields) {
+    EXTRAS.forEach((name) => {
+        const field = form.elements.namedItem(name);
+        // Works for a group of radios as well.
+        if (field && fields[name]) field.value = fields[name];
+    });
 }
 
 /**
@@ -31,16 +53,23 @@ function setupEntryForm(form) {
     const guest = form.dataset.entryForm === 'guest';
     const offlinePage = form.dataset.entryForm === 'offline';
     let dirty = false;
+    const draft = setupDraftNote(form, () => empty(form, entry));
 
     entry.addEventListener('input', () => {
         if (!editing) saveDraft('entry', entry.value);
         dirty = entry.value.trim() !== '';
         autoResize(entry);
+        if (!editing) draft.changed();
     });
+    if (!editing) form.addEventListener('change', ({ target }) => EXTRAS.includes(target.name) && saveDraft(target.name, valueOf(form, target.name)));
     title?.addEventListener('input', () => !editing && saveDraft('title', title.value));
 
     if (!editing && !entry.value) {
         entry.value = readDraft('entry');
+        if (hasDraft()) {
+            fill(form, Object.fromEntries(EXTRAS.map((name) => [name, readDraft(name)])));
+            draft.restored();
+        }
         // A prompt in the address may fill the title, but not over the title of text that was kept.
         if (title && (hasDraft() || !title.value)) title.value = readDraft('title') || title.value;
     }
@@ -49,6 +78,9 @@ function setupEntryForm(form) {
     entry.dispatchEvent(new Event('input'));
     // The saved text of an entry being edited isn't an unsaved change.
     if (editing) dirty = restoreEdit(form, title, entry);
+
+    followCaret(form, entry);
+    if (form.hasAttribute('data-continue')) continueAtEnd(entry);
 
     entry.addEventListener('keydown', (event) => {
         if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
@@ -78,7 +110,7 @@ function setupEntryForm(form) {
             dirty = false;
             // Kept until the server confirms (settleSaved): the session may have ended meanwhile.
             if (editing) {
-                saveEdit(form.action, { title: title.value, entry: entry.value });
+                saveEdit(form.action, { title: title.value, entry: entry.value, ...Object.fromEntries(EXTRAS.map((name) => [name, valueOf(form, name)])) });
             } else {
                 saveDraft('title', title.value);
                 saveDraft('entry', entry.value);
@@ -106,6 +138,7 @@ function setupEntryForm(form) {
                 mood: fields.mood || null,
                 tags: fields.tags ?? '',
                 privacy: fields.privacy || null,
+                written_on: fields.written_on || null,
                 allow_comments: fields.allow_comments ?? null,
             });
         } catch (error) {
@@ -114,15 +147,61 @@ function setupEntryForm(form) {
             return;
         }
 
-        // reset() also clears the browser's "user edited" state, so the emptied required field isn't
-        // flagged :user-invalid; then clear values the server pre-filled (old input) as defaults.
-        form.reset();
-        form.querySelectorAll('input[type="text"], textarea').forEach((field) => (field.value = ''));
-        autoResize(entry);
+        empty(form, entry);
         dirty = false;
         clearDraft();
-        form.dispatchEvent(new CustomEvent('entry-form:reset'));
     });
+}
+
+/** "Add to today's entry" opens it with a fresh paragraph ready. */
+function continueAtEnd(entry) {
+    entry.value = `${entry.value.trimEnd()}\n\n`;
+    autoResize(entry);
+    entry.focus({ preventScroll: true });
+    entry.setSelectionRange(entry.value.length, entry.value.length);
+    // Brings the end into view without counting as a change.
+    entry.dispatchEvent(new KeyboardEvent('keyup', { key: 'End' }));
+}
+
+function empty(form, entry) {
+    // reset() also clears the browser's "user edited" state, so the emptied required field isn't
+    // flagged :user-invalid; then clear values the server pre-filled (old input) as defaults.
+    form.reset();
+    form.querySelectorAll('input:is([type="text"], [type="date"]), textarea').forEach((field) => (field.value = ''));
+    autoResize(entry);
+    form.dispatchEvent(new CustomEvent('entry-form:reset'));
+}
+
+const SETTLED = 600;
+
+/** Says quietly that the text is safe, and offers a clean page when an earlier draft came back. */
+function setupDraftNote(form, clear) {
+    const saved = form.querySelector('[data-draft-status]');
+    const back = form.querySelector('[data-draft-back]');
+    let timer = null;
+
+    form.querySelector('[data-draft-delete]')?.addEventListener('click', () => {
+        document.getElementById('clear-draft').hidePopover();
+        clearDraft();
+        clear();
+        form.elements.namedItem('entry').focus();
+    });
+    form.addEventListener('entry-form:reset', () => {
+        clearTimeout(timer);
+        saved.hidden = true;
+        back.hidden = true;
+    });
+
+    return {
+        restored: () => (back.hidden = false),
+        changed: () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                saved.hidden = !hasDraft();
+                saved.querySelector('[role="status"]').textContent = hasDraft() ? 'Saved on this device' : '';
+            }, SETTLED);
+        },
+    };
 }
 
 /** Puts back changes that were sent but never saved; says whether there were any. */
@@ -132,6 +211,7 @@ function restoreEdit(form, title, entry) {
 
     title.value = edit.title;
     entry.value = edit.entry;
+    fill(form, edit);
     autoResize(entry);
     toast({ type: 'info', title: 'Your changes are back', message: "They weren't saved last time. Save them now to keep them." });
 

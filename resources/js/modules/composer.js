@@ -13,6 +13,15 @@ function setupCompact(form) {
     });
 }
 
+/**
+ * While someone writes on a phone the buttons shrink to one row. That lasts until they leave the
+ * form, so a button never moves away from the finger that is reaching for it.
+ */
+function markWriting(form) {
+    form.elements.namedItem('entry').addEventListener('focus', () => form.toggleAttribute('data-writing', true));
+    document.addEventListener('pointerdown', ({ target }) => !form.contains(target) && form.removeAttribute('data-writing'));
+}
+
 /** --keyboard keeps the Save bar above an on-screen keyboard that covers the page (iOS). */
 function followKeyboard() {
     const { visualViewport: view } = window;
@@ -28,5 +37,6 @@ function followKeyboard() {
 
 export function initComposers() {
     document.querySelectorAll('form[data-composer="compact"]').forEach(setupCompact);
+    document.querySelectorAll('form[data-composer]').forEach(markWriting);
     if (document.querySelector('form[data-composer]')) followKeyboard();
 }

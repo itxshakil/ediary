@@ -17,7 +17,17 @@
                     :goal-reached="$goalReached"
                     data-dim
                 />
-                <x-entry-form compact />
+                <div>
+                    <x-entry-form compact />
+                    @if ($todaysEntry)
+                        <x-button
+                            variant="ghost"
+                            href="{{ route('diary.edit', ['diary' => $todaysEntry, 'continue' => 1]) }}"
+                            class="mt-2"
+                            data-dim
+                        ><x-icon name="edit" class="size-4" /> Add to today's entry</x-button>
+                    @endif
+                </div>
 
                 <div class="space-y-4" data-dim>
                     @forelse ($entries as $entry)

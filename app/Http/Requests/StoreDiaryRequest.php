@@ -30,6 +30,16 @@ final class StoreDiaryRequest extends FormRequest
             'is_featured' => ['nullable', 'boolean'],
             'allow_comments' => ['nullable', 'boolean'],
             'created_at' => ['nullable', 'date'],
+            // The day it is about, on the writer's own calendar.
+            'written_on' => ['nullable', 'date_format:Y-m-d', 'after:1900-01-01', 'before_or_equal:' . $this->user()->localDay()->toDateString()],
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return ['written_on.before_or_equal' => "That day hasn't happened yet."];
     }
 }

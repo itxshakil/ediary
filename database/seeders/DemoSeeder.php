@@ -60,7 +60,8 @@ final class DemoSeeder extends Seeder
     private function write(User $user, int $daysAgo, ?string $title, string $entry, Mood $mood, array $tags): void
     {
         $diary = $user->diaries()->create(['title' => $title, 'entry' => $entry, 'mood' => $mood]);
-        $diary->forceFill(['created_at' => now()->subDays($daysAgo)->setTime($daysAgo === 0 ? 0 : 19, 5, 0)])->save();
+        // Around noon UTC it is the same day nearly everywhere, whatever timezone the pictures are taken in.
+        $diary->forceFill(['created_at' => now()->subDays($daysAgo)->setTime($daysAgo === 0 ? 0 : 12, 5, 0)])->save();
         $diary->syncTags($tags);
     }
 }
