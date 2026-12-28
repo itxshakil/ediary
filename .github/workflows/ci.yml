@@ -28,9 +28,17 @@ jobs:
           node-version: lts/*
           cache: npm
 
+      # GitHub sometimes limits downloads of popular packages (429), so keep what was fetched before.
+      - name: Keep Composer's downloads
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
       - name: Install dependencies
         run: |
-          composer install --no-interaction --no-progress --prefer-dist
+          composer install --no-interaction --no-progress --prefer-dist || { sleep 30; composer install --no-interaction --no-progress --prefer-dist; }
           npm ci --no-audit --no-fund
 
       - name: Prepare environment
@@ -79,8 +87,17 @@ jobs:
           extensions: mbstring, pdo_mysql, intl, gd, zip
           coverage: none
 
+      # GitHub sometimes limits downloads of popular packages (429), so keep what was fetched before.
+      - name: Keep Composer's downloads
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
       - name: Install dependencies
-        run: composer install --no-interaction --no-progress --prefer-dist
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist || { sleep 30; composer install --no-interaction --no-progress --prefer-dist; }
 
       - name: Prepare environment
         run: |
