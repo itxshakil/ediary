@@ -1,4 +1,5 @@
 import { setBusy } from './busy-button.js';
+import { http } from './http.js';
 import { toast } from './toast.js';
 
 const supported = () => typeof window.PublicKeyCredential?.parseRequestOptionsFromJSON === 'function' && typeof window.PublicKeyCredential.parseCreationOptionsFromJSON === 'function';
@@ -67,12 +68,12 @@ async function answer(url, { mediation, extra = () => ({}) } = {}) {
     waiting = new AbortController();
     const { signal } = waiting;
 
-    const { data } = await window.axios.get(`${url}/options`, { signal });
+    const { data } = await http.get(`${url}/options`, { signal });
     const publicKey = PublicKeyCredential.parseRequestOptionsFromJSON(data.options);
     const credential = await navigator.credentials.get({ publicKey, mediation, signal });
 
     try {
-        const response = await window.axios.post(url, { credential: credential.toJSON(), ...extra() });
+        const response = await http.post(url, { credential: credential.toJSON(), ...extra() });
         window.location.assign(response.data.redirect);
     } catch (error) {
         // Tells the password manager to stop offering a passkey we no longer know.
@@ -135,10 +136,10 @@ async function initManagement() {
         const button = event.submitter ?? form.querySelector('[type="submit"]');
         setBusy(button, true);
         try {
-            const { data } = await window.axios.get('/user/passkeys/options');
+            const { data } = await http.get('/user/passkeys/options');
             const publicKey = PublicKeyCredential.parseCreationOptionsFromJSON(data.options);
             const credential = await navigator.credentials.create({ publicKey });
-            await window.axios.post('/user/passkeys', { name: nameFor(credential.authenticatorAttachment, name.value, suggested), credential: credential.toJSON() });
+            await http.post('/user/passkeys', { name: nameFor(credential.authenticatorAttachment, name.value, suggested), credential: credential.toJSON() });
             window.location.reload();
         } catch (error) {
             setBusy(button, false);

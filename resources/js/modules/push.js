@@ -1,3 +1,4 @@
+import { http } from './http.js';
 import { toast } from './toast.js';
 
 const ENDPOINT = '/settings/push';
@@ -52,7 +53,7 @@ export async function startPush(key) {
         subscription = await subscribeWithin(PATIENCE, () =>
             registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(key) }),
         );
-        await window.axios.post(ENDPOINT, subscriptionBody(subscription));
+        await http.post(ENDPOINT, subscriptionBody(subscription));
     } catch (error) {
         console.error('Could not turn on reminders:', error);
         await subscription?.unsubscribe();
@@ -72,7 +73,7 @@ export async function stopPush() {
     if (!subscription) return;
 
     try {
-        await window.axios.delete(ENDPOINT, { data: { endpoint: subscription.endpoint } });
+        await http.delete(ENDPOINT, { endpoint: subscription.endpoint });
     } catch (error) {
         console.warn('The server still has this device:', error);
     }

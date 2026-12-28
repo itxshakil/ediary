@@ -1,4 +1,5 @@
 import { setBusy } from './busy-button.js';
+import { http } from './http.js';
 import { toast } from './toast.js';
 
 function initDetails(profile) {
@@ -37,7 +38,7 @@ function initDetails(profile) {
         setBusy(save, true);
         try {
             const values = Object.fromEntries(fields.map(({ key, input }) => [key, input.value]));
-            await window.axios.post(edit.action, values);
+            await http.post(edit.action, values);
 
             fields.forEach((field) => {
                 field.saved = values[field.key];
@@ -76,7 +77,7 @@ function initAvatar(frame) {
         input.disabled = true;
         status.textContent = 'Uploading your photo…';
         try {
-            await window.axios.post(frame.dataset.avatarUrl, form);
+            await http.post(frame.dataset.avatarUrl, form);
             photo.src = URL.createObjectURL(file);
             // A saved photo this browser can't preview still counts as saved.
             await photo.decode().catch((error) => console.warn('Could not preview the new photo:', error));

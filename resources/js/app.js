@@ -1,4 +1,3 @@
-import './bootstrap';
 import { initRelativeDates } from './modules/relative-dates';
 import { initFloatingShare } from './modules/share';
 import { initPwaExperience } from './modules/pwa';

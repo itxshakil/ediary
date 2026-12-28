@@ -1,4 +1,5 @@
 import { numberIn, roll } from './motion.js';
+import { http } from './http.js';
 import { toast } from './toast.js';
 
 const pending = new WeakSet();
@@ -23,7 +24,7 @@ export function initLikes() {
         pending.add(button);
         show(button, !wasLiked, count + (wasLiked ? -1 : 1));
         try {
-            const { data } = await window.axios.post(button.dataset.likeUrl);
+            const { data } = await http.post(button.dataset.likeUrl);
             show(button, data.liked, data.likes_count);
         } catch (error) {
             console.error('Failed to update the like:', error);

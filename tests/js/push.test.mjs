@@ -17,7 +17,9 @@ let subscription;
 
 beforeEach(() => {
     subscription = { endpoint: 'https://push.example/1', unsubscribe: mock.fn(async () => true) };
-    globalThis.window = { axios: { delete: mock.fn(async () => {}) }, PushManager: class {} };
+    globalThis.window = { PushManager: class {} };
+    globalThis.document = { cookie: '' };
+    globalThis.fetch = mock.fn(async () => new Response(null, { status: 204 }));
     Object.defineProperty(globalThis, 'navigator', {
         value: { serviceWorker: { getRegistration: async () => ({ pushManager: { getSubscription: async () => subscription } }) } },
         configurable: true,
@@ -27,13 +29,13 @@ beforeEach(() => {
 test('stopping tells the server and the browser', async () => {
     await stopPush();
 
-    assert.equal(window.axios.delete.mock.calls[0].arguments[1].data.endpoint, 'https://push.example/1');
+    assert.equal(JSON.parse(fetch.mock.calls[0].arguments[1].body).endpoint, 'https://push.example/1');
     assert.equal(subscription.unsubscribe.mock.callCount(), 1);
 });
 
 test('stopping still works in the browser when the server cannot be reached', async () => {
     mock.method(console, 'warn', () => {});
-    window.axios.delete = async () => Promise.reject(new Error('offline'));
+    globalThis.fetch = async () => Promise.reject(new Error('offline'));
 
     await stopPush();
 
@@ -44,7 +46,7 @@ test('nothing happens on a device that was never signed up', async () => {
     subscription = null;
 
     await assert.doesNotReject(stopPush());
-    assert.equal(window.axios.delete.mock.callCount(), 0);
+    assert.equal(fetch.mock.callCount(), 0);
 });
 
 test('a push service that never answers is given up on, and a late answer is undone', async () => {
