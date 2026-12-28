@@ -9,7 +9,6 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "guzzlehttp/guzzle": "^7.0.1",
         "laravel-notification-channels/webpush": "^13.0",
         "laravel/framework": "^13.0",
         "laravel/mcp": "^1.4",
