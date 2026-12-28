@@ -107,4 +107,20 @@ final class WritingTest extends TestCase
         $this->assertGreaterThanOrEqual(60, count(config('prompts.daily')));
         $this->assertSame(config('prompts.daily'), array_values(array_unique(config('prompts.daily'))));
     }
+
+    /**
+     * Browser extensions that check writing send the text to their own servers.
+     */
+    #[Test]
+    public function writing_assistants_are_asked_to_leave_diary_text_alone(): void
+    {
+        $diary = Diary::factory()->create(['user_id' => $this->user->id]);
+
+        foreach (['/home', '/diaries/create', route('diary.edit', $diary), '/offline'] as $page) {
+            $html = (string) $this->get($page)->assertOk()->getContent();
+            foreach (['id="title"', 'id="entry"'] as $field) {
+                $this->assertMatchesRegularExpression('/<(input|textarea)[^>]*' . $field . '[^>]*data-gramm="false"[^>]*data-enable-grammarly="false"/s', $html, "{$field} on {$page}");
+            }
+        }
+    }
 }

@@ -1,4 +1,5 @@
 {{-- The one form for writing. Saving, drafts and offline work live in entry-form.js; `kind` is explained there.
+     data-gramm and friends ask Grammarly and LanguageTool, which send text to their own servers, to stay out.
      The choices sit behind small buttons whose sheets are part of the form, so it works without JS. --}}
 @props(['kind' => '', 'entry' => null, 'prompt' => null, 'compact' => false, 'returnTo' => null, 'continue' => false])
 
@@ -76,6 +77,10 @@
             <input
                 type="text"
                 id="title"
+                data-gramm="false"
+                data-gramm_editor="false"
+                data-enable-grammarly="false"
+                data-lt-active="false"
                 @unless ($guest) name="title" @endunless
                 value="{{ $title }}"
                 maxlength="255"
@@ -104,6 +109,10 @@
     <label for="entry" class="sr-only">Entry</label>
     <textarea
         id="entry"
+        data-gramm="false"
+        data-gramm_editor="false"
+        data-enable-grammarly="false"
+        data-lt-active="false"
         @unless ($guest) name="entry" @endunless
         rows="1"
         class="composer-text notebook"
