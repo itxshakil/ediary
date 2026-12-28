@@ -51,6 +51,45 @@ jobs:
       - name: Build assets
         run: npm run build
 
+  # Production's database. SQLite takes values that MariaDB refuses or changes.
+  mariadb:
+    name: PHP tests on MariaDB
+    runs-on: ubuntu-latest
+
+    services:
+      mariadb:
+        image: mariadb:12.3
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: 'yes'
+          MARIADB_DATABASE: ediary_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=12
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, pdo_mysql, intl, gd, zip
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: PHP tests
+        run: vendor/bin/phpunit --configuration phpunit.mariadb.xml
+
   # Fails only for a vulnerable version this pull request brings in. audit.yml watches the rest.
   dependency-review:
     name: Dependency review
