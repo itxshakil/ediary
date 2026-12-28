@@ -21,6 +21,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JournalPromptController;
 use App\Http\Controllers\LlmsTxtController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PasskeyController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\ReminderController;
@@ -128,6 +129,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/settings/delete-account', [DeleteAccountController::class, 'show'])->name('account.delete');
     Route::delete('/settings/delete-account', [DeleteAccountController::class, 'destroy'])->name('account.destroy')->middleware('throttle:6,1');
 });
+
+Route::get('/settings/passkeys', PasskeyController::class)->name('passkeys')->middleware(['auth', 'password.confirm']);
 
 Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::put('/settings/email', [ChangeEmailController::class, 'store'])->name('settings.email')->middleware('throttle:6,1');

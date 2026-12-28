@@ -91,7 +91,7 @@
     <div id="app" class="flex min-h-screen flex-col justify-between overflow-x-clip">
         @include('includes.navbar')
 
-        <main>
+        <main class="flex-1">
             @yield('content')
         </main>
         <x-toasts />

@@ -7,6 +7,11 @@
             <x-form.password autofocus />
             <x-button size="lg" type="submit" class="w-full">Continue</x-button>
         </form>
+        @if (auth()->user()->hasPasskeysEnabled())
+            <x-button size="lg" variant="secondary" class="mt-3 w-full" data-passkey-confirm hidden>
+                <x-icon name="key" /> Use a passkey
+            </x-button>
+        @endif
         <a
             href="{{ route('password.request') }}"
             class="text-primary-600 dark:text-primary-400 mt-4 inline-flex min-h-11 items-center font-medium hover:underline"

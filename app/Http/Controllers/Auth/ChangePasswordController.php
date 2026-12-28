@@ -37,7 +37,14 @@ final class ChangePasswordController extends Controller
 
         event(new PasswordChanged($user));
 
-        return redirect('/home')->with('flash', 'Password Changed Successfully');
+        // Passkeys outlive the password. Someone locking an intruder out should see which ones can still get in.
+        if ($user->hasPasskeysEnabled()) {
+            $request->session()->passwordConfirmed();
+
+            return redirect()->route('passkeys')->with('success', 'Password changed. These passkeys still work.');
+        }
+
+        return redirect('/home')->with('flash', 'Password changed.');
     }
 
     /**

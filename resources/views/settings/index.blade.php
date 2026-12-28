@@ -96,6 +96,18 @@
                         </form>
                     </x-settings-row>
 
+                    <a href="{{ route('passkeys') }}" class="settings-link">
+                        <x-icon name="key" class="size-5 text-gray-500 dark:text-gray-400" />
+                        <span class="font-medium">Passkeys</span>
+                        @if (($passkeys = $user->passkeys()->count()) > 0)
+                            <span class="ml-auto text-sm text-gray-600 dark:text-gray-300">{{ $passkeys }}</span>
+                        @endif
+                        <x-icon
+                            name="arrow-right"
+                            @class(['size-4 text-gray-500 dark:text-gray-400', 'ml-auto' => $passkeys === 0])
+                        />
+                    </a>
+
                     <a href="{{ url('/password/change') }}" class="settings-link">
                         <x-icon name="lock" class="size-5 text-gray-500 dark:text-gray-400" />
                         <span class="font-medium">Change password</span>

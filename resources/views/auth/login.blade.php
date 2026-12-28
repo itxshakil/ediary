@@ -42,7 +42,7 @@
 @endpush
 
 @section('content')
-    <x-auth-card title="Log in">
+    <x-auth-card title="Log in" data-passkey-area>
         <form method="POST" action="{{ route('login') }}" class="space-y-5" data-busy-submit>
             @csrf
             <input type="hidden" name="timezone" data-timezone />
@@ -55,7 +55,7 @@
                     value="{{ old('login') }}"
                     required
                     autofocus
-                    autocomplete="username"
+                    autocomplete="username webauthn"
                     autocapitalize="none"
                     spellcheck="false"
                     class="field min-h-12"
@@ -76,6 +76,9 @@
             </div>
             <x-button size="lg" type="submit" class="w-full">Log in</x-button>
         </form>
+        <x-button size="lg" variant="secondary" class="mt-3 w-full" data-passkey-login hidden>
+            <x-icon name="key" /> Log in with a passkey
+        </x-button>
         <p class="mt-6 text-center text-gray-600 dark:text-gray-300">
             New here?
             <a href="{{ route('register') }}" class="text-primary-600 dark:text-primary-400 font-medium hover:underline"
