@@ -9,6 +9,7 @@ use App\Services\Diary\LookBackService;
 use App\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -52,6 +53,19 @@ final class OnThisDayTest extends TestCase
         $this->write($user, '2025-10-20 20:00', 'Already the 21st in Kolkata');
 
         $this->assertSame([['One year ago', 'Already the 20th in Kolkata']], $this->memories($user));
+    }
+
+    #[Test]
+    public function an_entry_about_long_ago_does_not_cost_a_query_for_every_year(): void
+    {
+        $user = $this->writerOn('2026-10-20 12:00');
+        $this->write($user, '1901-10-20 08:00', 'Grandmother is born');
+        $this->write($user, '2024-10-20 09:00', 'Second that day');
+        $this->write($user, '2024-10-20 08:00', 'First that day');
+        DB::enableQueryLog();
+
+        $this->assertSame([['2 years ago', 'First that day'], ['2 years ago', 'Second that day'], ['125 years ago', 'Grandmother is born']], $this->memories($user));
+        $this->assertLessThanOrEqual(3, count(DB::getQueryLog()));
     }
 
     #[Test]

@@ -7,6 +7,7 @@ namespace App\Services\Diary;
 use App\Diary;
 use App\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -39,14 +40,7 @@ final class LookBackService
         $today = $user->localDay();
         $years = $today->year - Carbon::parse($first)->setTimezone($user->localTimezone())->year;
 
-        $found = collect();
-        for ($ago = 1; $ago <= $years && $found->count() < self::LIMIT; $ago++) {
-            $day = $today->subYearsNoOverflow($ago);
-            // 29 February only has an anniversary in other leap years.
-            if ($day->day === $today->day) {
-                $found = $found->concat($this->entriesOn($user, $day, $ago === 1 ? 'One year ago' : "{$ago} years ago"));
-            }
-        }
+        $found = $this->entriesInPastYears($user, $today, $years);
 
         if ($found->isEmpty()) {
             $month = $today->subMonthNoOverflow();
@@ -90,6 +84,37 @@ final class LookBackService
     private function lastThirtyDays(User $user): HasMany
     {
         return $user->diaries()->where('created_at', '>=', now()->subDays(30));
+    }
+
+    /**
+     * One query for all years: a single entry about 1901 would otherwise cost one for each since.
+     *
+     * @return Collection<int, array{label: string, entry: Diary}>
+     */
+    private function entriesInPastYears(User $user, CarbonImmutable $today, int $years): Collection
+    {
+        // 29 February only has an anniversary in other leap years.
+        $days = collect($years > 0 ? range(1, $years) : [])
+            ->map(fn (int $ago): CarbonImmutable => $today->subYearsNoOverflow($ago))
+            ->filter(fn (CarbonImmutable $day): bool => $day->day === $today->day);
+        if ($days->isEmpty()) {
+            return collect();
+        }
+
+        $yearsAgo = fn (Diary $entry): int => $today->year - $entry->writtenAt($user->localTimezone())->year;
+
+        return $user->diaries()
+            ->where(function (Builder $query) use ($days): void {
+                foreach ($days as $day) {
+                    $query->orWhere(fn (Builder $query) => $query->writtenBetween($day, $day));
+                }
+            })
+            ->with('tags')
+            ->oldest()
+            ->get()
+            ->toBase()
+            ->sortBy($yearsAgo)
+            ->map(fn (Diary $entry): array => ['label' => $yearsAgo($entry) === 1 ? 'One year ago' : "{$yearsAgo($entry)} years ago", 'entry' => $entry]);
     }
 
     /**
