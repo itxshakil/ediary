@@ -8,6 +8,7 @@ It works without internet as well, Thanks to serviceworker.
 
 -   [Features](#features)
 -   [Technologies used](#technologies-used)
+-   [Deploying](#deploying)
 -   [Contributing](#contributing)
 -   [Code of Conduct](#code-of-conduct)
 -   [Security Vulnerabilities](#security-vulnerabilities)
@@ -25,6 +26,15 @@ It works without internet as well, Thanks to serviceworker.
 -   Laravel 13.x
 -   PHP 8.4
 -   Blade + Vite frontend
+
+## Deploying
+
+A push to `main` goes live by itself, and the server then runs Composer.
+When Composer finishes, `php artisan app:deploy` clears the caches, runs new migrations and caches again.
+It does nothing on other machines.
+
+New code is live a few seconds before its migrations run, so a migration should only add things.
+Remove a column or table in a later push, once no code uses it, and back up the database first.
 
 ## Contributing
 

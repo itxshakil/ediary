@@ -60,6 +60,8 @@
             "@php artisan package:discover --ansi",
             "@php scripts/configure-git-hooks.php"
         ],
+        "post-install-cmd": "@php artisan app:deploy --ansi",
+        "post-update-cmd": "@php artisan app:deploy --ansi",
         "post-root-package-install": [
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
         ],
