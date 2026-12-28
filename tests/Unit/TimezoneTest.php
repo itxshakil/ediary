@@ -30,4 +30,16 @@ final class TimezoneTest extends TestCase
         $this->assertNull(Timezone::fromBrowser('leapseconds'));
         $this->assertSame('Europe/Paris', Timezone::fromBrowser('Europe/Paris'));
     }
+
+    /**
+     * Which old names a server knows depends on its system: Ubuntu dropped Asia/Calcutta. PHP knows
+     * "VST" nowhere, so it stands in for one that was dropped.
+     */
+    public function test_a_name_the_server_dropped_becomes_the_current_one(): void
+    {
+        $this->assertSame('Asia/Ho_Chi_Minh', Timezone::usable('VST'));
+        $this->assertSame('Europe/London', Timezone::usable('Europe/London'));
+        $this->assertNull(Timezone::usable('Nowhere/Land'));
+        $this->assertNull(Timezone::usable(zone: null));
+    }
 }
