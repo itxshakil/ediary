@@ -68,7 +68,7 @@ final class ImportTest extends TestCase
             'tag too long' => [['tags' => [str_repeat('a', 192)]]],
             'no date' => [['created_at' => null]],
             'words for a date' => [['created_at' => 'yesterday']],
-            'date the database cannot hold' => [['created_at' => '1900-01-01T00:00:00+00:00']],
+            'date before the form allows' => [['created_at' => '1899-01-01T00:00:00+00:00']],
         ];
     }
 
@@ -78,11 +78,12 @@ final class ImportTest extends TestCase
         $writer = User::factory()->create();
         $this->write($writer, 'Snow, ❄️ and "quotes"', "Line one\n\nLine two", Mood::Calm, ['walks', 'winter'], '2024-12-31 23:59:58');
         $this->write($writer, title: null, entry: 'No title, no mood', mood: null, tags: [], at: '2025-01-01 00:00:00');
+        $this->write($writer, 'Born', 'From the first page of the family book.', mood: null, tags: [], at: '1899-12-31 18:30:00');
         $export = (string) $this->actingAs($writer)->get(route('diary.export'))->getContent();
 
         $this->actingAs($this->user);
         $this->upload($export)->assertRedirect(route('import.show'));
-        $this->post(route('import.confirm'))->assertRedirect('/diaries')->assertSessionHas('success', '2 entries added to your diary.');
+        $this->post(route('import.confirm'))->assertRedirect('/diaries')->assertSessionHas('success', '3 entries added to your diary.');
 
         $this->assertSame(json_decode($export, associative: true), json_decode((string) $this->get(route('diary.export'))->getContent(), associative: true));
     }

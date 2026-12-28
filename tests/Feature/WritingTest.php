@@ -57,22 +57,20 @@ final class WritingTest extends TestCase
         $this->assertSame(0, $this->user->diaries()->count());
     }
 
-    /**
-     * MySQL would save these without an error and lose the day.
-     */
     #[Test]
-    public function a_day_the_database_cannot_hold_is_refused(): void
+    public function an_entry_can_be_about_a_day_long_ago(): void
     {
-        foreach (['1970-01-01', '1965-06-15'] as $day) {
-            $this->post('/diaries', ['entry' => 'Long ago', 'written_on' => $day])
-                ->assertSessionHasErrors(['written_on' => 'Entries can go back to 2 January 1970 for now.']);
+        foreach (['1965-06-15' => '15 June 1965', '1900-01-01' => '1 January 1900'] as $day => $shown) {
+            $this->post('/diaries', ['entry' => "About {$day}", 'written_on' => $day])->assertSessionHasNoErrors()->assertSessionHas('success', "Saved under {$shown}.");
+            $this->assertSame($day, $this->user->diaries()->latest('id')->first()->writtenAt('Asia/Kolkata')->toDateString());
         }
 
-        $this->postJson(route('diary.sync'), ['entry' => 'Long ago', 'created_at' => '1969-12-31T10:00:00Z'])->assertJsonValidationErrors('created_at');
-        $this->assertSame(0, $this->user->diaries()->count());
+        $this->post('/diaries', ['entry' => 'Too long ago', 'written_on' => '1899-12-31'])->assertSessionHasErrors(['written_on' => 'Entries can go back to 1900.']);
+        $this->postJson(route('diary.sync'), ['entry' => 'Too long ago', 'created_at' => '1850-01-01T10:00:00Z'])->assertJsonValidationErrors('created_at');
 
-        $this->post('/diaries', ['entry' => 'The first day', 'written_on' => '1970-01-02'])->assertSessionHasNoErrors()->assertSessionHas('success', 'Saved under 2 January 1970.');
-        $this->assertSame('1970-01-02', $this->user->diaries()->sole()->writtenAt('Asia/Kolkata')->toDateString());
+        foreach (['/home', '/diaries', '/diary/stats', '/settings'] as $page) {
+            $this->get($page)->assertOk();
+        }
     }
 
     #[Test]

@@ -27,8 +27,8 @@ final readonly class DiaryBackup
 
     private const int LONGEST_TAG = 191;
 
-    /** What a MySQL timestamp can hold. */
-    private const string EARLIEST = '1970-01-02';
+    /** The entry form goes back to 1900, which can still be 1899 in UTC. */
+    private const string EARLIEST = '1899-12-31';
 
     private const string LATEST = '2038-01-18';
 

@@ -29,10 +29,9 @@ final class StoreDiaryRequest extends FormRequest
             'privacy' => ['nullable', Rule::enum(Privacy::class)],
             'is_featured' => ['nullable', 'boolean'],
             'allow_comments' => ['nullable', 'boolean'],
-            // Earlier times don't fit the column, and MySQL would drop them without an error.
-            'created_at' => ['nullable', 'date', 'after:1970-01-01T00:00:00Z'],
+            'created_at' => ['nullable', 'date', 'after:1899-12-30'],
             // The day it is about, on the writer's own calendar.
-            'written_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:1970-01-02', 'before_or_equal:' . $this->user()->localDay()->toDateString()],
+            'written_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:1900-01-01', 'before_or_equal:' . $this->user()->localDay()->toDateString()],
         ];
     }
 
@@ -43,7 +42,7 @@ final class StoreDiaryRequest extends FormRequest
     {
         return [
             'written_on.before_or_equal' => "That day hasn't happened yet.",
-            'written_on.after_or_equal' => 'Entries can go back to 2 January 1970 for now.',
+            'written_on.after_or_equal' => 'Entries can go back to 1900.',
         ];
     }
 }
