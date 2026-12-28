@@ -1,5 +1,5 @@
 import { clearDraft } from './draft.js';
-import { clearCachedPagesWithin } from './logout.js';
+import { clearCachedPagesWithin, stopPushWithin } from './logout.js';
 import { offlineStore } from './offline-store.js';
 import { forgetWriter } from './writer.js';
 
@@ -10,6 +10,6 @@ export async function initAccountDeleted() {
 
     clearDraft();
     forgetWriter();
-    await clearCachedPagesWithin(1000);
+    await Promise.all([clearCachedPagesWithin(1000), stopPushWithin(1500)]);
     await offlineStore.forget(owner).catch((error) => console.error('Could not remove the waiting entries:', error));
 }

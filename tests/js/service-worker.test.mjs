@@ -14,6 +14,9 @@ let windows;
 let waiting;
 let sent;
 let answer;
+let handlers;
+let shown;
+let badges;
 
 beforeEach(() => {
     pages = new Map();
@@ -22,6 +25,9 @@ beforeEach(() => {
     waiting = new Map();
     sent = [];
     answer = 201;
+    handlers = {};
+    shown = [];
+    badges = [];
     const pageCache = {
         put: async (request, response) => pages.set(new URL(request.url ?? request, 'https://ediary.test').pathname, response),
         match: async (request) => pages.get(new URL(request.url ?? request, 'https://ediary.test').pathname),
@@ -29,10 +35,13 @@ beforeEach(() => {
     const self = {
         location: { origin: 'https://ediary.test' },
         addEventListener: (type, listener) => {
+            handlers[type] = listener;
             if (type === 'fetch') fetchListener = listener;
             if (type === 'sync') syncListener = listener;
         },
-        clients: { matchAll: async () => windows },
+        clients: { matchAll: async () => windows, openWindow: async (url) => windows.push({ url, opened: true }) },
+        registration: { showNotification: async (title, options) => shown.push({ title, ...options }) },
+        navigator: { setAppBadge: async (count) => badges.push(count), clearAppBadge: async () => badges.push(0) },
     };
 
     vm.runInNewContext(source, {
@@ -151,4 +160,37 @@ test('with the app open, the page sends them so it can show the result', async (
 
     assert.deepEqual(messages, ['SYNC_REQUIRED']);
     assert.deepEqual(sent, []);
+});
+
+async function dispatch(type, event) {
+    let done;
+    handlers[type]({ ...event, waitUntil: (promise) => (done = promise) });
+    await done;
+}
+
+test('a pushed reminder is shown as it was sent', async () => {
+    await dispatch('push', { data: { json: () => ({ title: 'Keep going', body: 'What made you smile?', tag: 'reminder', data: { url: '/diaries/create' } }) } });
+
+    assert.deepEqual(shown, [{ title: 'Keep going', body: 'What made you smile?', tag: 'reminder', data: { url: '/diaries/create' } }]);
+});
+
+test('opening a reminder uses the window that is already there', async () => {
+    const visited = [];
+    const notification = { close: () => {}, data: { url: '/diaries/create' } };
+    windows = [{ url: 'https://ediary.test/home', focus: async () => visited.push('focus'), navigate: async (url) => visited.push(url) }];
+    await dispatch('notificationclick', { notification });
+    assert.deepEqual(visited, ['focus', '/diaries/create']);
+
+    windows = [];
+    await dispatch('notificationclick', { notification });
+    assert.equal(windows[0].url, '/diaries/create');
+});
+
+test('the app icon counts what is still waiting after a background sync', async () => {
+    waiting.set(1, { id: 1, owner: '7', entry: 'Sent' });
+    waiting.set(2, { id: 2, owner: '7', entry: 'Refused before', refused: true });
+
+    await backgroundSync();
+
+    assert.deepEqual(badges, [1]);
 });

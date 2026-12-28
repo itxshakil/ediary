@@ -9,7 +9,7 @@ const BUILD = self.__EDIARY_BUILD ?? { version: 'dev', assets: [] };
 // Hashed build files: a new build gets a new cache. Icons, manifest and the offline page rarely
 // change, so they live in a stable cache (bump CORE_CACHE when one of them does).
 const STATIC_CACHE = `ediary-static-${BUILD.version}`;
-const CORE_CACHE   = 'ediary-core-v3';
+const CORE_CACHE   = 'ediary-core-v4';
 // Bumped from v12 to drop the signed-in pages older workers cached (#46).
 const PAGE_CACHE   = 'ediary-pages-v13';
 
@@ -33,15 +33,10 @@ const CORE_FILES = [
     '/offline.html',
     '/manifest.webmanifest',
 
-    '/icons/svg/share.svg',
-    '/icons/old/icons-24.png',
-    '/icons/old/icons-36.png',
-    '/icons/old/icons-48.png',
-    '/icons/old/icons-72.png',
-    '/icons/old/icons-120.png',
-    '/icons/old/icons-144.png',
-    '/icons/old/icons-192.png',
-    '/icons/old/icons-512.png',
+    '/icons/app/any-192.png',
+    '/icons/app/any-512.png',
+    '/icons/app/maskable-192.png',
+    '/icons/app/monochrome-96.png',
 ];
 
 self.addEventListener('install', event => {
@@ -224,13 +219,42 @@ self.addEventListener('sync', event => {
     }
 });
 
-// Installed apps with notifications allowed register this about once a day (see pwa.js). The
-// browser picks the time, so only remind in the evening, when an entry is most likely.
-self.addEventListener('periodicsync', event => {
-    if (event.tag === 'daily-reminder') {
-        event.waitUntil(sendDailyReminder());
-    }
+// An evening reminder. The server only sends one to people who haven't written today.
+self.addEventListener('push', event => {
+    const { title, ...options } = event.data.json();
+    event.waitUntil(self.registration.showNotification(title, options));
 });
+
+// Browsers renew their push address now and then; the server needs the new one.
+self.addEventListener('pushsubscriptionchange', event => {
+    event.waitUntil(renewSubscription(event));
+});
+
+self.addEventListener('notificationclick', event => {
+    event.notification.close();
+    event.waitUntil(openPage(event.notification.data.url));
+});
+
+async function openPage(url) {
+    const [open] = await self.clients.matchAll({ type: 'window' });
+    if (!open) return self.clients.openWindow(url);
+
+    await open.focus();
+    return open.navigate(url);
+}
+
+async function renewSubscription({ oldSubscription, newSubscription }) {
+    const subscription = newSubscription
+        ?? await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: oldSubscription.options.applicationServerKey });
+    const { endpoint, keys } = subscription.toJSON();
+
+    await fetch('/settings/push', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ endpoint, keys, encoding: 'aes128gcm' })
+    });
+}
 
 // An open page sends waiting entries itself, so it can show how that went (offline-store.js). With the
 // app closed the worker does it. Entries it can't send stay for the page to explain.
@@ -260,9 +284,16 @@ async function syncOfflineEntries() {
             });
             if (response.ok) await asPromise(store('readwrite').delete(id));
         }
+
+        await showOnIcon((await asPromise(store('readonly').getAll())).length);
     } finally {
         db.close();
     }
+}
+
+async function showOnIcon(count) {
+    if (!('setAppBadge' in self.navigator)) return;
+    await (count > 0 ? self.navigator.setAppBadge(count) : self.navigator.clearAppBadge());
 }
 
 function asPromise(request) {
@@ -271,20 +302,3 @@ function asPromise(request) {
         request.onerror = () => reject(request.error);
     });
 }
-
-async function sendDailyReminder() {
-    const hour = new Date().getHours();
-    if (Notification.permission !== 'granted' || hour < 18 || hour >= 23) return;
-
-    await self.registration.showNotification('A few lines tonight? 🌙', {
-        body: 'Take a minute to write about your day.',
-        icon: '/icons/android-icon-192x192.png',
-        tag: 'diary-reminder',
-        data: { url: '/diaries/create?utm_source=notification' }
-    });
-}
-
-self.addEventListener('notificationclick', event => {
-    event.notification.close();
-    event.waitUntil(clients.openWindow(event.notification.data.url));
-});

@@ -20,6 +20,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
+use NotificationChannels\WebPush\HasPushSubscriptions;
 use Override;
 
 /**
@@ -43,6 +44,7 @@ final class User extends Authenticatable implements MustVerifyEmail, OAuthentica
 
     /** @use HasFactory<UserFactory> */
     use HasFactory;
+    use HasPushSubscriptions;
     use Notifiable;
 
     protected $with = ['profile'];

@@ -4,6 +4,12 @@ const FIRST_WORDS = 60;
 
 const label = ({ title, entry }) => title || (entry.length > FIRST_WORDS ? `${entry.slice(0, FIRST_WORDS)}…` : entry);
 
+/** An installed app shows on its icon how many entries still have to be sent. */
+function showOnIcon(count) {
+    const done = count > 0 ? navigator.setAppBadge?.(count) : navigator.clearAppBadge?.();
+    done?.catch((error) => console.debug('The app icon has no badge here:', error));
+}
+
 /** The [data-waiting-entries] list: what was written offline and hasn't reached the server yet. */
 export function initWaitingEntries() {
     const section = document.querySelector('[data-waiting-entries]');
@@ -41,6 +47,7 @@ export function initWaitingEntries() {
             const records = await offlineStore.pending();
             list.replaceChildren(...records.map(row));
             section.hidden = records.length === 0;
+            showOnIcon(records.length);
         } catch (error) {
             console.error('Could not read the waiting entries:', error);
         }

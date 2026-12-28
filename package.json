@@ -5,7 +5,8 @@
         "build": "vite build",
         "postbuild": "node scripts/generate-sw-precache.mjs",
         "test:js": "node --test tests/js/*.test.mjs",
-        "ui:screenshots": "node scripts/ui-screenshots.mjs"
+        "ui:screenshots": "node scripts/ui-screenshots.mjs",
+        "app:screenshots": "node scripts/app-screenshots.mjs"
     },
     "devDependencies": {
         "@tailwindcss/postcss": "^4.3.0",

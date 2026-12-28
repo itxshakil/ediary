@@ -142,10 +142,26 @@
 
                     <x-settings-row
                         icon="bell"
-                        title="Email reminders"
-                        :value="$user->reminders_enabled ? 'Around 8 pm' : 'Off'"
+                        title="Reminders"
+                        :value="$user->reminders_enabled || $user->pushSubscriptions()->exists() ? 'Around 8 pm' : 'Off'"
                         :open="$errors->has('timezone')"
                     >
+                        <p class="mb-2 text-sm text-gray-600 dark:text-gray-300">
+                            On days you haven't written, once at most.
+                        </p>
+                        @if (\App\Support\PushService::isSetUp())
+                            {{-- push.js shows this where the browser can receive notifications. --}}
+                            <label
+                                data-push-row
+                                data-push-key="{{ config('webpush.vapid.public_key') }}"
+                                hidden
+                                class="flex min-h-11 items-center gap-3"
+                            >
+                                <input type="checkbox" role="switch" class="switch" />
+                                Notification on this device
+                                <span role="status" class="text-sm text-gray-500 dark:text-gray-400"></span>
+                            </label>
+                        @endif
                         <form
                             method="POST"
                             action="{{ route('settings.reminders') }}"
@@ -163,7 +179,7 @@
                                     role="switch"
                                     class="switch"
                                 />
-                                Remind me on days I haven't written
+                                Email, if no device gets a notification
                             </label>
                             <div>
                                 <x-form.label for="timezone">Timezone</x-form.label>

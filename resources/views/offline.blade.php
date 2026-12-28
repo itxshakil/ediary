@@ -9,7 +9,7 @@
     <meta name="robots" content="noindex" />
     @include('includes.theme')
     <title>You're offline | {{ config('app.name', 'Ediary') }}</title>
-    <link rel="icon" href="/icons/old/icons-48.png" />
+    <link rel="icon" href="/icons/favicon-32x32.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

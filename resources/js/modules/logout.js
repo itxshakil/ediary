@@ -1,4 +1,5 @@
 import { clearDraft } from './draft.js';
+import { stopPush } from './push.js';
 import { SHARE_CACHE } from './share-target.js';
 import { forgetWriter } from './writer.js';
 
@@ -16,10 +17,13 @@ export async function clearCachedPages() {
     await Promise.all(keys.filter((key) => PRIVATE_CACHE_PREFIXES.some((prefix) => key.startsWith(prefix))).map((key) => caches.delete(key)));
 }
 
+const within = (ms, work) => Promise.race([work, new Promise((resolve) => setTimeout(resolve, ms))]);
+
 // Logout must never hang on a slow or broken Cache Storage.
-export function clearCachedPagesWithin(ms) {
-    return Promise.race([clearCachedPages().catch(() => {}), new Promise((resolve) => setTimeout(resolve, ms))]);
-}
+export const clearCachedPagesWithin = (ms) => within(ms, clearCachedPages().catch(() => {}));
+
+/** Reminders are for the person who asked for them, not for whoever uses this browser next. */
+export const stopPushWithin = (ms) => within(ms, stopPush().catch((error) => console.warn('Could not stop reminders:', error)));
 
 export function initLogoutForms() {
     document.addEventListener('submit', (event) => {
@@ -32,6 +36,6 @@ export function initLogoutForms() {
         clearDraft();
         forgetWriter();
         // form.submit() skips the submit event, so this doesn't loop.
-        clearCachedPagesWithin(1000).then(() => form.submit());
+        Promise.all([clearCachedPagesWithin(1000), stopPushWithin(1500)]).then(() => form.submit());
     });
 }

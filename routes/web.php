@@ -22,6 +22,7 @@ use App\Http\Controllers\JournalPromptController;
 use App\Http\Controllers\LlmsTxtController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SettingController;
@@ -131,6 +132,8 @@ Route::middleware('auth')->group(function (): void {
 Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::put('/settings/email', [ChangeEmailController::class, 'store'])->name('settings.email')->middleware('throttle:6,1');
     Route::get('/settings/email/{user}', [ChangeEmailController::class, 'confirm'])->name('settings.email.confirm')->whereNumber('user')->middleware('signed');
+    Route::post('/settings/push', [PushSubscriptionController::class, 'store'])->name('settings.push');
+    Route::delete('/settings/push', [PushSubscriptionController::class, 'destroy']);
     Route::put('/settings/goal', [WeeklyGoalController::class, 'update'])->name('settings.goal');
 
     Route::post('/settings/apps', [ConnectedAppController::class, 'approve'])->name('connected-apps.approve');

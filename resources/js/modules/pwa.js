@@ -1,6 +1,5 @@
 import { track } from './analytics.js';
-
-const DAY = 24 * 60 * 60 * 1000;
+import { pushSupported, startPush } from './push.js';
 
 /** What the prompt says for each kind of offer; installing is what the page says by default. */
 const OFFERS = {
@@ -13,7 +12,8 @@ let deferredPrompt = null;
 const now = () => Date.now();
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
 const isStandalone = () => window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
-const canRemind = () => 'Notification' in window && Notification.permission === 'default' && 'periodicSync' in (window.ServiceWorkerRegistration?.prototype ?? {});
+const pushKey = () => promptElement()?.dataset.pushKey;
+const canRemind = () => Boolean(pushKey()) && pushSupported() && Notification.permission === 'default';
 
 /** What the banner can truthfully offer on this device, or null. */
 export function bannerFor({ ios, standalone, canInstall, canRemind }) {
@@ -24,31 +24,6 @@ export function bannerFor({ ios, standalone, canInstall, canRemind }) {
 
 const currentBanner = () =>
     bannerFor({ ios: isIOS(), standalone: isStandalone(), canInstall: deferredPrompt !== null, canRemind: canRemind() });
-
-/**
- * Asks the browser to wake the worker about once a day for an evening reminder (see
- * service-worker.js). Only installed apps that allowed notifications get it; email reminders
- * are the dependable channel for everyone else.
- */
-async function registerDailyReminder() {
-    if (!('serviceWorker' in navigator) || !('Notification' in window) || Notification.permission !== 'granted') {
-        return;
-    }
-
-    const registration = await navigator.serviceWorker.ready;
-    if (!('periodicSync' in registration)) {
-        return;
-    }
-
-    try {
-        const status = await navigator.permissions.query({ name: 'periodic-background-sync' });
-        if (status.state === 'granted') {
-            await registration.periodicSync.register('daily-reminder', { minInterval: DAY });
-        }
-    } catch (error) {
-        console.warn('Could not schedule the daily reminder:', error);
-    }
-}
 
 const promptElement = () => document.querySelector('[data-install-prompt]');
 
@@ -81,35 +56,6 @@ function showOffers() {
     prompt.hidden = false;
 }
 
-async function showNotificationPrompt() {
-    if (!('Notification' in window)) {
-        return;
-    }
-
-    const lastAsk = Number(localStorage.getItem('pwa:notif_asked') || 0);
-
-    if (Notification.permission === 'default' && now() - lastAsk > 7 * DAY) {
-        localStorage.setItem('pwa:notif_asked', String(now()));
-
-        try {
-            const permission = await Notification.requestPermission();
-            track('notification_permission', { permission });
-
-            if (permission === 'granted') {
-                await registerDailyReminder();
-            }
-        } catch {
-            // Ignore prompt failures.
-        }
-
-        return;
-    }
-
-    if (Notification.permission === 'granted') {
-        await registerDailyReminder();
-    }
-}
-
 function incrementEntryCount() {
     const count = Number(localStorage.getItem('pwa:entry_count') || 0) + 1;
     localStorage.setItem('pwa:entry_count', String(count));
@@ -125,15 +71,13 @@ async function act() {
         // The browser's prompt works only once.
         deferredPrompt = null;
     } else {
-        await showNotificationPrompt();
+        await startPush(pushKey());
     }
 
     showOffers();
 }
 
 export function initPwaExperience() {
-    registerDailyReminder();
-
     window.addEventListener('beforeinstallprompt', (event) => {
         event.preventDefault();
         deferredPrompt = event;

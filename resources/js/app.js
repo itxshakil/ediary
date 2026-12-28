@@ -25,6 +25,7 @@ import { initOfflinePage } from './modules/offline-page';
 import { rememberWriter } from './modules/writer';
 import { initEntryDeletion, initRemovals } from './modules/removal';
 import { initPageTransitions, initStreak } from './modules/page-transitions';
+import { initPushSwitch } from './modules/push';
 import { initTheme } from './modules/theme';
 import { initEntryOptions } from './modules/entry-options';
 import { initComposers } from './modules/composer';
@@ -64,6 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initEntryOptions();
     initComposers();
     initLookBack();
+    initPushSwitch();
     initWaitingEntries();
     initAccountDeleted();
     initOfflineSync();

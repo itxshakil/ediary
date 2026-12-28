@@ -30,6 +30,7 @@ final class DeleteAccountAction
             $this->removeEntries($user);
             $this->removeConnectedApps($user);
 
+            $user->pushSubscriptions()->delete();
             $user->profile?->followLinks()->detach();
             DB::table('profile_user')->where('user_id', $user->id)->delete();
             $user->profile()->delete();

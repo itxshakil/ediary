@@ -27,8 +27,8 @@
                         'offers' => ['@type' => 'Offer', 'price' => 0, 'priceCurrency' => 'USD'],
                         'image' => url('/icons/android-icon-192x192.png'),
                         'screenshot' => [
-                            url('/images/screenshots/ediary-welcome.png'),
-                            url('/images/screenshots/ediary-features.png'),
+                            url('/images/app/journal.webp'),
+                            url('/images/app/stats.webp'),
                         ],
                         'author' => ['@type' => 'Person', 'name' => 'Shakil Alam', 'url' => 'https://github.com/itxshakil'],
                         'isPartOf' => ['@id' => url('/') . '#website'],
@@ -109,6 +109,37 @@
                     Export everything whenever you like. No ads, no data selling, and the code is open source.
                 </p>
             </div>
+        </div>
+    </section>
+
+    <section class="bg-gray-50 dark:bg-gray-800/50">
+        <div class="mx-auto max-w-5xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+            <h2 class="text-3xl font-bold">See it on your phone</h2>
+            <ul class="phone-shots mt-10">
+                @foreach (['journal' => 'Your journal', 'write' => 'Writing an entry', 'stats' => 'Your year'] as $shot => $label)
+                    <li>
+                        <img
+                            src="/images/app/{{ $shot }}.webp"
+                            alt="{{ $label }} in Ediary"
+                            width="780"
+                            height="1688"
+                            loading="lazy"
+                            decoding="async"
+                            class="dark:hidden"
+                        />
+                        <img
+                            src="/images/app/{{ $shot }}-dark.webp"
+                            alt="{{ $label }} in Ediary"
+                            width="780"
+                            height="1688"
+                            loading="lazy"
+                            decoding="async"
+                            class="hidden dark:block"
+                        />
+                        <p class="mt-3 text-center font-medium">{{ $label }}</p>
+                    </li>
+                @endforeach
+            </ul>
         </div>
     </section>
 

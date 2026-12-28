@@ -1333,6 +1333,30 @@ main {
     }
 }
 
+/* ── App pictures on the home page: side by side, or swiped through on a phone ── */
+.phone-shots {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(min(70%, 16rem), 1fr);
+    gap: 1.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    & li {
+        scroll-snap-align: center;
+    }
+
+    & img {
+        width: 100%;
+        height: auto;
+        border: 1px solid light-dark(var(--color-gray-200), var(--color-gray-700));
+        border-radius: 1.75rem;
+        corner-shape: squircle;
+    }
+}
+
 /* ── People who commented: a tight pile that fans out ── */
 .avatar-fan {
     display: flex;
