@@ -62,4 +62,11 @@ final class SettingTest extends TestCase
             ->assertSeeHtml('href="' . route('diary.export', ['format' => 'csv']) . '"')
             ->assertSeeHtml('href="' . url('/password/change') . '"');
     }
+
+    #[Test]
+    public function an_export_can_be_imported_from_settings(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/settings')
+            ->assertSeeHtmlInOrder(['action="' . route('import.store') . '"', 'enctype="multipart/form-data"', 'name="backup"']);
+    }
 }

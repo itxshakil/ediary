@@ -127,7 +127,7 @@
 
                 <h2 class="mb-8 text-3xl font-bold text-gray-900 dark:text-white">Your Data, Your Control</h2>
                 <p class="mb-6 leading-relaxed">
-                    You can export all of your entries at any time, or
+                    You can export all of your entries at any time and import them again, or
                     <a href="{{ url('/request-data') }}" class="text-primary-600 hover:underline dark:text-primary-400"
                         >download everything we hold about you</a
                     >. You can also delete your account in Settings, which removes all of it for good. If you find a

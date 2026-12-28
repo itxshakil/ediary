@@ -230,6 +230,36 @@
                             <x-button variant="ghost" href="{{ url('/request-data') }}">Download all my data</x-button>
                         </div>
                     </x-settings-row>
+                    <x-settings-row icon="upload" title="Import entries" :open="$errors->has('backup')">
+                        <form
+                            method="POST"
+                            action="{{ route('import.store') }}"
+                            enctype="multipart/form-data"
+                            class="space-y-4"
+                            data-busy-submit
+                        >
+                            @csrf
+                            <div>
+                                <x-form.label for="backup">A file from "Export as JSON"</x-form.label>
+                                <input
+                                    id="backup"
+                                    type="file"
+                                    name="backup"
+                                    accept=".json,application/json"
+                                    required
+                                    aria-describedby="backup-help"
+                                    class="min-h-11 field file:mr-3 file:cursor-pointer file:rounded-full file:bg-gray-100 file:px-3 file:py-1 file:text-sm file:font-medium dark:file:bg-gray-700"
+                                    @error('backup') aria-invalid="true" @enderror
+                                />
+                                <x-form.error name="backup" />
+                                <p id="backup-help" class="mt-2 text-sm text-gray-600 dark:text-gray-300">
+                                    You see what is in it before anything is added. Entries you already have are
+                                    skipped, and one you edited since comes back as a second copy.
+                                </p>
+                            </div>
+                            <x-button type="submit" variant="secondary">Check file</x-button>
+                        </form>
+                    </x-settings-row>
                     <a href="{{ url('/security') }}" class="settings-link">
                         <x-icon name="info" class="size-5 text-gray-500 dark:text-gray-400" />
                         <span class="font-medium">How your entries are protected</span>

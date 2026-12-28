@@ -15,6 +15,7 @@
         'dark' => 'M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z',
         'device' => 'M4 5h16v11H4zM9 20h6m-3-4v4',
         'download' => 'M12 4v11m-5-5l5 5 5-5M5 20h14',
+        'upload' => 'M12 15V4m-5 5l5-5 5 5M5 20h14',
         'edit' => 'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4',
         'expand' => 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
         'filter' => 'M4 6h16M7 12h10m-7 6h4',
