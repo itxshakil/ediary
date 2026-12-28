@@ -12,7 +12,7 @@ use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 
 /**
- * Signs the browser someone is using up for evening reminders, and off again.
+ * Signs the browser someone is using up for reminders, and off again.
  */
 final class PushSubscriptionController extends Controller
 {

@@ -4,7 +4,7 @@ import { pushSupported, startPush } from './push.js';
 /** What the prompt says for each kind of offer; installing is what the page says by default. */
 const OFFERS = {
     ios: { body: 'Tap Share, then Add to Home Screen.', action: '' },
-    reminder: { title: 'Get an evening reminder', body: 'A notification on this device.', action: 'Turn on' },
+    reminder: { title: 'Get a reminder to write', body: 'A notification on this device.', action: 'Turn on' },
 };
 
 let deferredPrompt = null;

@@ -36,8 +36,8 @@ return Application::configure(basePath: dirname(__DIR__))
             ->append(RequestLogger::class);
     })
     ->withSchedule(function (Schedule $schedule): void {
-        // Each run reaches the people for whom it is now evening, so it must run every hour.
-        $schedule->command('diary:send-reminders')->hourly();
+        // Each run reaches the people for whom it is now the hour they chose, wherever they are.
+        $schedule->command('diary:send-reminders')->everyThirtyMinutes();
         $schedule->command('passport:purge')->daily();
         $schedule->command('apps:prune')->daily();
         // Backups someone chose but never confirmed.

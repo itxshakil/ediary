@@ -6,6 +6,8 @@
     // Keep a legacy alias someone already has (e.g. Asia/Calcutta) selectable.
     $zones = collect(DateTimeZone::listIdentifiers())->push($zone)->unique()->sort();
     $goal = fn (int $days): string => $days === 7 ? 'Every day' : $days . ' ' . Str::plural('day', $days) . ' a week';
+    $remindAt = (int) old('reminder_hour', $user->reminderHour());
+    $clock = fn (int $hour): string => now()->setTime($hour, 0)->format('g a');
     $group = 'divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:divide-gray-700/60 dark:border-gray-700 dark:bg-gray-800';
 @endphp
 @section('content')
@@ -155,8 +157,8 @@
                     <x-settings-row
                         icon="bell"
                         title="Reminders"
-                        :value="$user->reminders_enabled || $user->pushSubscriptions()->exists() ? 'Around 8 pm' : 'Off'"
-                        :open="$errors->has('timezone')"
+                        :value="$user->reminders_enabled || $user->pushSubscriptions()->exists() ? 'Around ' . $clock($user->reminderHour()) : 'Off'"
+                        :open="$errors->hasAny('timezone', 'reminder_hour')"
                     >
                         <p class="mb-2 text-sm text-gray-600 dark:text-gray-300">
                             On days you haven't written, once at most.
@@ -194,8 +196,19 @@
                                 Email, if no device gets a notification
                             </label>
                             <div>
+                                <x-form.label for="reminder_hour">Remind me at</x-form.label>
+                                <select id="reminder_hour" name="reminder_hour" class="select-rich min-h-11 field">
+                                    @foreach (range(...\App\User::REMINDER_HOURS) as $hour)
+                                        <option value="{{ $hour }}" @selected($remindAt === $hour)>
+                                            {{ $clock($hour) }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <x-form.error name="reminder_hour" />
+                            </div>
+                            <div>
                                 <x-form.label for="timezone">Timezone</x-form.label>
-                                <select id="timezone" name="timezone" class="min-h-11 field">
+                                <select id="timezone" name="timezone" class="select-rich min-h-11 field">
                                     @foreach ($zones as $option)
                                         <option value="{{ $option }}" @selected($zone === $option)>
                                             {{ str_replace('_', ' ', $option) }}

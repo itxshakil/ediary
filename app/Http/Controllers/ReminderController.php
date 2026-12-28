@@ -18,11 +18,13 @@ final class ReminderController
         $validated = $request->validate([
             'reminders_enabled' => ['nullable', 'boolean'],
             'timezone' => ['required', 'string', Rule::in(Timezone::identifiers())],
+            'reminder_hour' => ['nullable', 'integer', Rule::in(range(...User::REMINDER_HOURS))],
         ]);
 
         $request->user()->update([
             'reminders_enabled' => $request->boolean('reminders_enabled'),
             'timezone' => $validated['timezone'],
+            'reminder_hour' => $validated['reminder_hour'] ?? $request->user()->reminderHour(),
         ]);
 
         return redirect('/settings')->with('success', 'Reminder settings saved.');

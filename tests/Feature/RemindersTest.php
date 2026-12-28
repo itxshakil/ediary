@@ -53,6 +53,55 @@ final class RemindersTest extends TestCase
     }
 
     #[Test]
+    public function reminders_come_at_the_hour_the_writer_chose(): void
+    {
+        $early = $this->writer(lastWroteDaysAgo: 1);
+        $early->update(['reminder_hour' => 7]);
+
+        $unknownZone = $this->writer(lastWroteDaysAgo: 1, timezone: null);
+        $unknownZone->update(['reminder_hour' => 7]);
+
+        $evening = $this->writer(lastWroteDaysAgo: 1);
+
+        $this->runAt('2026-10-20 01:30'); // 7:00 in Kolkata
+        $this->assertReminded($early, ReminderKind::Streak);
+        $this->assertReminded($unknownZone, ReminderKind::Streak);
+        Mail::assertQueuedCount(2);
+
+        $this->runAt(self::KOLKATA_EVENING);
+        $this->assertReminded($evening, ReminderKind::Streak);
+        Mail::assertQueuedCount(3);
+    }
+
+    #[Test]
+    public function choosing_a_later_hour_does_not_bring_a_second_reminder_that_day(): void
+    {
+        $user = $this->writer(lastWroteDaysAgo: 1);
+        $user->update(['reminder_hour' => 7]);
+        $this->runAt('2026-10-20 01:30');
+
+        $user->fresh()->update(['reminder_hour' => 20]);
+        $this->runAt(self::KOLKATA_EVENING);
+
+        Mail::assertQueuedCount(1);
+    }
+
+    #[Test]
+    public function the_hour_is_chosen_in_settings(): void
+    {
+        $user = $this->writer(lastWroteDaysAgo: 1)->fresh();
+        $this->actingAs($user)->get('/settings')->assertSee('Around 8 pm')->assertSeeHtml('<option value="20" selected');
+
+        $this->put(route('settings.reminders'), ['reminders_enabled' => '1', 'timezone' => 'Asia/Kolkata', 'reminder_hour' => '7'])->assertSessionHasNoErrors();
+        $this->assertSame(7, $user->fresh()->reminder_hour);
+        $this->actingAs($user->fresh())->get('/settings')->assertSee('Around 7 am');
+
+        foreach (['3', '24', 'noon'] as $hour) {
+            $this->put(route('settings.reminders'), ['timezone' => 'Asia/Kolkata', 'reminder_hour' => $hour])->assertSessionHasErrors('reminder_hour');
+        }
+    }
+
+    #[Test]
     public function writers_without_a_known_timezone_use_the_default(): void
     {
         $user = $this->writer(lastWroteDaysAgo: 1, timezone: null);
@@ -197,13 +246,13 @@ final class RemindersTest extends TestCase
     }
 
     #[Test]
-    public function the_command_runs_every_hour(): void
+    public function the_command_runs_every_half_hour(): void
     {
         $this->artisan('schedule:list')->expectsOutputToContain('diary:send-reminders');
         $event = collect(app(Schedule::class)->events())
             ->first(fn ($event): bool => str_contains((string) $event->command, 'diary:send-reminders'));
 
-        $this->assertSame('0 * * * *', $event->expression);
+        $this->assertSame('*/30 * * * *', $event->expression);
     }
 
     private function writer(int $lastWroteDaysAgo, ?string $timezone = 'Asia/Kolkata'): User

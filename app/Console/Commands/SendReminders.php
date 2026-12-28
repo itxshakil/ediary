@@ -21,28 +21,17 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 
 /**
- * Runs hourly and reminds the writers whose local time is now the reminder hour, at most once a day, on
- * their devices if they signed any up and by email otherwise:
+ * Runs every half hour, because some timezones are half an hour off, and reminds the writers for whom it
+ * is now the hour they chose, at most once a day, on their devices if they signed any up and by email otherwise:
  * a streak about to break, a first-entry nudge on days 1 and 3, or a win-back after 3 and 7 quiet days.
  */
-#[Description('Send evening writing reminders to people for whom it is now evening')]
+#[Description('Send writing reminders to people for whom it is now the hour they chose')]
 #[Signature('diary:send-reminders')]
 final class SendReminders extends Command
 {
-    private const int LOCAL_HOUR = 20;
-
     public function handle(DiaryAnalyticsService $analytics): int
     {
-        $eveningZones = collect(Timezone::identifiers())
-            ->filter(fn (string $zone): bool => now($zone)->hour === self::LOCAL_HOUR)
-            ->values()
-            ->all();
-
-        if ($eveningZones === []) {
-            $this->info('Queued 0 reminders.');
-
-            return self::SUCCESS;
-        }
+        $zonesByHour = collect(Timezone::identifiers())->groupBy(fn (string $zone): int => now($zone)->hour);
 
         $sent = 0;
         $push = PushService::isSetUp();
@@ -53,10 +42,13 @@ final class SendReminders extends Command
                     $query->orWhereHas('pushSubscriptions');
                 }
             })
-            ->where(function (Builder $query) use ($eveningZones): void {
-                $query->whereIn('timezone', $eveningZones);
-                if (in_array(config('app.user_timezone'), $eveningZones, strict: true)) {
-                    $query->orWhereNull('timezone');
+            ->where(function (Builder $query) use ($zonesByHour): void {
+                foreach ($zonesByHour as $hour => $zones) {
+                    $query->orWhere(fn (Builder $query) => $query
+                        ->where('reminder_hour', $hour)
+                        ->where(fn (Builder $query) => $query
+                            ->whereIn('timezone', $zones)
+                            ->when($zones->contains(config('app.user_timezone')), fn (Builder $query) => $query->orWhereNull('timezone'))));
                 }
             })
             ->withMax('diaries', 'created_at')

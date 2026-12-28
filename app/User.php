@@ -33,10 +33,11 @@ use Override;
  * @property string       $username
  * @property string|null  $timezone
  * @property bool         $reminders_enabled
+ * @property int|null     $reminder_hour
  * @property int          $weekly_goal
  */
 #[Fillable([
-    'username', 'email', 'password', 'timezone', 'reminders_enabled', 'weekly_goal',
+    'username', 'email', 'password', 'timezone', 'reminders_enabled', 'reminder_hour', 'weekly_goal',
 ])]
 #[Hidden([
     'password', 'remember_token',
@@ -50,6 +51,12 @@ final class User extends Authenticatable implements MustVerifyEmail, OAuthentica
     use HasPushSubscriptions;
     use Notifiable;
     use PasskeyAuthenticatable;
+
+    /** From early morning to late evening: a reminder is about a day that has properly begun. */
+    public const array REMINDER_HOURS = [5, 23];
+
+    /** Mirrors the column default, for a user created in this request. */
+    private const int DEFAULT_REMINDER_HOUR = 20;
 
     protected $with = ['profile'];
 
@@ -113,7 +120,15 @@ final class User extends Authenticatable implements MustVerifyEmail, OAuthentica
     }
 
     /**
-     * Follows the writer when they travel or move: reminders should land in their evening.
+     * The hour on the writer's own clock when a reminder may come.
+     */
+    public function reminderHour(): int
+    {
+        return $this->reminder_hour ?? self::DEFAULT_REMINDER_HOUR;
+    }
+
+    /**
+     * Follows the writer when they travel or move: reminders keep to their own clock.
      */
     public function followTimezone(mixed $fromBrowser): void
     {
