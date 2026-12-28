@@ -175,6 +175,18 @@ final class RemindersTest extends TestCase
     }
 
     #[Test]
+    public function an_address_nobody_confirmed_gets_no_reminders(): void
+    {
+        // It may be mistyped and belong to someone else.
+        $user = $this->writer(lastWroteDaysAgo: 1);
+        $user->forceFill(['email_verified_at' => null])->save();
+
+        $this->runAt(self::KOLKATA_EVENING);
+
+        Mail::assertNothingQueued();
+    }
+
+    #[Test]
     public function the_reminder_links_to_writing_and_unsubscribing_but_never_quotes_entries(): void
     {
         $user = $this->writer(lastWroteDaysAgo: 1);
