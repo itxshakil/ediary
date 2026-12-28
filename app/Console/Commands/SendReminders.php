@@ -37,7 +37,8 @@ final class SendReminders extends Command
         $push = PushService::isSetUp();
         User::query()
             ->where(function (Builder $query) use ($push): void {
-                $query->where('reminders_enabled', operator: true);
+                // Email only goes to confirmed addresses: a mistyped one belongs to someone else.
+                $query->where(fn (Builder $query) => $query->where('reminders_enabled', operator: true)->whereNotNull('email_verified_at'));
                 if ($push) {
                     $query->orWhereHas('pushSubscriptions');
                 }
