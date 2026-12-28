@@ -6,6 +6,7 @@ use App\Http\Middleware\RedirectToCanonicalUrl;
 use App\Http\Middleware\RequestLogger;
 use App\Http\Middleware\SecurityHeaders;
 use App\Services\Core\ErrorReporter;
+use App\Support\PendingImport;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -39,6 +40,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('diary:send-reminders')->hourly();
         $schedule->command('passport:purge')->daily();
         $schedule->command('apps:prune')->daily();
+        // Backups someone chose but never confirmed.
+        $schedule->call(fn () => app(PendingImport::class)->prune())->name('imports:prune')->everyTenMinutes();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontReportDuplicates()

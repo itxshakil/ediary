@@ -8,6 +8,7 @@ use App\Comment;
 use App\ConnectedApp;
 use App\Diary;
 use App\Like;
+use App\Support\PendingImport;
 use App\Tag;
 use App\User;
 use Illuminate\Support\Collection;
@@ -19,8 +20,10 @@ use Laravel\Passport\Passport;
  * Removes a person and everything they wrote or did. What the database doesn't clear through its
  * own foreign keys is cleared here.
  */
-final class DeleteAccountAction
+final readonly class DeleteAccountAction
 {
+    public function __construct(private PendingImport $pendingImport) {}
+
     public function execute(User $user): void
     {
         $photo = $user->profile?->getRawOriginal('image');
@@ -37,6 +40,8 @@ final class DeleteAccountAction
             DB::table('password_resets')->where('email', $user->email)->delete();
             $user->delete();
         });
+
+        $this->pendingImport->forget($user);
 
         // Last, because a file can't be brought back if the rest fails.
         if (is_string($photo) && $photo !== '') {

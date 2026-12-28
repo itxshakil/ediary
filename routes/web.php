@@ -18,6 +18,7 @@ use App\Http\Controllers\DiaryController;
 use App\Http\Controllers\FollowController;
 use App\Http\Controllers\FollowerController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ImportController;
 use App\Http\Controllers\JournalPromptController;
 use App\Http\Controllers\LlmsTxtController;
 use App\Http\Controllers\PageController;
@@ -139,6 +140,11 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::post('/settings/push', [PushSubscriptionController::class, 'store'])->name('settings.push');
     Route::delete('/settings/push', [PushSubscriptionController::class, 'destroy']);
     Route::put('/settings/goal', [WeeklyGoalController::class, 'update'])->name('settings.goal');
+
+    Route::post('/settings/import', [ImportController::class, 'store'])->name('import.store')->middleware('throttle:10,1');
+    Route::get('/settings/import', [ImportController::class, 'show'])->name('import.show');
+    Route::post('/settings/import/confirm', [ImportController::class, 'confirm'])->name('import.confirm')->middleware('throttle:10,1');
+    Route::delete('/settings/import', [ImportController::class, 'destroy'])->name('import.destroy');
 
     Route::post('/settings/apps', [ConnectedAppController::class, 'approve'])->name('connected-apps.approve');
     Route::put('/settings/apps/{app}', [ConnectedAppController::class, 'update'])->name('connected-apps.update')->whereNumber('app');
