@@ -15,7 +15,7 @@ enum ReminderKind: string
         return match ($this) {
             self::Streak => $streak !== null && $streak > 1 ? "Keep your {$streak}-day streak going" : 'Keep your writing streak going',
             self::FirstEntry => 'Your diary is ready for its first entry',
-            self::WinBack => 'A few lines tonight?',
+            self::WinBack => 'A few lines today?',
         };
     }
 }

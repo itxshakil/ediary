@@ -4,9 +4,9 @@
 # Keep it going
 
 @if ($streak && $streak > 1)
-You're on a **{{ $streak }}-day** writing streak. A couple of lines tonight keeps it alive.
+You're on a **{{ $streak }}-day** writing streak. A couple of lines today keeps it alive.
 @else
-You wrote yesterday. A couple of lines tonight starts a streak.
+You wrote yesterday. A couple of lines today starts a streak.
 @endif
 @break
 @case(\App\Enums\ReminderKind::FirstEntry)
@@ -15,20 +15,20 @@ You wrote yesterday. A couple of lines tonight starts a streak.
 Your first entry can be as short as one line, and it stays private unless you choose to share it.
 @break
 @default
-# A few lines tonight?
+# A few lines today?
 
 It's been a little while. No pressure: even one sentence about today counts.
 @endswitch
 
-**Tonight's prompt:** {{ $prompt }}
+**Today's prompt:** {{ $prompt }}
 
 <x-mail::button :url="$writeUrl">
-Write tonight's entry
+Write today's entry
 </x-mail::button>
 
 Ediary
 
 <x-slot:subcopy>
-You're getting this because evening reminders are on for your Ediary account. [Turn off reminders]({{ $unsubscribeUrl }}) or change them in Settings.
+You're getting this because reminders are on for your Ediary account. [Turn off reminders]({{ $unsubscribeUrl }}) or choose another time in Settings.
 </x-slot:subcopy>
 </x-mail::message>

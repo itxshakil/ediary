@@ -16,7 +16,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\URL;
 
 /**
- * An evening nudge to write. It never includes entry text: the inbox is not private.
+ * A nudge to write. It never includes entry text: the inbox is not private.
  */
 final class Reminder extends Mailable implements ShouldQueue
 {

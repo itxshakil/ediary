@@ -61,7 +61,7 @@ export async function startPush(key) {
         return false;
     }
 
-    toast({ type: 'success', message: 'This device will remind you around 8 pm.' });
+    toast({ type: 'success', message: "This device will remind you on days you haven't written." });
     return true;
 }
 

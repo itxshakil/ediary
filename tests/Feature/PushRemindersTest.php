@@ -135,6 +135,18 @@ final class PushRemindersTest extends TestCase
     }
 
     #[Test]
+    public function a_late_notification_is_not_delivered_the_next_day(): void
+    {
+        $user = User::factory()->create(['timezone' => 'Asia/Kolkata']);
+        $reminder = new WritingReminder(ReminderKind::Streak);
+
+        foreach (['2026-10-20 02:30' => 3 * 60 * 60, '2026-10-20 17:30' => 60 * 60] as $utc => $seconds) {
+            $this->travelTo(Carbon::parse($utc, 'UTC'));
+            $this->assertEqualsWithDelta($seconds, $reminder->toWebPush($user)->getOptions()['TTL'], 1);
+        }
+    }
+
+    #[Test]
     public function deleting_an_account_forgets_its_devices(): void
     {
         $user = User::factory()->create(['password' => bcrypt('my-password')]);
