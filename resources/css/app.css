@@ -331,16 +331,17 @@ label:has(+ .field:user-invalid, + .field[aria-invalid='true']) {
 }
 
 .notebook {
-    /* Grows with its text (entry-form.js), so no manual resize handle. */
+    /* Grows with its text, here or in entry-form.js, so no manual resize handle. */
+    field-sizing: content;
     resize: none;
     outline: none;
     border: none;
-    font-size: 1rem;
+    font-size: 1.125rem;
     padding-bottom: 0.5rem;
-    line-height: 1.5rem;
-    min-height: 7.5rem;
+    line-height: 1.875rem;
+    min-height: 9.375rem;
     background-color: transparent;
-    background-size: 100% 1.5rem;
+    background-size: 100% 1.875rem;
     /* Rule from where the text starts and scroll with it, so each line sits under its text. */
     background-origin: content-box;
     background-attachment: local;
@@ -1950,6 +1951,188 @@ html {
         & > :last-child {
             flex: 1;
         }
+    }
+}
+
+/* A comfortable line: about 70 characters. */
+.composer-text {
+    max-inline-size: 38rem;
+}
+
+/* With a mouse the buttons can be narrower, so they share one row with Save. */
+@media (width >= 40rem) {
+    .composer-tools {
+        gap: 0.25rem;
+
+        .chip {
+            padding-inline: 0.625rem;
+            font-size: 0.8125rem;
+        }
+    }
+}
+
+/* One slim row of icons while writing on a phone; names stay for screen readers. */
+@media (width < 40rem) {
+    .composer[data-writing] {
+        .composer-bar {
+            flex-wrap: nowrap;
+            gap: 0.5rem;
+            padding-block: 0.5rem;
+        }
+
+        .composer-tools {
+            flex-wrap: nowrap;
+            min-width: 0;
+            overflow-x: auto;
+            scrollbar-width: none;
+            mask-image: linear-gradient(to right, #000 calc(100% - 1.25rem), transparent);
+            padding-inline-end: 1rem;
+        }
+
+        .chip {
+            flex-shrink: 0;
+            justify-content: center;
+            min-width: 2.75rem;
+        }
+
+        .composer-tools .chip:not([data-set]) {
+            padding-inline: 0.5rem;
+
+            & [data-option-label],
+            & [data-dictate-label] {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip-path: inset(50%);
+            }
+        }
+
+        .composer-tools .tip-button {
+            display: none;
+        }
+
+        .composer-actions {
+            width: auto;
+        }
+    }
+}
+
+/* ── A question after a pause: over the space above the buttons ── */
+.composer-nudge {
+    position: absolute;
+    inset-inline: 1.25rem;
+    bottom: 100%;
+    display: flex;
+    align-items: center;
+    border: 1px solid light-dark(var(--color-gray-200), var(--color-gray-600));
+    border-radius: var(--radius-xl);
+    background: light-dark(var(--color-white), var(--color-gray-700));
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+    font-size: 0.9375rem;
+    transition: opacity 400ms ease;
+
+    @starting-style {
+        opacity: 0;
+    }
+
+    & > button {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+    & > :first-child {
+        flex: 1;
+        justify-content: flex-start;
+        padding-inline: 0.875rem;
+        text-align: start;
+    }
+}
+
+/* ── Focus mode: only the words ── */
+.composer-focusbar {
+    display: none;
+}
+
+.is-focused {
+    overflow: hidden;
+
+    :is(.navbar-glass, .tab-bar) {
+        display: none;
+    }
+}
+
+.composer[data-focus] {
+    --side: max(1.25rem, (100vw - 42rem) / 2);
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 var(--side);
+    border: 0;
+    border-radius: 0;
+    background: light-dark(var(--color-white), var(--color-gray-900));
+    animation: focus-in 220ms ease-out;
+
+    .composer-focusbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-inline: calc(-1 * var(--side));
+        padding: calc(0.5rem + env(safe-area-inset-top)) 1.25rem 0.5rem;
+        background: inherit;
+    }
+
+    .composer-text {
+        flex: 1 0 auto;
+        max-inline-size: none;
+        /* Room below, so the last line can sit in the middle of the screen. */
+        padding-block-end: 45dvh;
+        background-image: none;
+        font-size: 1.25rem;
+        line-height: 2.125rem;
+    }
+
+    .composer-bar {
+        bottom: var(--keyboard, 0px);
+        margin: 0;
+        padding: 0.75rem 0 calc(0.75rem + env(safe-area-inset-bottom));
+        border-radius: 0;
+    }
+
+    .composer-nudge {
+        inset-inline: 0;
+    }
+
+    [data-focus-toggle] {
+        display: none;
+    }
+
+    /* Cancel; here "Leave focus" is the way back. */
+    .composer-actions > a {
+        display: none;
+    }
+
+    .composer-title {
+        font-size: 1.5rem;
+    }
+}
+
+@keyframes focus-in {
+    from {
+        opacity: 0;
+        translate: 0 0.75rem;
     }
 }
 

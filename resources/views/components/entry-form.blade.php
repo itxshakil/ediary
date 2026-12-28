@@ -1,6 +1,6 @@
 {{-- The one form for writing. Saving, drafts and offline work live in entry-form.js; `kind` is explained there.
      The choices sit behind small buttons whose sheets are part of the form, so it works without JS. --}}
-@props(['kind' => '', 'entry' => null, 'prompt' => null, 'compact' => false, 'returnTo' => null])
+@props(['kind' => '', 'entry' => null, 'prompt' => null, 'compact' => false, 'returnTo' => null, 'continue' => false])
 
 @php
     use App\Enums\Mood;
@@ -33,6 +33,8 @@
     @if ($compact || $editing) data-warn-unsaved @endif
     data-composer="{{ $compact ? 'compact' : 'full' }}"
     @if ($open) data-open @endif
+    @if ($continue) data-continue @endif
+    data-nudges='@json(config('prompts.nudges'))'
     {{ $attributes->class(['composer']) }}
 >
     @if ($guest)
@@ -46,17 +48,40 @@
         <input type="hidden" name="return_to" value="{{ $returnTo }}" />
     @endif
 
+    <div class="composer-focusbar">
+        <span data-word-count class="text-sm text-gray-500 tabular-nums dark:text-gray-400"></span>
+        <x-button variant="ghost" data-focus-leave><x-icon name="collapse" class="size-4" /> Leave focus</x-button>
+    </div>
+
     <div class="composer-more">
-        <label for="title" class="sr-only">Title</label>
-        <input
-            type="text"
-            id="title"
-            @unless ($guest) name="title" @endunless
-            value="{{ $title }}"
-            maxlength="255"
-            placeholder="Title"
-            class="composer-title"
-        />
+        <div class="flex items-center gap-3">
+            <label for="title" class="sr-only">Title</label>
+            <input
+                type="text"
+                id="title"
+                @unless ($guest) name="title" @endunless
+                value="{{ $title }}"
+                maxlength="255"
+                placeholder="Title"
+                class="composer-title min-w-0 flex-1"
+            />
+            @unless ($editing)
+                {{-- entry-form.js says here that the text is safe, or that it came back. --}}
+                <span data-draft-status role="status" class="shrink-0 text-xs text-gray-500 dark:text-gray-400"></span>
+                <button
+                    type="button"
+                    data-draft-clear
+                    hidden
+                    popovertarget="clear-draft"
+                    class="min-h-11 shrink-0 cursor-pointer text-sm font-medium text-primary-600 dark:text-primary-400"
+                >
+                    Start over
+                </button>
+            @endunless
+            <x-button variant="ghost" size="icon" data-focus-toggle aria-label="Focus mode" title="Focus mode"
+                ><x-icon name="expand"
+            /></x-button>
+        </div>
         <x-form.error name="title" class="mb-2" />
     </div>
 
@@ -73,7 +98,30 @@
     <x-form.error name="entry" />
 
     <div class="composer-more composer-bar">
+        {{-- One question after a pause (nudges.js). It lies over the text's margin, so nothing moves. --}}
+        <div data-nudge hidden class="composer-nudge">
+            <button type="button" data-nudge-use>
+                <x-icon name="idea" class="size-4" />
+                <span data-nudge-text role="status"></span>
+            </button>
+            <button type="button" data-nudge-off aria-label="No more questions today" title="No more questions today">
+                <x-icon name="close" class="size-4" />
+            </button>
+        </div>
+
         <div class="composer-tools">
+            @unless ($guest || $editing)
+                <button
+                    type="button"
+                    class="chip"
+                    popovertarget="entry-day"
+                    data-option="written_on"
+                    @if ($old('written_on')) data-set @endif
+                >
+                    <x-icon name="calendar" class="size-4" />
+                    <span data-option-label data-empty="Today">Today</span>
+                </button>
+            @endunless
             @unless ($guest)
                 <button
                     type="button"
@@ -113,7 +161,7 @@
             @unless ($editing || $stored)
                 <button type="button" class="chip" popovertarget="entry-idea">
                     <x-icon name="idea" class="size-4" />
-                    Idea
+                    <span data-option-label>Ideas</span>
                 </button>
             @endunless
             @unless ($stored)
@@ -133,9 +181,38 @@
         </p>
     </div>
 
-    @foreach (['mood', 'tags', 'privacy'] as $field)
+    @foreach (['mood', 'tags', 'privacy', 'written_on'] as $field)
         <x-form.error :name="$field" />
     @endforeach
+
+    @unless ($editing)
+        <div id="clear-draft" popover role="dialog" aria-labelledby="clear-draft-title" class="confirm-dialog">
+            <h2 id="clear-draft-title" class="text-lg font-semibold">Delete this draft?</h2>
+            <div class="mt-6 flex justify-end gap-3">
+                <x-button variant="secondary" popovertarget="clear-draft" popovertargetaction="hide" autofocus
+                    >Keep it</x-button>
+                <x-button variant="danger" data-draft-delete>Delete draft</x-button>
+            </div>
+        </div>
+    @endunless
+
+    @unless ($guest || $editing)
+        <div id="entry-day" popover class="sheet">
+            <label for="written_on" class="mb-2 block text-sm font-semibold">Which day is this about?</label>
+            <div class="chip-row mb-3">
+                <button type="button" class="chip" data-day="0">Today</button>
+                <button type="button" class="chip" data-day="1">Yesterday</button>
+            </div>
+            {{-- entry-options.js sets the latest day, because the offline page can be days old. --}}
+            <input
+                type="date"
+                id="written_on"
+                name="written_on"
+                value="{{ $old('written_on') }}"
+                class="min-h-11 field"
+            />
+        </div>
+    @endunless
 
     @unless ($guest)
         <div id="entry-mood" popover class="sheet">

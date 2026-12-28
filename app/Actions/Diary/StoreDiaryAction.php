@@ -8,8 +8,8 @@ use App\Diary;
 use App\Enums\Privacy;
 use App\Support\TagList;
 use App\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -24,7 +24,8 @@ final class StoreDiaryAction
     {
         /** @var Diary $diary */
         $diary = DB::transaction(function () use ($user, $attributes): Diary {
-            $alreadySaved = $this->alreadySaved($user, $attributes);
+            $writtenAt = $this->writtenAt($user, $attributes);
+            $alreadySaved = Arr::get($attributes, 'created_at') === null ? null : $this->alreadySaved($user, $attributes['entry'], $writtenAt);
             if ($alreadySaved instanceof Diary) {
                 return $alreadySaved;
             }
@@ -44,9 +45,8 @@ final class StoreDiaryAction
                 $diary->syncTags($tags);
             }
 
-            $createdAt = Arr::get($attributes, 'created_at');
-            if ($createdAt !== null) {
-                $diary->forceFill(['created_at' => $createdAt])->save();
+            if ($writtenAt instanceof CarbonImmutable) {
+                $diary->forceFill(['created_at' => $writtenAt])->save();
             }
 
             return $diary->fresh(['tags']) ?? $diary;
@@ -56,25 +56,39 @@ final class StoreDiaryAction
     }
 
     /**
-     * An entry written offline carries its own time and can arrive twice: from two tabs, or again when
-     * the page closed before the browser heard it was saved.
+     * When it was written, if that isn't simply now: an offline entry brings its own time, and an entry
+     * about an earlier day goes under that day, at the same time of day.
      *
      * @param array<string, mixed> $attributes
      */
-    private function alreadySaved(User $user, array $attributes): ?Diary
+    private function writtenAt(User $user, array $attributes): ?CarbonImmutable
     {
-        $createdAt = Arr::get($attributes, 'created_at');
-        if ($createdAt === null) {
+        $time = Arr::get($attributes, 'created_at');
+        $day = Arr::get($attributes, 'written_on');
+        if ($time === null && $day === null) {
             return null;
         }
 
+        $at = ($time === null ? CarbonImmutable::now() : CarbonImmutable::parse($time))->utc()->startOfSecond();
+
+        return $day === null
+            ? $at
+            : $user->localDay($day)->setTimeFrom($at->setTimezone($user->localTimezone()))->utc();
+    }
+
+    /**
+     * An offline entry can arrive twice: from two tabs, or again when the page closed before the browser
+     * heard it was saved.
+     */
+    private function alreadySaved(User $user, string $entry, ?CarbonImmutable $writtenAt): ?Diary
+    {
         // Two copies arriving together wait for each other here.
         User::query()->whereKey($user->id)->lockForUpdate()->first();
 
         return $user->diaries()
-            ->where('created_at', Carbon::parse($createdAt)->utc()->startOfSecond())
+            ->where('created_at', $writtenAt)
             ->with('tags')
             ->get()
-            ->first(fn (Diary $diary): bool => $diary->entry === $attributes['entry']);
+            ->first(fn (Diary $diary): bool => $diary->entry === $entry);
     }
 }

@@ -8,7 +8,7 @@
             :subtitle="'Written ' . $entry->writtenAt(auth()->user()->localTimezone())->format('j M Y')"
         />
 
-        <x-entry-form kind="edit" :entry="$entry" :return-to="$returnTo" />
+        <x-entry-form kind="edit" :entry="$entry" :return-to="$returnTo" :continue="$continue" />
 
         {{-- Without JS: open the panel, then confirm. hold-confirm.js swaps this for the hold button below. --}}
         <details data-hold-fallback class="mt-6 rounded-2xl border border-red-200 p-4 dark:border-red-900/60">

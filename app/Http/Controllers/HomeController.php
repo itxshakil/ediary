@@ -30,6 +30,7 @@ final readonly class HomeController
             'streak' => $streak['current'],
             'todayWritten' => $streak['todayWritten'],
             'week' => $week,
+            'todaysEntry' => $user->diaries()->writtenBetween($today, $today)->latest()->first(),
             // Only right after the entry that did it: the first one on the day the goal is met.
             'goalReached' => $request->session()->get('entry_saved') === 'new'
                 && $week['written'] === $week['goal']
