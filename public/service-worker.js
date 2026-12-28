@@ -232,8 +232,22 @@ self.addEventListener('pushsubscriptionchange', event => {
 
 self.addEventListener('notificationclick', event => {
     event.notification.close();
-    event.waitUntil(openPage(event.notification.data.url));
+    event.waitUntil(event.action === 'later' ? remindLater(event.notification) : openPage(event.notification.data.url));
 });
+
+// The server sends the second reminder, so it comes with the app closed too.
+async function remindLater({ title, icon, badge, tag, actions, data }) {
+    let answer;
+    try {
+        answer = await fetch(data.later, { method: 'POST' });
+    } catch (error) {
+        console.warn('Could not ask for a later reminder:', error);
+        return self.registration.showNotification(title, { body: "You're offline. Try again when you're back.", icon, badge, tag, actions, data });
+    }
+    if (answer.ok) return;
+
+    await self.registration.showNotification("It's too late to remind you again today", { body: 'There is still time for a line or two.', icon, badge, tag, data: { url: data.url } });
+}
 
 async function openPage(url) {
     // A hard refresh leaves a window without a worker, and a worker can only navigate windows it controls.

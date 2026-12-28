@@ -24,8 +24,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Mail clients' one-click unsubscribe posts without a session; the signed URL authorises it.
+        // "Remind me later" on a notification is signed as well.
         // The system share sheet posts without a token too; that route saves nothing.
-        $middleware->validateCsrfTokens(except: ['reminders/unsubscribe/*', 'share']);
+        $middleware->validateCsrfTokens(except: ['reminders/unsubscribe/*', 'reminders/later/*', 'share']);
 
         // A changed password signs every other browser out.
         $middleware->authenticateSessions();

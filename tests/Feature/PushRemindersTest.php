@@ -147,6 +147,58 @@ final class PushRemindersTest extends TestCase
     }
 
     #[Test]
+    public function a_reminder_can_come_back_once_an_hour_later(): void
+    {
+        $user = $this->writer();
+        $message = $this->reminder()->toWebPush($user)->toArray();
+        $this->assertSame(['write', 'later'], array_column($message['actions'], 'action'));
+
+        // The worker asks without a session: a tap must work long after the last visit.
+        $this->post($message['data']['later'])->assertNoContent();
+        $this->post($message['data']['later'])->assertNoContent();
+
+        Notification::assertSentToTimes($user, WritingReminder::class, 1);
+        Notification::assertSentTo($user, function (WritingReminder $again) use ($user): bool {
+            $second = $again->toWebPush($user)->toArray();
+
+            return $again->delay->equalTo(now()->addHour()) && $second['title'] === 'Keep your 4-day streak going'
+                && array_column($second['actions'], 'action') === ['write'] && ! isset($second['data']['later']);
+        });
+    }
+
+    #[Test]
+    public function a_reminder_is_not_sent_once_the_day_is_written_or_over(): void
+    {
+        $user = $this->writer();
+        $again = new WritingReminder(ReminderKind::Streak, 4, againOn: '2026-10-20');
+        $this->assertTrue($again->shouldSend($user));
+
+        $this->travelTo(Carbon::parse('2026-10-20 18:45', 'UTC')); // 0:15 the next day in Kolkata
+        $this->assertFalse($again->shouldSend($user));
+
+        $this->travelTo(Carbon::parse('2026-10-20 15:30', 'UTC'));
+        Diary::factory()->create(['user_id' => $user->id, 'created_at' => now()]);
+        $this->assertFalse($again->shouldSend($user));
+        $this->assertFalse($this->reminder()->shouldSend($user));
+    }
+
+    #[Test]
+    public function later_is_only_offered_and_accepted_while_it_is_still_today(): void
+    {
+        $user = $this->writer();
+        $later = $this->reminder()->toWebPush($user)->toArray()['data']['later'];
+
+        $this->travelTo(Carbon::parse('2026-10-20 17:45', 'UTC')); // 23:15 in Kolkata
+        $this->assertSame(['write'], array_column($this->reminder()->toWebPush($user)->toArray()['actions'], 'action'));
+        $this->post($later)->assertConflict();
+
+        $this->travelTo(Carbon::parse('2026-10-20 18:45', 'UTC'));
+        $this->post($later)->assertForbidden();
+        $this->post(route('reminders.later', ['user' => $user, 'kind' => 'streak']))->assertForbidden();
+        Notification::assertNothingSent();
+    }
+
+    #[Test]
     public function deleting_an_account_forgets_its_devices(): void
     {
         $user = User::factory()->create(['password' => bcrypt('my-password')]);
@@ -173,6 +225,11 @@ final class PushRemindersTest extends TestCase
         Diary::factory()->create(['user_id' => $user->id, 'entry' => 'My secret thoughts', 'created_at' => now()->subDay()->setTime(6, 0)]);
 
         return $user;
+    }
+
+    private function reminder(): WritingReminder
+    {
+        return new WritingReminder(ReminderKind::Streak, 4);
     }
 
     /**
